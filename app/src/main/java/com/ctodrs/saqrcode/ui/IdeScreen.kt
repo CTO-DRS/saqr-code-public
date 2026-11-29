@@ -483,6 +483,7 @@ fun IdeScreen(projectName: String, onBack: () -> Unit, onSettings: () -> Unit, o
                             pendingImages = pendingImages.toList(), imageToCode = imageToCode,
                             voice = com.ctodrs.saqrcode.ui.chat.VoiceUi(voice.available || continuous.available, voice.listening || continuous.listening, voiceLang, if (voice.listening) voice.level else continuous.level),
                             speakingKey = speaker.speakingKey,
+                            queued = ws.agent.queuedCount,
                         )
                         sendRef[0] = { text ->
                             if (voice.listening) voice.cancel()
@@ -504,6 +505,7 @@ fun IdeScreen(projectName: String, onBack: () -> Unit, onSettings: () -> Unit, o
                                 onAnswer = { a, skip -> ws.agent.answer(a, skip) },
                                 onDecidePlan = { pr, ok -> ws.agent.decidePlan(pr, ok) },
                                 onMeter = { showUsage = true },
+                                onQueue = { if (ws.agent.enqueue(input)) input = "" else android.widget.Toast.makeText(ctx, R.string.queue_full, android.widget.Toast.LENGTH_SHORT).show() },
                                 onRestore = { askRestore(it.checkpointId) },
                                 onImageAction = { onImageAction(it) },
                                 onRemoveImage = { i -> if (i in pendingImages.indices) pendingImages.removeAt(i); if (pendingImages.isEmpty()) imageToCode = false },

@@ -153,6 +153,8 @@ class ChatUiState(
     val voice: VoiceUi = VoiceUi(),
     /** v0.6: key of the assistant message being read aloud, or -1. */
     val speakingKey: Long = -1L,
+    /** v0.1.83: follow-ups waiting for the running turn to finish. */
+    val queued: Int = 0,
 ) {
     val budgetLevel get() = Budget.level(monthSpent, budget)
     val dailyBudgetLevel get() = Budget.level(todaySpent, dailyBudget)
@@ -174,6 +176,7 @@ fun ChatContent(
     onAnswer: (ChatItem.AskUser, Boolean) -> Unit = { _, _ -> },
     onDecidePlan: (ChatItem.PlanReview, Boolean) -> Unit = { _, _ -> },
     onMeter: () -> Unit = {},
+    onQueue: () -> Unit = {},
     onRestore: (ChatItem.User) -> Unit = {},
     onImageAction: (ImageAction) -> Unit = {},
     onRemoveImage: (Int) -> Unit = {},
@@ -281,7 +284,7 @@ fun ChatContent(
             else onSend()
         }
         Composer(state, input, onInput, send, onStop, onPickModel, onManageProviders, modelMenu, { modelMenu = it }, onImageAction, onRemoveImage,
-            onMic, onMicLongPress)
+            onMic, onMicLongPress, onQueue)
     }
     }
 }
@@ -1050,6 +1053,7 @@ private fun Composer(
     modelMenu: Boolean, setModelMenu: (Boolean) -> Unit,
     onImageAction: (ImageAction) -> Unit = {}, onRemoveImage: (Int) -> Unit = {},
     onMic: () -> Unit = {}, onMicLongPress: () -> Unit = {},
+    onQueue: () -> Unit = {},
 ) {
     val c = Saqr.colors
     var library by remember { mutableStateOf(false) }
@@ -1156,6 +1160,15 @@ private fun Composer(
                 MicButton(state.voice, onMic, onMicLongPress)
                 Spacer(Modifier.width(Sp.sm))
             }
+            if (state.running && input.isNotBlank() && state.ready) {
+                val qd = stringResource(R.string.queue_next)
+                Box(Modifier.minimumInteractiveComponentSize().size(42.dp).pressable(onClick = onQueue), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(34.dp).clip(CircleShape).background(c.accent), contentAlignment = Alignment.Center) {
+                        SIcon(Lucide.ArrowUp, size = 18.dp, tint = c.onAccent, contentDescription = qd + (if (state.queued > 0) " (" + state.queued + ")" else ""))
+                    }
+                }
+                Spacer(Modifier.width(Sp.sm))
+            }
             SendButton(running = state.running, enabled = (input.isNotBlank() || state.pendingImages.isNotEmpty()) && state.ready, onSend = onSend, onStop = onStop)
         }
     }
@@ -1202,7 +1215,7 @@ private fun SendButton(running: Boolean, enabled: Boolean, onSend: () -> Unit, o
     } else {
         Box(
             Modifier.minimumInteractiveComponentSize().size(42.dp).pressable(enabled, onSend).clip(CircleShape)
-                .background(if (enabled) Brush.verticalGradient(listOf(c.accent, Color(0xFFCF962F))) else SolidColor(c.surface3)),
+                .background(if (enabled) Brush.verticalGradient(listOf(c.accent, Color(0xFF2BA596))) else SolidColor(c.surface3)),
             contentAlignment = Alignment.Center,
         ) { SIcon(Lucide.ArrowUp, size = 20.dp, tint = if (enabled) c.onAccent else c.text3, contentDescription = stringResource(R.string.send)) }
     }

@@ -292,11 +292,11 @@ object PickerJs {
 
     val SCRIPT = """
 if (!window.__saqrPicker) (function(){
-  var GOLD = '#E9B44C', on = false, cur = null, tok = '';
+  var GOLD = '#3FC7B8', on = false, cur = null, tok = '';
   var box = document.createElement('div'), tag = document.createElement('div');
   box.className = '__saqr_box'; tag.className = '__saqr_tag';
   box.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483646;border:2px solid '+GOLD+';background:rgba(233,180,76,.12);border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.35);display:none;transition:all .06s ease-out';
-  tag.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483647;background:'+GOLD+';color:#1A1406;font:600 11px/1.6 ui-monospace,monospace;padding:0 6px;border-radius:4px;direction:ltr;white-space:nowrap;max-width:80vw;overflow:hidden;text-overflow:ellipsis;display:none';
+  tag.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483647;background:'+GOLD+';color:#06201D;font:600 11px/1.6 ui-monospace,monospace;padding:0 6px;border-radius:4px;direction:ltr;white-space:nowrap;max-width:80vw;overflow:hidden;text-overflow:ellipsis;display:none';
   function mount(){ if (!box.isConnected && document.body) { document.body.appendChild(box); document.body.appendChild(tag); } }
   function own(el){ return el === box || el === tag; }
   function label(el){ var s = el.tagName.toLowerCase(); if (el.id) s += '#' + el.id; else if (el.classList.length) s += '.' + Array.prototype.slice.call(el.classList, 0, 2).join('.'); return s; }

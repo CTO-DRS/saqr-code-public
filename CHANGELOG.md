@@ -1,5 +1,12 @@
 # Changelog · سجل التغييرات
 
+## [0.1.83] — 2026-11-29 — Prompt queue and teal polish · طابور الطلبات ولمسة فيروزية
+
+- While the agent works you can now queue up to 5 follow-up requests with the new button next to Stop. They run one by one after each clean finish, and a stop or an error clears them.
+- The last gold leftovers (app icon, send button, terminal prompt, element picker) are now teal like the rest of the app.
+- أثناء عمل الوكيل يمكنك إضافة حتى 5 طلبات لاحقة إلى طابور بالزر الجديد بجانب الإيقاف. تعمل واحدا تلو الآخر بعد كل انتهاء سليم، ويمسحها الإيقاف أو الخطأ.
+- بقايا الذهبي الأخيرة (أيقونة التطبيق وزر الإرسال ومحث الطرفية ومحدد العناصر) أصبحت فيروزية كبقية التطبيق.
+
 ## [0.1.82] — 2026-11-29 — Release check tool · أداة فحص الإصدار
 
 - New read-only agent tool release_check: confirms the version name and code, a matching CHANGELOG entry, and that no keystore or .env file sits in the project. It never builds, signs or publishes.

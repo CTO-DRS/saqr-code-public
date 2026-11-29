@@ -190,6 +190,10 @@ class AgentSession(
 ) {
     val items = mutableStateListOf<ChatItem>()
     var running by mutableStateOf(false); private set
+    /** v0.1.83: follow-ups typed while a turn runs; they start one by one after a clean finish. */
+    private val promptQueue = PromptQueue()
+    var queuedCount by mutableStateOf(0); private set
+    fun enqueue(text: String): Boolean = (running && promptQueue.add(text)).also { queuedCount = promptQueue.size }
     /** Model round-trips used by the current/last turn (bounded by [MAX_STEPS]). */
     var step by mutableIntStateOf(0); private set
     /** v0.15: the step budget in force (Settings → Autonomous core; default 40 = [MAX_STEPS]). */
@@ -553,6 +557,11 @@ class AgentSession(
                 pendingReview = null
                 saveNow()
                 hooks.onTurnEnd(projectName, outcome.withStats(runStats()))
+                // v0.1.83: queued follow-ups run only after a clean finish; anything else drops them
+                val nextPrompt = if (outcome.kind == RunOutcome.Kind.DONE && !DesertState.active) promptQueue.next() else null
+                if (nextPrompt == null) promptQueue.clear()
+                queuedCount = promptQueue.size
+                if (nextPrompt != null) send(nextPrompt)
             }
         }
     }

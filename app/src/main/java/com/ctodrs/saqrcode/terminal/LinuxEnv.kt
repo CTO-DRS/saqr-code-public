@@ -162,8 +162,8 @@ class LinuxEnv(private val context: Context) {
             "/bin/sh",
         ) + shellArgs
 
-        /** Coloured prompt (Saqr gold user, soft blue path) + colour aliases for the PTY terminal. */
-        const val PROFILE = "export PS1='\\[\\e[1;38;2;233;180;76m\\]saqr\\[\\e[0m\\]:\\[\\e[38;5;110m\\]\\w\\[\\e[0m\\]\\$ '\n" +
+        /** Coloured prompt (Saqr teal user, soft blue path) + colour aliases for the PTY terminal. */
+        const val PROFILE = "export PS1='\\[\\e[1;38;2;63;199;184m\\]saqr\\[\\e[0m\\]:\\[\\e[38;5;110m\\]\\w\\[\\e[0m\\]\\$ '\n" +
             "alias ls='ls --color=auto'\nalias grep='grep --color=auto'\nexport CLICOLOR=1\n"
 
         const val ALPINE_VERSION = "3.24.4"

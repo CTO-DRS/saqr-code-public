@@ -22,7 +22,7 @@ object ImagePalette {
     /** WCAG contrast required between text1 and the background; below it we snap to the theme default. */
     private const val MIN_TEXT_CONTRAST = 4.5f
     /** Saqr gold — the accent fallback when the image carries no distinct saturated hue. */
-    private val GOLD = 0xFFE9B44C.toInt()
+    private val GOLD = 0xFF3FC7B8.toInt()
 
     /**
      * The theme pack derived from the pixel array, or null for empty/translucent-only images.

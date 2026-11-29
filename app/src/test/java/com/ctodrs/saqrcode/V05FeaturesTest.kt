@@ -166,7 +166,7 @@ class V05FeaturesTest {
         val js = PickerJs.toggle(true, "ab-12';alert(1);'")
         assertTrue(js.contains("enable(true, 'ab-12alert1')"))
         assertTrue(js.contains("window.SaqrPicker.onPick(tok, payload(el))"))
-        assertTrue(js.contains("#E9B44C"))
+        assertTrue(js.contains("#3FC7B8"))
     }
 
     // ------------------------------------------------------------------ source matching
