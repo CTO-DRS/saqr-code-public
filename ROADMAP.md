@@ -443,3 +443,7 @@ Feasibility notes: Shizuku itself is on Maven Central (dev.rikka.shizuku 13.1.5)
 **0.1.83 prompt queue:** PromptQueue (max 5) in AgentSession; drains after a DONE outcome only, cleared on stop/error/desert mode. Competitor gap review (codepick.dev mobile AI coding guide, 2026): the durable need is agent continuity away from the desk (approvals, push, diff review, task queue). Next: push notification on cloud/long-run completion, diff review polish, release-pipeline approval-card publish step (never uses keys), reliability pass.
 
 **0.1.84 release publish step:** release_tag (HIGH risk, approval card, tag only, no force, existing tags never moved). Cloud-run completion notice needs no work: runs live inside the turn, so the finished notification covers it.
+
+**0.1.85 from first device screenshot:** cloud_test errored on a lone app.js project (no test setup) and the model ran `apk add` on a Debian machine. Fixed with a syntax-check fallback and a corrected tool description (Debian, apt with sudo, Java absent).
+
+**0.1.85 greeting bug:** "مرحبا" alone made the agent edit files. Fix: SmallTalk gate runs pure-greeting turns with zero tools, plus a conversation-first rule in the system prompt.

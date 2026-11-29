@@ -43,7 +43,7 @@ class CloudWorkspace(
     /** Detects the project's test command from its files and runs it. */
     suspend fun test(timeoutSec: Int?, onLine: (String) -> Unit = {}): String {
         val names = projectDir.walkTopDown().maxDepth(2).filter { it.isFile }.map { it.name }.toSet()
-        val cmd = CloudTests.detect(names) ?: return "Error: no test setup found (looked for gradlew, package.json with a test script, pytest files). Use cloud_run with the exact command."
+        val cmd = CloudTests.detect(names) ?: CloudTests.fallback(names) ?: return "Error: no test setup found (looked for gradlew, package.json with a test script, pytest files). Use cloud_run with the exact command."
         return run(cmd, timeoutSec ?: 600, onLine)
     }
 
@@ -104,11 +104,20 @@ class CloudWorkspace(
 object CloudTests {
     /** File names in the project's top two levels → a test command, or null when nothing is recognisable. */
     fun detect(names: Set<String>): String? = when {
-        "gradlew" in names -> "chmod +x gradlew && ./gradlew test --console=plain --no-daemon"
+        "gradlew" in names -> "(command -v java >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq openjdk-21-jdk-headless)) && chmod +x gradlew && ./gradlew test --console=plain --no-daemon"
         "package.json" in names -> "npm install --no-audit --no-fund --silent && npm test --silent"
         "requirements.txt" in names || "pyproject.toml" in names || names.any { it.startsWith("test_") && it.endsWith(".py") } ->
             "(test -f requirements.txt && pip install -q -r requirements.txt); python -m pytest -q"
         "pubspec.yaml" in names -> "flutter test"
+        else -> null
+    }
+
+    /** v0.1.85 · No test setup: a quick syntax check of the project's own JS or Python files instead of an error. */
+    fun fallback(names: Set<String>): String? = when {
+        names.any { it.endsWith(".js") || it.endsWith(".mjs") } ->
+            "for f in \$(find . -maxdepth 2 -name '*.js' -not -path './node_modules/*' | head -50); do node --check \"\$f\" || exit 1; done; echo 'No tests found. Syntax check passed for the JavaScript files.'"
+        names.any { it.endsWith(".py") } ->
+            "python3 -m compileall -q . && echo 'No tests found. Syntax check passed for the Python files.'"
         else -> null
     }
 }

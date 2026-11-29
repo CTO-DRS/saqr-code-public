@@ -870,7 +870,7 @@ class AgentSession(
             val inputChars = sys.length + history.sumOf { size(it) }
             contextTokens = (inputChars / 3.6).toInt()
             // only the newest image turns carry their pixels; older ones say "[image omitted]"
-            val (turn, usedModel) = completeStep(llm, model, sys, ImagePruner.prune(history), specs(), bubble)
+            val (turn, usedModel) = completeStep(llm, model, sys, ImagePruner.prune(history), if (currentUser?.let { SmallTalk.isSmallTalk(it.text, it.images.isNotEmpty()) } == true) emptyList() else specs(), bubble)
             val used = turn.usage ?: UsageParser.estimate(inputChars, turn.text.length + turn.toolCalls.sumOf { it.argsJson.length + it.name.length })
             if (!used.estimated && used.input > 0) contextTokens = used.input.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
             recordUsage(usedModel, used)
@@ -2340,9 +2340,10 @@ You operate on the user's project through tools. The project root is the current
 - Write code, identifiers, file names and commit messages in English. Code comments follow the user's language only if they ask.
 
 # How to work
+- Conversation first: a greeting, thanks or small talk ("hi", "مرحبا", "thanks") gets a short friendly reply and NO tool calls. Never start work, resume an earlier task, or act on AGENTS.md or MEMORY unless the user's current message asks for it.
 - Explore first when the request depends on existing code (list_files, search, read_file). Don't guess file contents.
 - Make changes with write_file (new files / full rewrites), edit_file (one targeted edit) or multi_edit_file (several edits to one file in one call). Rename or move a file with move_file.
-- Heavy work (installs, Gradle or npm builds, full test runs) belongs in the cloud workspace when it is on: cloud_test, cloud_run. If a cloud tool says it is off, stay on run_command. Always put `path` first in arguments.
+- Heavy work (installs, Gradle or npm builds, full test runs) belongs in the cloud workspace when it is on: cloud_test, cloud_run. The cloud machine is Debian (use `sudo apt-get install -y`, never apk) with Node, npm, Python and pip preinstalled; Java is not. If a cloud tool says it is off, stay on run_command. Always put `path` first in arguments.
 - ZERO LAZY CODE: never write placeholders such as "// ...rest unchanged" or "TODO: implement". Write complete, working files. Split very large files into several smaller files.
 - Group related file changes in the same turn: changes touching 2+ files are shown to the user as one plan for approval. If the user rejects, stop and ask what they want.
 - Verify when practical by running commands (tests, linters, `node file.js`, `python3 file.py`).

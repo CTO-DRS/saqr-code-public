@@ -1,5 +1,14 @@
 # Changelog · سجل التغييرات
 
+## [0.1.85] — 2026-11-29 — Real-device fixes: cloud machine and greetings · إصلاحات من الجهاز الحقيقي
+
+- cloud_test no longer fails on a project with no test setup: it now syntax-checks the JavaScript or Python files instead.
+- The agent now knows the cloud machine is Debian (apt-get with sudo, no apk) with Node and Python preinstalled and Java not installed. Gradle tests install a JDK first.
+- cloud_test لم يعد يفشل في مشروع بلا اختبارات: يفحص الآن صياغة ملفات جافاسكربت أو بايثون.
+- يعرف الوكيل الآن أن الحاسوب السحابي ديبيان (apt-get مع sudo وليس apk) وفيه Node وPython، بينما جافا غير مثبتة. اختبارات Gradle تثبّت JDK أولا.
+- Fixed: saying only hello or thanks no longer starts work. A message that is just a greeting or pleasantry now runs with no tools, and the system prompt says to reply plainly and never resume old tasks or act on AGENTS.md or memory unprompted.
+- إصلاح: كتابة «مرحبا» أو «شكرا» فقط لم تعد تبدأ عملا. الرسالة التي هي تحية أو مجاملة فقط تعمل بلا أدوات، والتعليمات تطلب رد عاديا دون استئناف مهام قديمة.
+
 ## [0.1.84] — 2026-11-29 — Release publish step with approval · خطوة نشر الإصدار بموافقة
 
 - New agent tool release_tag: runs the release check, then shows an approval card to create the tag v<version> and push only that tag. It never uses signing keys, never builds, and never moves or deletes an existing tag.
