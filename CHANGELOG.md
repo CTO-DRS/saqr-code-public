@@ -1,5 +1,10 @@
 # Changelog · سجل التغييرات
 
+## [0.1.82] — 2026-11-29 — Release check tool · أداة فحص الإصدار
+
+- New read-only agent tool release_check: confirms the version name and code, a matching CHANGELOG entry, and that no keystore or .env file sits in the project. It never builds, signs or publishes.
+- أداة جديدة للقراءة فقط release_check: تتحقق من رقم الإصدار ووجود مدخل في سجل التغييرات وخلو المشروع من ملفات المفاتيح. لا تبني ولا توقّع ولا تنشر.
+
 ## [0.1.81] — 2026-11-28 — Live desktop on the cloud machine · سطح مكتب حي سحابي
 
 - New agent tool cloud_desktop: the agent can open a Linux desktop on your cloud machine, look at it (a free vision model describes the screen), click, type and press keys, for sites with no API. Counts against the free cloud minutes. Coordinates from the description are estimates, so the agent looks again after each click. Screenshots go to Google's free vision model, which may train on them.

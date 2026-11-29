@@ -1506,6 +1506,12 @@ class AgentSession(
             name == Tools.WEB_FETCH -> WebTools.fetch(a.optString("url"), a.optInt("max_chars", 8_000))
             name == Tools.LINT -> lintProject()
             name == Tools.TESTS -> runProjectTests()
+            name == Tools.RELEASE_CHECK -> {
+                val gradle = listOf("app/build.gradle.kts", "build.gradle.kts").map { File(projectDir, it) }.firstOrNull { it.isFile }?.readText().orEmpty()
+                val log = File(projectDir, "CHANGELOG.md").takeIf { it.isFile }?.readText()
+                val secrets = projectDir.walkTopDown().maxDepth(4).filter { it.isFile && ReleaseCheck.looksSecret(it.name) }.map { it.relativeTo(projectDir).path }.take(10).toList()
+                ReleaseCheck.describe(ReleaseCheck.check(gradle, log, null, secrets))
+            }
             // v0.17: typed entries, file refs and the (opt-in) global layer; every layer refuses secrets
             name == Tools.MEMORY_SAVE -> MemoryEngine.save(a, memory, globalBank, settings.globalMemory, *memorySecrets())
             name == Tools.MEMORY_FORGET -> MemoryEngine.forget(a, memory, globalBank, settings.globalMemory)

@@ -58,6 +58,7 @@ object ToolRegistry {
         Tools.CLOUD_SYNC to Meta(Risk.MEDIUM, false, 300, 0, ToolCategory.TERMINAL),
         Tools.RUN to Meta(Risk.MEDIUM, false, 600, 0, ToolCategory.TERMINAL),
         Tools.LINT to Meta(Risk.MEDIUM, false, 300, 0, ToolCategory.QUALITY),
+        Tools.RELEASE_CHECK to Meta(Risk.SAFE, true, 30, 0, ToolCategory.QUALITY),
         Tools.TESTS to Meta(Risk.MEDIUM, false, 600, 0, ToolCategory.QUALITY),
         Tools.GIT_COMMIT to Meta(Risk.MEDIUM, false, 120, 0, ToolCategory.GIT),
         Tools.GIT_BRANCH to Meta(Risk.MEDIUM, false, 60, 0, ToolCategory.GIT),
