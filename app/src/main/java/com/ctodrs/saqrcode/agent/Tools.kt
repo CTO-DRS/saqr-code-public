@@ -37,6 +37,7 @@ object Tools {
     const val LINT = "lint_project"
     const val TESTS = "run_tests"
     const val RELEASE_CHECK = "release_check"
+    const val RELEASE_TAG = "release_tag"
 
     val GIT = setOf(GIT_STATUS, GIT_DIFF, GIT_LOG, GIT_COMMIT, GIT_BRANCH, GIT_PULL, GIT_PUSH)
 
@@ -126,6 +127,8 @@ object Tools {
         ToolSpec(LINT, "Run quick quality checks on the project: node --check for JS, py_compile for Python, JSON validation and HTML tag balance. Returns file:line issues. Needs nodejs/python3 installed in the terminal for their checks.",
             schema(JSONObject(), emptyList())),
         ToolSpec(RELEASE_CHECK, "Read-only release readiness check for an Android project: version name and code, a matching CHANGELOG.md entry, and secret-looking files in the tree. It never builds, signs, pushes or publishes. Use it before telling the user a release is ready.",
+            schema(JSONObject(), emptyList())),
+        ToolSpec(RELEASE_TAG, "Publish step for a release: runs the release check, then asks the user to approve creating the tag v<versionName> on HEAD and pushing only that tag to origin. Never uses signing keys, never builds, never moves or deletes an existing tag. A CI workflow on the remote may build from the tag.",
             schema(JSONObject(), emptyList())),
         ToolSpec(TESTS, "Detect and run the project's tests (npm test, pytest or python unittest) in the terminal and return the runner output. If no tests exist, offer to write them.",
             schema(JSONObject(), emptyList())),
@@ -295,6 +298,7 @@ object Tools {
         WEB_SEARCH -> "\"" + args.optString("query") + "\""
         WEB_FETCH -> args.optString("url").take(60)
         LINT, TESTS, RELEASE_CHECK -> "auto"
+        RELEASE_TAG -> "tag"
         CLOUD_RUN -> args.optString("command")
         CLOUD_TEST -> "tests"
         CLOUD_SYNC -> "sync"

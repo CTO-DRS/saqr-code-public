@@ -1,5 +1,10 @@
 # Changelog · سجل التغييرات
 
+## [0.1.84] — 2026-11-29 — Release publish step with approval · خطوة نشر الإصدار بموافقة
+
+- New agent tool release_tag: runs the release check, then shows an approval card to create the tag v<version> and push only that tag. It never uses signing keys, never builds, and never moves or deletes an existing tag.
+- أداة جديدة release_tag: تشغّل فحص الإصدار ثم تعرض بطاقة موافقة لإنشاء الوسم v<الإصدار> ودفع هذا الوسم فقط. لا تستخدم مفاتيح التوقيع ولا تبني ولا تحرّك أو تحذف أي وسم موجود.
+
 ## [0.1.83] — 2026-11-29 — Prompt queue and teal polish · طابور الطلبات ولمسة فيروزية
 
 - While the agent works you can now queue up to 5 follow-up requests with the new button next to Stop. They run one by one after each clean finish, and a stop or an error clears them.

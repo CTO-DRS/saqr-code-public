@@ -1184,6 +1184,7 @@ class AgentSession(
                 // v0.15: a name outside the registry (and this turn's MCP list) is refused
                 def == null -> { decision = AuditEntry.Decision.BLOCKED; ToolRegistry.unknownToolMessage(c.name) }
                 c.name == Tools.GIT_PUSH -> gitPush(args).also { decision = approvalDecision(it) }
+                c.name == Tools.RELEASE_TAG -> releaseTag().also { decision = if (it.startsWith("The user REJECTED")) AuditEntry.Decision.REJECTED else approvalDecision(it) }
                 c.name == Tools.GIT_COMMIT -> gitCommit(args).also { if (!it.startsWith("Error")) decision = approvalDecision(it) }
                 c.name == Tools.DEVICE_RUN -> runDevice(args).also { decision = if (it.startsWith("The user REJECTED")) AuditEntry.Decision.REJECTED else AuditEntry.Decision.AUTO }
                 c.name in Tools.CLOUD -> runCloud(c.name, args).also { decision = if (it.startsWith("The user REJECTED")) AuditEntry.Decision.REJECTED else AuditEntry.Decision.AUTO }
@@ -1470,6 +1471,31 @@ class AgentSession(
         val ok = awaitApproval(card, RunWait.Kind.PUSH, summary.lineSequence().firstOrNull().orEmpty())
         if (!ok) return "The user REJECTED the push. Nothing was pushed."
         return withContext(Dispatchers.IO) { GitTools.push(a, projectDir, git) }
+    }
+
+    /** v0.1.84: release publish step. Check first, then an approval card, then tag and push that one tag. */
+    private suspend fun releaseTag(): String {
+        val check = withContext(Dispatchers.IO) {
+            val gradle = listOf("app/build.gradle.kts", "build.gradle.kts").map { File(projectDir, it) }.firstOrNull { it.isFile }?.readText().orEmpty()
+            val log = File(projectDir, "CHANGELOG.md").takeIf { it.isFile }?.readText()
+            val secrets = projectDir.walkTopDown().maxDepth(4).filter { it.isFile && ReleaseCheck.looksSecret(it.name) }.map { it.relativeTo(projectDir).path }.take(10).toList()
+            ReleaseCheck.check(gradle, log, null, secrets)
+        }
+        val st = withContext(Dispatchers.IO) { if (git.isRepo(projectDir)) git.status(projectDir, withCounts = false) else null }
+            ?: return "Error: not a git repository."
+        val tags = withContext(Dispatchers.IO) { git.tagNames(projectDir) }
+        val plan = ReleaseCheck.planTag(check, tags, st.hasCommits)
+        val tag = plan.tag ?: return "Error: " + plan.error
+        val url = git.remoteUrl(projectDir, "origin")?.let { Redact.text(it) } ?: return "Error: no remote 'origin'."
+        val card = ChatItem.Approval(emptyList(), action = "git tag $tag + push tag\n$url\n" + ReleaseCheck.describe(check).lineSequence().first(),
+            actionKind = ChatItem.Approval.ActionKind.PUSH)
+        items += card
+        val ok = awaitApproval(card, RunWait.Kind.PUSH, "tag $tag")
+        if (!ok) return "The user REJECTED the release tag. Nothing was tagged or pushed."
+        return withContext(Dispatchers.IO) {
+            val r = git.tagAndPush(projectDir, tag, "Release $tag", settings.gitName, settings.gitEmail)
+            (if (r.ok) "Tag $tag pushed to origin.\n" else "Error: tag push rejected.\n") + r.lines.joinToString("\n")
+        }
     }
 
     /** `git_commit` also waits for an explicit yes, showing the message that will be committed. */

@@ -535,6 +535,32 @@ class GitService(homeDir: File? = null, private val credentials: CredentialResol
             }
         }
 
+    fun tagNames(dir: File): Set<String> = open(dir).use { g -> g.tagList().call().map { Repository.shortenRefName(it.name) }.toSet() }
+
+    /** v0.1.84 · Tag HEAD (never overwriting) and push only that tag. No force. */
+    fun tagAndPush(dir: File, tag: String, message: String, name: String, email: String, remote: String = "origin"): PushOutcome =
+        open(dir).use { git ->
+            val repo = git.repository
+            val url = remoteUrl(git, remote) ?: throw GitException("No remote '$remote'. Add one first.")
+            if (repo.findRef(Constants.R_TAGS + tag) == null) {
+                git.tag().setName(tag).setMessage(message).setAnnotated(true).setTagger(PersonIdent(name, email)).setForceUpdate(false).call()
+            }
+            wrap(url) {
+                val cmd = git.push().setRemote(remote).setRefSpecs(RefSpec("refs/tags/$tag:refs/tags/$tag")).setForce(false)
+                credentials.forUrl(url)?.let { cmd.setCredentialsProvider(it.provider()) }
+                val lines = ArrayList<String>()
+                var ok = true
+                cmd.call().forEach { res ->
+                    res.remoteUpdates.forEach { u ->
+                        val good = u.status == RemoteRefUpdate.Status.OK || u.status == RemoteRefUpdate.Status.UP_TO_DATE
+                        if (!good) ok = false
+                        lines += "${Repository.shortenRefName(u.remoteName)}: ${u.status}${u.message?.let { " ($it)" } ?: ""}"
+                    }
+                }
+                PushOutcome(ok, lines)
+            }
+        }
+
     private fun setUpstreamIfMissing(repo: Repository, branch: String, remote: String) {
         val cfg = repo.config
         if (cfg.getString("branch", branch, "remote") == null) {

@@ -28,6 +28,17 @@ object ReleaseCheck {
         if (r.ok) "Release check OK for ${r.version} (code ${r.code}). Nothing was built or published; publishing is the user's step."
         else "Release check found ${r.problems.size} problem(s) for ${r.version ?: "?"}:\n" + r.problems.joinToString("\n") { "- $it" }
 
+    /** v0.1.84 · The tag a publish step would create, or an error. Never overwrites an existing tag. */
+    data class TagPlan(val tag: String?, val error: String?)
+
+    fun planTag(r: Result, existingTags: Collection<String>, hasCommits: Boolean = true): TagPlan {
+        if (!r.ok || r.version == null) return TagPlan(null, describe(r))
+        if (!hasCommits) return TagPlan(null, "Nothing to tag yet: commit first.")
+        val tag = "v" + r.version
+        if (tag in existingTags) return TagPlan(null, "Tag $tag already exists. Bump the version first; existing tags are never moved.")
+        return TagPlan(tag, null)
+    }
+
     val SECRET_NAMES = listOf("keystore.properties", "local.properties", ".env", "id_rsa", "secrets.json")
     fun looksSecret(name: String) = name in SECRET_NAMES || name.endsWith(".jks") || name.endsWith(".keystore") || name.endsWith(".pem")
 }

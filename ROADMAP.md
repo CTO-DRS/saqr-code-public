@@ -441,3 +441,5 @@ Feasibility notes: Shizuku itself is on Maven Central (dev.rikka.shizuku 13.1.5)
 **0.1.81 live desktop built:** Worker routes /s/:id/cu/* (start, status, screenshot, look, click, type, key; ownership-checked and charged 3 s each) plus the agent tool cloud_desktop. Vision for text-only models comes from a Worker-side Gemini description. Known limit: described coordinates are approximate.
 
 **0.1.83 prompt queue:** PromptQueue (max 5) in AgentSession; drains after a DONE outcome only, cleared on stop/error/desert mode. Competitor gap review (codepick.dev mobile AI coding guide, 2026): the durable need is agent continuity away from the desk (approvals, push, diff review, task queue). Next: push notification on cloud/long-run completion, diff review polish, release-pipeline approval-card publish step (never uses keys), reliability pass.
+
+**0.1.84 release publish step:** release_tag (HIGH risk, approval card, tag only, no force, existing tags never moved). Cloud-run completion notice needs no work: runs live inside the turn, so the finished notification covers it.
