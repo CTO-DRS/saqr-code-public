@@ -53,6 +53,8 @@ object ToolRegistry {
         Tools.MOVE to Meta(Risk.MEDIUM, false, 30, 0, ToolCategory.FILES),
         Tools.CLOUD_RUN to Meta(Risk.MEDIUM, false, 900, 0, ToolCategory.TERMINAL),
         Tools.CLOUD_TEST to Meta(Risk.MEDIUM, false, 900, 0, ToolCategory.QUALITY),
+        Tools.PHONE_DO to Meta(Risk.MEDIUM, false, 30, 0, ToolCategory.TERMINAL),
+        Tools.SCREEN_READ to Meta(Risk.MEDIUM, false, 60, 0, ToolCategory.TERMINAL),
         Tools.DEVICE_RUN to Meta(Risk.MEDIUM, false, 120, 0, ToolCategory.TERMINAL),
         Tools.CLOUD_DESKTOP to Meta(Risk.MEDIUM, false, 120, 0, ToolCategory.TERMINAL),
         Tools.CLOUD_SYNC to Meta(Risk.MEDIUM, false, 300, 0, ToolCategory.TERMINAL),

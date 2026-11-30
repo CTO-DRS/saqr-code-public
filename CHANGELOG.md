@@ -1,5 +1,12 @@
 # Changelog · سجل التغييرات
 
+## [0.1.86] — 2026-11-30 — Phone commands and screen reading · أوامر الهاتف وقراءة الشاشة
+
+- New agent tool phone_do: open an app, set an alarm or timer, open a settings page, prepare an SMS, open the dialer, show a place on the map, or open a link. Each one shows an approval card first, and it never sends, calls or changes a setting by itself: you press the last button.
+- New agent tool screen_read: reads the text on your current screen (needs Shizuku and approval). Password fields stay hidden.
+- أداة جديدة phone_do: فتح تطبيق أو ضبط منبه أو مؤقت أو فتح صفحة إعدادات أو تجهيز رسالة نصية أو فتح الطلب الهاتفي أو إظهار مكان على الخريطة أو فتح رابط. تظهر بطاقة موافقة أولا ولا ترسل ولا تتصل ولا تغير إعدادا بنفسها: أنت تضغط الزر الأخير.
+- أداة جديدة screen_read: تقرأ نص شاشتك الحالية (تحتاج Shizuku وموافقة). حقول كلمات المرور تبقى مخفية.
+
 ## [0.1.85] — 2026-11-29 — Real-device fixes: cloud machine and greetings · إصلاحات من الجهاز الحقيقي
 
 - cloud_test no longer fails on a project with no test setup: it now syntax-checks the JavaScript or Python files instead.

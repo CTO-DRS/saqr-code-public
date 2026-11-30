@@ -1186,6 +1186,8 @@ class AgentSession(
                 c.name == Tools.GIT_PUSH -> gitPush(args).also { decision = approvalDecision(it) }
                 c.name == Tools.RELEASE_TAG -> releaseTag().also { decision = if (it.startsWith("The user REJECTED")) AuditEntry.Decision.REJECTED else approvalDecision(it) }
                 c.name == Tools.GIT_COMMIT -> gitCommit(args).also { if (!it.startsWith("Error")) decision = approvalDecision(it) }
+                c.name == Tools.PHONE_DO -> phoneDo(args).also { decision = if (it.startsWith("The user REJECTED")) AuditEntry.Decision.REJECTED else AuditEntry.Decision.AUTO }
+                c.name == Tools.SCREEN_READ -> screenRead().also { decision = if (it.startsWith("The user REJECTED")) AuditEntry.Decision.REJECTED else AuditEntry.Decision.AUTO }
                 c.name == Tools.DEVICE_RUN -> runDevice(args).also { decision = if (it.startsWith("The user REJECTED")) AuditEntry.Decision.REJECTED else AuditEntry.Decision.AUTO }
                 c.name in Tools.CLOUD -> runCloud(c.name, args).also { decision = if (it.startsWith("The user REJECTED")) AuditEntry.Decision.REJECTED else AuditEntry.Decision.AUTO }
                 c.name == Tools.RUN -> {
@@ -1324,6 +1326,24 @@ class AgentSession(
     }
 
     /** v0.1.75: device_run. SAFE commands run at once; the rest need the user's tap, asked fresh every time. */
+    /** v0.1.86: one fixed phone command, shown on an approval card first. */
+    private suspend fun phoneDo(a: JSONObject): String {
+        val plan = com.ctodrs.saqrcode.device.PhoneActions.plan(a)
+        if (!plan.ok) return "Error: " + plan.error
+        val card = ChatItem.Approval(emptyList(), action = "On this phone:\n" + plan.summary, actionKind = ChatItem.Approval.ActionKind.COMMAND)
+        items += card
+        if (!awaitApproval(card, RunWait.Kind.COMMAND, plan.summary.lineSequence().first())) return "The user REJECTED this phone action. Nothing was done."
+        val ctx = com.ctodrs.saqrcode.SaqrApp.instance.applicationContext
+        return withContext(Dispatchers.Main) { com.ctodrs.saqrcode.device.PhoneIntents.start(ctx, a) }
+    }
+
+    /** v0.1.86: read the visible screen text through the device engine (approval comes from the engine). */
+    private suspend fun screenRead(): String {
+        val raw = runDevice(JSONObject().put("command", com.ctodrs.saqrcode.device.ScreenReader.COMMAND).put("timeout_sec", 30))
+        if (raw.startsWith("The user REJECTED")) return raw
+        return com.ctodrs.saqrcode.device.ScreenReader.parse(raw)
+    }
+
     private suspend fun runDevice(a: JSONObject): String {
         val cmd = a.optString("command").trim()
         if (cmd.isEmpty()) return "Error: command is empty."

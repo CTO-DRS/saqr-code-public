@@ -447,3 +447,5 @@ Feasibility notes: Shizuku itself is on Maven Central (dev.rikka.shizuku 13.1.5)
 **0.1.85 from first device screenshot:** cloud_test errored on a lone app.js project (no test setup) and the model ran `apk add` on a Debian machine. Fixed with a syntax-check fallback and a corrected tool description (Debian, apt with sudo, Java absent).
 
 **0.1.85 greeting bug:** "مرحبا" alone made the agent edit files. Fix: SmallTalk gate runs pure-greeting turns with zero tools, plus a conversation-first rule in the system prompt.
+
+**0.1.86 DigitalOman-inspired phone commands (own code):** studied digitaloman.ai (public page): fixed-rule phone commands, write into a text box, read screen, Mimic record/replay, offline on-device Llama. Built phone_do (intent-based, approval each) and screen_read (uiautomator via Shizuku). Not built: on-device model (size and no device QA), Mimic record/replay and floating bubble (need an AccessibilityService; revisit with device testing), type-into-box (device_run input text covers it).

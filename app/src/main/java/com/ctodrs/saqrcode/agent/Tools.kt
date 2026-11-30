@@ -17,6 +17,8 @@ object Tools {
     const val CLOUD_SYNC = "cloud_sync"
     const val CLOUD_DESKTOP = "cloud_desktop"
     const val DEVICE_RUN = "device_run"
+    const val PHONE_DO = "phone_do"
+    const val SCREEN_READ = "screen_read"
     const val DELETE = "delete_file"
     const val RUN = "run_command"
     const val SEARCH = "search"
@@ -86,6 +88,18 @@ object Tools {
             schema(JSONObject()
                 .put("command", p("string", "Shell command, run in the project root"))
                 .put("timeout_sec", p("integer", "Max seconds (default 300, cap 600)")), listOf("command"))),
+        ToolSpec(PHONE_DO, "Do one fixed phone command on THIS Android phone through a system intent: open_app, alarm, timer, settings (open a settings page), message (prepare an SMS, the user presses send), dial (open the dialer, the user presses call), maps, web. It never sends, calls or changes a setting by itself, and the user approves each one. Saqr must be in front.",
+            schema(JSONObject()
+                .put("action", p("string", "open_app | alarm | timer | settings | message | dial | maps | web"))
+                .put("app", p("string", "open_app: app name or package"))
+                .put("hour", p("integer", "alarm: 0-23")).put("minute", p("integer", "alarm: 0-59"))
+                .put("seconds", p("integer", "timer: 1-86400")).put("label", p("string", "alarm or timer label"))
+                .put("page", p("string", "settings: " + com.ctodrs.saqrcode.device.PhoneActions.SETTINGS.keys.joinToString(" | ")))
+                .put("text", p("string", "message: the text")).put("to", p("string", "message: phone number (optional)"))
+                .put("number", p("string", "dial: phone number")).put("query", p("string", "maps: place or search"))
+                .put("url", p("string", "web: http(s) link")), listOf("action"))),
+        ToolSpec(SCREEN_READ, "Read the text on the screen the user is looking at right now (buttons, labels, fields; password fields stay hidden). Needs Shizuku and the user's approval. Use it when the user asks what is on their screen.",
+            schema(JSONObject(), emptyList())),
         ToolSpec(DEVICE_RUN, "Run one shell command on THIS Android phone through the device command engine (Shizuku shell when ready, else the app's own shell). Read-only commands (getprop, dumpsys, cat /proc/*, pm list) run at once. Anything that changes the phone shows the user an approval card with a plain-words risk reason and runs only if they tap yes. Every command is written to an audit log. Never try to get around a refusal.",
             schema(JSONObject()
                 .put("command", p("string", "Shell command to run on the phone"))
@@ -304,6 +318,8 @@ object Tools {
         CLOUD_SYNC -> "sync"
         CLOUD_DESKTOP -> args.optString("action") + " " + args.optString("text").take(40)
         DEVICE_RUN -> args.optString("command")
+        PHONE_DO -> args.optString("action")
+        SCREEN_READ -> "screen"
         else -> args.optString("path")
     }
 }
