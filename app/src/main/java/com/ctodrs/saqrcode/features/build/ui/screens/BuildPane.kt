@@ -109,7 +109,7 @@ fun BuildPane(ws: Workspace, onPaywall: () -> Unit = {}) {
     var signOn by remember { mutableStateOf(false) }
     // v0.11: signed release builds are a paid-tier feature
     var releaseGate by remember { mutableStateOf(false) }
-    com.ctodrs.saqrcode.shared.components.PaywallDialog(
+    com.ctodrs.saqrcode.designsystem.components.PaywallDialog(
         show = releaseGate, onDismiss = { releaseGate = false }, onOpenPaywall = onPaywall,
     )
     var ksPath by remember { mutableStateOf(settings.releaseKeystorePath) }

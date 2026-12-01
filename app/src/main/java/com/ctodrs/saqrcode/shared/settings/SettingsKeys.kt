@@ -19,11 +19,15 @@ object SettingsKeys {
     const val BUILD = "build"
     /** features/git */
     const val GIT = "git"
+    /** features/terminal */
+    const val TERMINAL = "terminal"
     /** features/billing */
     const val BILLING = "billing"
     /** App-wide (features/settings). */
     const val APPEARANCE = "appearance"
+    const val LANGUAGE = "language"
+    const val PRIVACY = "privacy"
     const val ABOUT = "about"
 
-    val all = listOf(AI, AI_MODELS, AI_AGENT, AI_TOOLS, AI_VOICE, AI_CLOUD, EDITOR, BUILD, GIT, BILLING, APPEARANCE, ABOUT)
+    val all = listOf(AI, AI_MODELS, AI_AGENT, AI_TOOLS, AI_VOICE, AI_CLOUD, EDITOR, TERMINAL, BUILD, GIT, BILLING, APPEARANCE, LANGUAGE, PRIVACY, ABOUT)
 }

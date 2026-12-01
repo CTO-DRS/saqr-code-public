@@ -96,10 +96,10 @@ import com.ctodrs.saqrcode.features.ide.ui.dialogs.DuelDialog
 import com.ctodrs.saqrcode.features.ide.ui.dialogs.RulesDialog
 import com.ctodrs.saqrcode.features.terminal.ui.screens.TerminalPane
 import com.ctodrs.saqrcode.services.ai.Providers
-import com.ctodrs.saqrcode.shared.components.BatteryDialog
-import com.ctodrs.saqrcode.shared.components.CommandPaletteDialog
-import com.ctodrs.saqrcode.shared.components.PaletteKind
-import com.ctodrs.saqrcode.shared.components.PaletteLogic
+import com.ctodrs.saqrcode.designsystem.components.BatteryDialog
+import com.ctodrs.saqrcode.features.ide.ui.dialogs.CommandPaletteDialog
+import com.ctodrs.saqrcode.features.ide.domain.PaletteKind
+import com.ctodrs.saqrcode.features.ide.domain.PaletteLogic
 import com.ctodrs.saqrcode.shared.settings.SettingsKeys
 import com.ctodrs.saqrcode.shared.util.toast
 import kotlinx.coroutines.Dispatchers
@@ -114,6 +114,7 @@ internal fun IdeOverlays(
     ws: Workspace, st: IdeUiState, ideVoice: IdeVoice,
     askRestore: (String?) -> Unit, sendWithImages: (String, Boolean) -> Unit, submit: (String) -> Unit,
     beforeFirstBackgroundRun: () -> Unit, onSettings: () -> Unit,
+    onFeatureSettings: (String) -> Unit = { onSettings() },
 ) {
     val ctx = LocalContext.current
     val settings = SaqrApp.instance.settings
@@ -158,7 +159,7 @@ internal fun IdeOverlays(
                 when (item.kind) {
                     PaletteKind.FILE -> ws.open(item.key)
                     PaletteKind.COMMAND -> st.input = "/" + item.key + " "
-                    PaletteKind.SETTING -> onSettings()
+                    PaletteKind.SETTING -> if (item.key.isBlank()) onSettings() else onFeatureSettings(item.key)
                     PaletteKind.SESSION -> { ws.tab = Pane.AGENT; st.showSessions = true }
                 }
             },

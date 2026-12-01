@@ -42,7 +42,7 @@ import com.ctodrs.saqrcode.designsystem.theme.Radius
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
 import com.ctodrs.saqrcode.designsystem.theme.Sp
 import com.ctodrs.saqrcode.features.home.presentation.templateGallery
-import com.ctodrs.saqrcode.shared.components.errorLine
+import com.ctodrs.saqrcode.designsystem.components.errorLine
 
 /** v0.14 skill pack: a home-screen template card for an installed .saqrpack bundle. */
 @Composable

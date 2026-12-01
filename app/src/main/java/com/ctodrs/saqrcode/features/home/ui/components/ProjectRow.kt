@@ -72,7 +72,7 @@ import com.ctodrs.saqrcode.features.home.presentation.templateGallery
 import com.ctodrs.saqrcode.features.home.presentation.toCard
 import com.ctodrs.saqrcode.features.home.ui.dialogs.CreatePackDialog
 import com.ctodrs.saqrcode.features.home.ui.dialogs.CreateProjectDialog
-import com.ctodrs.saqrcode.shared.components.PaywallDialog
+import com.ctodrs.saqrcode.designsystem.components.PaywallDialog
 
 @Composable
 internal fun ProjectRow(p: ProjectCard, now: Long, onOpen: () -> Unit, onDelete: () -> Unit) {

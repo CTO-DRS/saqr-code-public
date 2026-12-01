@@ -66,7 +66,7 @@ import com.ctodrs.saqrcode.features.developer.data.DeveloperShare
 import com.ctodrs.saqrcode.features.developer.domain.DeveloperBanners
 import com.ctodrs.saqrcode.features.developer.domain.UpdateCheck
 import com.ctodrs.saqrcode.features.developer.ui.sheets.DeveloperLinkSheet
-import com.ctodrs.saqrcode.shared.util.QrCode
+import com.ctodrs.saqrcode.features.developer.domain.QrCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

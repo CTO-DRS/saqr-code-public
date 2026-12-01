@@ -1,4 +1,4 @@
-package com.ctodrs.saqrcode.shared.components
+package com.ctodrs.saqrcode.features.ide.ui.dialogs
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -46,71 +46,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.ctodrs.saqrcode.R
-import com.ctodrs.saqrcode.core.agent.SlashCommand
-import com.ctodrs.saqrcode.core.agent.SlashCommands
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Radius
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
 import com.ctodrs.saqrcode.designsystem.theme.Sp
+import com.ctodrs.saqrcode.features.ide.domain.PaletteItem
+import com.ctodrs.saqrcode.features.ide.domain.PaletteKind
+import com.ctodrs.saqrcode.features.ide.domain.PaletteLogic
 
-/**
- * v0.12 «لوحة الأوامر العربية» · Command palette: one search box from any pane that reaches
- * files, slash commands, settings destinations and the sessions sheet. The matching is
- * Arabic-aware (alef/yaa forms, diacritics, tatweel) through [SlashCommands.normalize].
- */
-
-enum class PaletteKind { COMMAND, SETTING, FILE, SESSION }
-
-data class PaletteItem(val kind: PaletteKind, val title: String, val subtitle: String = "", val key: String = "")
-
-object PaletteLogic {
-
-    /** Settings destinations reachable from the palette (Arabic title + English alias keywords). */
-    val settingsEntries: List<PaletteItem> = listOf(
-        PaletteItem(PaletteKind.SETTING, "المزوّدون", "providers api key مزود مزودين"),
-        PaletteItem(PaletteKind.SETTING, "اللغة", "language عربي english لغة"),
-        PaletteItem(PaletteKind.SETTING, "الثيم والاستوديو", "theme studio ثيم مظهر استوديو"),
-        PaletteItem(PaletteKind.SETTING, "فريق الوكلاء", "team agent planner reviewer فريق مراجع مخطط"),
-        PaletteItem(PaletteKind.SETTING, "الميزانية والأسعار", "budget prices cost ميزانية اسعار تكلفة"),
-        PaletteItem(PaletteKind.SETTING, "أوامر الشرطة المخصصة", "custom slash commands أوامر"),
-        PaletteItem(PaletteKind.SETTING, "خوادم MCP", "mcp servers stdio خوادم"),
-        PaletteItem(PaletteKind.SETTING, "البناء على الجهاز", "on-device build aapt2 بناء"),
-        PaletteItem(PaletteKind.SETTING, "الاشتراك والترخيص", "billing plan subscription اشتراك ترخيص"),
-        PaletteItem(PaletteKind.SETTING, "الحسابات", "accounts github gitlab حسابات"),
-    )
-
-    /** The palette's source items: files, slash commands, settings destinations, sessions entry. */
-    fun build(files: List<String>, commands: List<SlashCommand>, sessionsTitle: String = "الجلسات"): List<PaletteItem> =
-        settingsEntries +
-            commands.map { c ->
-                PaletteItem(PaletteKind.COMMAND, "/${c.name}", (c.aliases.joinToString(" ") { "/$it" } + " " + c.template.take(80)).trim(), c.name)
-            } +
-            files.map { PaletteItem(PaletteKind.FILE, it, "", it) } +
-            listOf(PaletteItem(PaletteKind.SESSION, sessionsTitle, "sessions جلسات محادثة"))
-
-    /** Arabic-aware ranked search; empty query returns the default-ordered top [limit]. */
-    fun search(query: String, items: List<PaletteItem>, limit: Int = 14): List<PaletteItem> {
-        if (query.isBlank()) return items.take(limit)
-        val tokens = SlashCommands.normalize(query).trim().split(Regex("\\s+")).filter { it.isNotBlank() }
-        if (tokens.isEmpty()) return items.take(limit)
-        return items.mapNotNull { item ->
-            val hay = SlashCommands.normalize("${item.title} ${item.subtitle}")
-            var score = 0
-            for (t in tokens) {
-                val i = hay.indexOf(t)
-                if (i < 0) return@mapNotNull null
-                score -= i
-                if (i == 0) score += 8
-                if (SlashCommands.normalize(item.title) == t) score += 12
-            }
-            score -= item.title.length / 8
-            score += when (item.kind) { PaletteKind.COMMAND -> 3; PaletteKind.SETTING -> 2; PaletteKind.SESSION -> 1; PaletteKind.FILE -> 0 }
-            item to score
-        }.sortedByDescending { it.second }.take(limit).map { it.first }
-    }
-}
-
+/** The command palette dialog: search box + ranked results from [com.ctodrs.saqrcode.features.ide.domain.PaletteLogic]. */
 private fun PaletteKind.icon(): ImageVector = when (this) {
     PaletteKind.FILE -> Lucide.FileCode
     PaletteKind.COMMAND -> Lucide.Command

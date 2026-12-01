@@ -1293,10 +1293,17 @@
     <string name="settings_git_title">Git &amp; GitHub</string>
     <string name="settings_git_desc">Linked GitHub account and repository sync</string>
     <string name="settings_billing_desc">Your plan, licences and merchant tools</string>
-    <string name="settings_appearance_desc">Theme, theme studio and language</string>
-    <string name="settings_about_desc">User guide, crash report, version and developer</string>
+    <string name="settings_appearance_desc">Theme and theme studio</string>
+    <string name="settings_about_desc">User guide, version and developer</string>
     <string name="settings_group_app">App</string>
     <string name="settings_group_features">Feature settings</string>
     <string name="settings_group_help">Help</string>
     <string name="settings_of_feature">%1$s settings</string>
+    <string name="settings_language_desc">App language: Arabic, English or the system</string>
+    <string name="privacy_section">Privacy</string>
+    <string name="settings_privacy_desc">Privacy policy, crash report and key storage</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="privacy_policy_desc">What Saqr Code stores and what it never sends</string>
+    <string name="settings_terminal_desc">Terminal font size</string>
+    <string name="terminal_font">Terminal font size</string>
 </resources>

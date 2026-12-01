@@ -8,7 +8,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import androidx.core.content.FileProvider
-import com.ctodrs.saqrcode.shared.util.QrCode
+import com.ctodrs.saqrcode.features.developer.domain.QrCode
 import java.io.File
 
 /** Sharing for the developer card: the link as text, or the QR code as a PNG rendered on the device. */

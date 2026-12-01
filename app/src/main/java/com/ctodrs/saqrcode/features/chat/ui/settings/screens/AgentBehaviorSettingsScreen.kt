@@ -36,7 +36,7 @@ import com.ctodrs.saqrcode.features.chat.ui.settings.sections.ReviewModelEditor
 import com.ctodrs.saqrcode.features.chat.ui.settings.sections.SlashCommandsEditor
 import com.ctodrs.saqrcode.features.chat.ui.settings.sections.TeamSection
 import com.ctodrs.saqrcode.features.chat.ui.settings.sections.VisionEditor
-import com.ctodrs.saqrcode.shared.components.PaywallDialog
+import com.ctodrs.saqrcode.designsystem.components.PaywallDialog
 
 /** Agent behaviour (route `settings:ai/agent`): approvals, team, router, autonomy, memory, desert mode, slash commands. */
 @Composable

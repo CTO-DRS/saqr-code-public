@@ -79,7 +79,7 @@ import com.ctodrs.saqrcode.features.home.ui.dialogs.CreateProjectDialog
 import com.ctodrs.saqrcode.features.home.ui.sections.Hero
 import com.ctodrs.saqrcode.features.home.ui.sections.SetupBanner
 import com.ctodrs.saqrcode.features.home.ui.sections.UpgradeBanner
-import com.ctodrs.saqrcode.shared.components.PaywallDialog
+import com.ctodrs.saqrcode.designsystem.components.PaywallDialog
 
 @Composable
 fun HomeScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onPaywall: () -> Unit = {}) {

@@ -71,7 +71,7 @@ import com.ctodrs.saqrcode.features.accounts.ui.components.IdentityCard
 import com.ctodrs.saqrcode.features.accounts.ui.components.OtherHostsCard
 import com.ctodrs.saqrcode.services.git.GitHubApi
 import com.ctodrs.saqrcode.services.git.Redact
-import com.ctodrs.saqrcode.shared.components.errorLine
+import com.ctodrs.saqrcode.designsystem.components.errorLine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -151,7 +151,7 @@ fun AccountsScreen(onBack: () -> Unit) {
         onHostKind = { h, k -> settings.accounts.setHostKind(h, k); settings.accountsChanged() },
         onRemoveHost = { h -> settings.accounts.removeHost(h); settings.accountsChanged() },
     )
-    com.ctodrs.saqrcode.shared.components.PaywallDialog(
+    com.ctodrs.saqrcode.designsystem.components.PaywallDialog(
         show = hostGate, onDismiss = { hostGate = false }, onOpenPaywall = onBack,
     )
     AccountsContent(ui, onBack)

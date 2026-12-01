@@ -43,7 +43,7 @@ import com.ctodrs.saqrcode.designsystem.theme.Radius
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
 import com.ctodrs.saqrcode.designsystem.theme.Sp
 import com.ctodrs.saqrcode.features.home.presentation.templateGallery
-import com.ctodrs.saqrcode.shared.components.errorLine
+import com.ctodrs.saqrcode.designsystem.components.errorLine
 
 @Composable
 fun CreateProjectDialog(initial: Template, onDismiss: () -> Unit, onCreate: (String, Template) -> Result<*>) {

@@ -40,7 +40,7 @@ import com.ctodrs.saqrcode.features.chat.ui.settings.sections.McpStdioSettings
 import com.ctodrs.saqrcode.features.chat.ui.settings.sections.McpToolsBrowser
 import com.ctodrs.saqrcode.features.chat.ui.settings.sections.SaqrPacksCard
 import com.ctodrs.saqrcode.features.chat.ui.settings.sections.SkillsSection
-import com.ctodrs.saqrcode.shared.components.PaywallDialog
+import com.ctodrs.saqrcode.designsystem.components.PaywallDialog
 
 /** Tools & skills (route `settings:ai/tools`): MCP servers (HTTP + stdio), skill packs, the gallery and installed skills. */
 @Composable

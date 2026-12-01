@@ -53,8 +53,8 @@ import com.ctodrs.saqrcode.designsystem.theme.Saqr
 import com.ctodrs.saqrcode.designsystem.theme.Sp
 import com.ctodrs.saqrcode.features.chat.presentation.AgentSettingsUi
 import com.ctodrs.saqrcode.services.ai.ProviderDef
-import com.ctodrs.saqrcode.shared.components.errorExplanationRes
-import com.ctodrs.saqrcode.shared.components.errorLine
+import com.ctodrs.saqrcode.designsystem.components.errorExplanationRes
+import com.ctodrs.saqrcode.designsystem.components.errorLine
 import kotlinx.coroutines.launch
 
 @Composable
