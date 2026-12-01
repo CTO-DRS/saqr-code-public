@@ -1306,4 +1306,17 @@
     <string name="privacy_policy_desc">ما يحفظه صقر كود وما لا يرسله أبدًا</string>
     <string name="settings_terminal_desc">حجم خط الطرفية</string>
     <string name="terminal_font">حجم خط الطرفية</string>
+    <string name="starter_build_title">ابنِ تطبيقاً</string>
+    <string name="starter_build_hint">شاشة أو صفحة أو أداة صغيرة من الصفر</string>
+    <string name="starter_build_prompt">"ابنِ لي "</string>
+    <string name="starter_fix_title">أصلح خطأ</string>
+    <string name="starter_fix_hint">الصق رسالة الخطأ وأتتبّعه لك</string>
+    <string name="starter_fix_prompt">"أصلح هذا الخطأ: "</string>
+    <string name="starter_explain_title">اشرح الكود</string>
+    <string name="starter_explain_hint">كيف يعمل ملف أو المشروع كله</string>
+    <string name="starter_explain_prompt">"اشرح لي كيف يعمل هذا المشروع، ابدأ من "</string>
+    <string name="starter_tests_title">اكتب اختبارات</string>
+    <string name="starter_tests_hint">غطِّ دالة وشغّل الاختبارات</string>
+    <string name="starter_tests_prompt">"اكتب اختبارات لـ "</string>
+    <string name="scroll_to_latest">انتقل إلى آخر رسالة</string>
 </resources>

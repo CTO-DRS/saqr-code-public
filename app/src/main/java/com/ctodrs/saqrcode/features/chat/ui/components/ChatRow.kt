@@ -157,11 +157,12 @@ internal fun UserBubble(text: String) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val mw = this.maxWidth
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            val shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = 22.dp, bottomEnd = 6.dp)
             Box(
-                Modifier.widthIn(max = mw * 0.86f)
-                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 6.dp, bottomStart = 20.dp, bottomEnd = 20.dp))
-                    .background(c.surface2)
-                    .border(1.dp, c.border, RoundedCornerShape(topStart = 20.dp, topEnd = 6.dp, bottomStart = 20.dp, bottomEnd = 20.dp))
+                Modifier.widthIn(max = mw * 0.84f)
+                    .clip(shape)
+                    .background(c.accentSoft)
+                    .border(1.dp, c.accent.copy(alpha = 0.28f), shape)
                     .padding(horizontal = Sp.lg, vertical = Sp.md),
             ) {
                 SelectionContainer { Text(text, style = Saqr.type.body.copy(color = c.text1, textDirection = TextDirection.Content)) }

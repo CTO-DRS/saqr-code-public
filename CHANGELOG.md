@@ -1,5 +1,14 @@
 # Changelog · سجل التغييرات
 
+## [0.1.90] — 2026-12-02 — Chat refresh · شاشة محادثة أحدث
+
+- Welcome screen: an empty chat now opens on the falcon, a greeting and four starter cards (build, fix a bug, explain the code, write tests) that fill the composer.
+- Replies open with a small falcon + name header, so a long turn (text, tools, edits) reads as one speaker.
+- User bubbles use the accent tint with a tail on the sending side; the "thinking" row pulses three dots instead of a spinner.
+- A floating "jump to latest" button appears while you scroll up; the composer edge lights up in the accent colour while focused.
+- `SettingsStore` and `Composer` split by responsibility (see 0.1.89 notes); no setting, key or route changed.
+- واجهة ترحيب باقتراحات بدء، ترويسة صقر أعلى كل رد، فقاعات أوضح، نقاط «يفكّر»، وزر للنزول لآخر رسالة.
+
 ## [0.1.89] — 2026-12-01 — Ed25519 license tokens · تراخيص موقّعة بـEd25519
 
 - Contextual settings: new feature pages `settings:terminal` (font size, ⚙ in the Terminal bar), and app-wide `settings:language` and `settings:privacy` (policy, crash report, key storage) split out of Appearance and About. The global Settings page lists only Appearance, Language, Privacy, About + one shortcut per feature. Command-palette settings entries open their feature page directly.
