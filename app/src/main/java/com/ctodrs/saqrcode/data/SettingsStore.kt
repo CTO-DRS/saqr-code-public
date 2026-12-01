@@ -659,6 +659,13 @@ class SettingsStore(context: Context, private val secure: SecureStore) {
         secure.put("moyasar_secret", value?.trim()?.takeIf { it.isNotBlank() })
     }
 
+    /** v0.1.89: the merchant's Ed25519 license signing seed (64 hex), only on the merchant's own device. */
+    fun licenseSigningSeed(): String? = secure.get("license_signing_seed")
+
+    fun setLicenseSigningSeed(value: String?) {
+        secure.put("license_signing_seed", value?.trim()?.lowercase()?.takeIf { it.isNotBlank() })
+    }
+
     /** v0.11: MCP servers speaking stdio, run inside the terminal env (proot or /system/bin/sh). */
     var mcpStdioServers: List<com.ctodrs.saqrcode.services.mcp.McpStdio.StdioServer>
         get() = com.ctodrs.saqrcode.services.mcp.McpStdio.decodeConfig(prefs.getString("mcp_stdio_servers", null))

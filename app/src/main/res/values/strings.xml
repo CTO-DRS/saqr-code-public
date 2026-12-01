@@ -746,7 +746,7 @@
     <string name="paywall_manual">Other payment methods</string>
     <string name="paywall_manual_desc">Pay through the merchant’s Moyasar page (mada, Apple Pay, STC Pay or a card), then paste the license token you received.</string>
     <string name="paywall_open_link">Open the payment page</string>
-    <string name="paywall_token_hint">License token (SQ1.…)</string>
+    <string name="paywall_token_hint">License token (SQ2.…)</string>
     <string name="paywall_activate">Activate token</string>
     <string name="paywall_activated_ok">Done — the plan is active. Thank you for supporting Saqr Code!</string>
     <string name="paywall_activated_err">Activation failed: %1$s</string>
@@ -763,6 +763,7 @@
     <string name="merchant_desc">For the developer only: your Moyasar secret key stays in the encrypted store on this device. Create an invoice per plan, open the hosted page (mada / Apple Pay / STC Pay), then mint a license token once it is paid.</string>
     <string name="merchant_pay_link">Public payment page URL (shown on the paywall)</string>
     <string name="merchant_secret">Moyasar secret key (sk_…)</string>
+    <string name="merchant_signing_key">License signing key (Ed25519, 64 hex)</string>
     <string name="merchant_save">Save merchant settings</string>
     <string name="merchant_saved">Saved.</string>
     <string name="merchant_email">Customer email (optional, goes into the token)</string>

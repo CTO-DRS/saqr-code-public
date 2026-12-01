@@ -75,6 +75,7 @@ fun MerchantToolsCard(settings: SettingsStore) {
 
     var payLink by remember { mutableStateOf(settings.moyasarPayLink) }
     var secret by remember { mutableStateOf(settings.moyasarSecret() ?: "") }
+    var signingSeed by remember { mutableStateOf(settings.licenseSigningSeed() ?: "") }
     var email by remember { mutableStateOf("") }
     var invoice by remember { mutableStateOf<Moyasar.Invoice?>(null) }
     var token by remember { mutableStateOf("") }
@@ -96,9 +97,12 @@ fun MerchantToolsCard(settings: SettingsStore) {
             SaqrField(value = payLink, onChange = { payLink = it }, label = stringResource(R.string.merchant_pay_link))
             SaqrField(value = secret, onChange = { secret = it }, label = stringResource(R.string.merchant_secret),
                 mono = true, visual = PasswordVisualTransformation())
+            SaqrField(value = signingSeed, onChange = { signingSeed = it }, label = stringResource(R.string.merchant_signing_key),
+                mono = true, visual = PasswordVisualTransformation())
             SaqrButton(stringResource(R.string.merchant_save), {
                 settings.moyasarPayLink = payLink
                 settings.setMoyasarSecret(secret)
+                settings.setLicenseSigningSeed(signingSeed)
                 note = savedMsg
             }, icon = Lucide.Check, variant = ButtonVariant.Secondary)
             SaqrField(value = email, onChange = { email = it }, label = stringResource(R.string.merchant_email), placeholder = "name@example.com")
@@ -143,9 +147,12 @@ fun MerchantToolsCard(settings: SettingsStore) {
                         }, icon = Lucide.RefreshCw, enabled = !busy, variant = ButtonVariant.Text)
                         if (inv.status == Moyasar.InvoiceStatus.PAID && token.isBlank()) {
                             SaqrButton(stringResource(R.string.merchant_mint_token), {
-                                val key = Paywall.licenseKey()
-                                if (key == null) note = "no license key in this build"
-                                else {
+                                val key = settings.licenseSigningSeed()?.let { LicenseCodec.decodeKey(it) }
+                                val buildPub = Paywall.licensePublicKey()
+                                if (key == null) note = "Set the license signing key (64 hex) first"
+                                else if (buildPub == null || !LicenseCodec.publicKeyOf(key).contentEquals(buildPub)) {
+                                    note = "This signing key does not match the app's license public key"
+                                } else {
                                     val tierStr = when (inv.description.substringAfter("Saqr Code ", "pro")) {
                                         "student_monthly" -> LicenseCodec.TIER_STUDENT
                                         "lifetime" -> LicenseCodec.TIER_LIFETIME

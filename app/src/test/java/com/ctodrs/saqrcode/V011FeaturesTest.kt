@@ -24,7 +24,9 @@ import org.robolectric.RuntimeEnvironment
 @org.robolectric.annotation.Config(sdk = [35], application = android.app.Application::class)
 class V011FeaturesTest {
 
-    private val key = LicenseCodec.decodeKey("0c7a677da4949c450afa398bf4aebb5d094540e9e67a3df9a431b723534ef1ec".repeat(1))!!
+    /** Test-only Ed25519 signing seed (never a production key) and its public key. */
+    private val key = LicenseCodec.decodeKey("0c7a677da4949c450afa398bf4aebb5d094540e9e67a3df9a431b723534ef1ec")!!
+    private val pub = LicenseCodec.publicKeyOf(key)
     private val now = 1_900_000_000_000L // fixed epoch (2030) — must stay ahead of the wall clock
 
     // ------------------------------------------------------------ plans & limits
@@ -202,9 +204,9 @@ class V011FeaturesTest {
     fun `license token roundtrips with tier email and order`() {
         val exp = now + 10 * DAY
         val token = LicenseCodec.sign(LicenseCodec.TIER_PRO, "user@example.com", "inv_9", exp, now, key)
-        assertTrue(token.startsWith("SQ1."))
+        assertTrue(token.startsWith("SQ2."))
         assertEquals(3, token.split('.').size)
-        val v = LicenseCodec.verify(token, key, now).getOrThrow()
+        val v = LicenseCodec.verify(token, pub, now).getOrThrow()
         assertEquals(PlanTier.PRO, v.tier)
         assertEquals("user@example.com", v.email)
         assertEquals("inv_9", v.orderId)
@@ -214,7 +216,7 @@ class V011FeaturesTest {
     @Test
     fun `lifetime tokens carry no expiry and never lapse`() {
         val token = LicenseCodec.sign(LicenseCodec.TIER_LIFETIME, null, "inv_life", null, now, key)
-        val v = LicenseCodec.verify(token, key, now + 50L * DAY).getOrThrow()
+        val v = LicenseCodec.verify(token, pub, now + 50L * DAY).getOrThrow()
         assertEquals(PlanTier.LIFETIME, v.tier)
         assertNull(v.expiresAt)
         assertNull(v.email)
@@ -226,17 +228,17 @@ class V011FeaturesTest {
         val parts = token.split('.').toMutableList()
         // flip a byte of the payload: student instead of pro
         val forged = LicenseCodec.sign(LicenseCodec.TIER_LIFETIME, null, "o", null, now, key).split('.')
-        assertTrue(LicenseCodec.verify("${parts[0]}.${forged[1]}.${parts[2]}", key, now).isFailure)
-        val other = LicenseCodec.decodeKey(LicenseCodec.encodeKey(LicenseCodec.generateKey()))!!
+        assertTrue(LicenseCodec.verify("${parts[0]}.${forged[1]}.${parts[2]}", pub, now).isFailure)
+        val other = LicenseCodec.publicKeyOf(LicenseCodec.decodeKey(LicenseCodec.encodeKey(LicenseCodec.generateKey()))!!)
         assertTrue(LicenseCodec.verify(token, other, now).isFailure)
-        assertTrue(LicenseCodec.verify("SQ1.no-no.no", key, now).isFailure)
-        assertTrue(LicenseCodec.verify("garbage", key, now).isFailure)
+        assertTrue(LicenseCodec.verify("SQ2.no-no.no", pub, now).isFailure)
+        assertTrue(LicenseCodec.verify("garbage", pub, now).isFailure)
     }
 
     @Test
     fun `expired tokens are refused with the expired reason`() {
         val token = LicenseCodec.sign(LicenseCodec.TIER_PRO, null, "o", now - 1000, now, key)
-        val result = LicenseCodec.verify(token, key, now)
+        val result = LicenseCodec.verify(token, pub, now)
         assertTrue(result.isFailure)
         assertEquals("expired", result.exceptionOrNull()!!.message)
     }
@@ -245,24 +247,14 @@ class V011FeaturesTest {
     fun `key encode decode roundtrips and python tool tokens verify`() {
         val k2 = LicenseCodec.decodeKey(LicenseCodec.encodeKey(key))!!
         assertTrue(key.contentEquals(k2))
-        // token minted by scripts/license_tool.py (same payload layout, compact separators)
-        val payload = JSONObject()
-            .put("v", 1).put("tier", "student").put("email", JSONObject.NULL)
-            .put("order", "inv_py").put("exp", now + DAY).put("iat", now)
-        val pyToken = "SQ1." +
-            java.util.Base64.getUrlEncoder().withoutPadding()
-                .encodeToString(payload.toString().toByteArray(Charsets.UTF_8)) + "." + tokenSigOf(payload)
-        val v = LicenseCodec.verify(pyToken, key, now).getOrThrow()
+        assertEquals("9b862ecb04caa230b799da119fb4b976a77e652b1613226d8e6bdbf5b9a0f279", LicenseCodec.encodeKey(pub))
+        // minted by scripts/license_tool.py with the same test seed (compact JSON, Ed25519)
+        val pyToken = "SQ2.eyJ2IjoyLCJ0aWVyIjoic3R1ZGVudCIsImVtYWlsIjpudWxsLCJvcmRlciI6Imludl9weSIsImV4cCI6bnVsbCwiaWF0IjoxNzY0NTQ3MjAwMDAwfQ" +
+            ".5IArUSS1Xwjh3CjawfWiGlPN-5f3HSaue4R8XbiWlyzc6jHOve0qYjWemYMmI17rkS5BytDnN0q4hMn5TAOuAQ"
+        val v = LicenseCodec.verify(pyToken, pub, now).getOrThrow()
         assertEquals(PlanTier.STUDENT, v.tier)
         assertEquals("inv_py", v.orderId)
-    }
-
-    /** HMAC helper mirroring the Python tool's signing (HMAC-SHA256 over compact JSON). */
-    private fun tokenSigOf(payload: JSONObject): String {
-        val mac = javax.crypto.Mac.getInstance("HmacSHA256")
-        mac.init(javax.crypto.spec.SecretKeySpec(key, "HmacSHA256"))
-        val sig = mac.doFinal(payload.toString().toByteArray(Charsets.UTF_8))
-        return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(sig)
+        assertNull(v.expiresAt)
     }
 
     // ------------------------------------------------------------ settings integration
@@ -298,8 +290,11 @@ class V011FeaturesTest {
     fun `paywall activation rejects bad tokens and accepts good ones`() {
         val app = RuntimeEnvironment.getApplication() as android.app.Application
         val settings = com.ctodrs.saqrcode.data.SettingsStore(app, com.ctodrs.saqrcode.data.SecureStore(app))
-        val token = LicenseCodec.sign(LicenseCodec.TIER_PRO, null, "inv_act", now + DAY, now, com.ctodrs.saqrcode.features.billing.ui.screens.Paywall.licenseKey()!!) // the build's own key, so the test holds with or without a local keystore.properties
-        assertNull(com.ctodrs.saqrcode.features.billing.ui.screens.Paywall.activate(settings, token, now))
+        val token = LicenseCodec.sign(LicenseCodec.TIER_PRO, null, "inv_act", now + DAY, now, key)
+        // the build's own public key verifies only tokens from the private seed, which never ships
+        assertTrue(com.ctodrs.saqrcode.features.billing.ui.screens.Paywall.licensePublicKey() != null)
+        assertTrue(com.ctodrs.saqrcode.features.billing.ui.screens.Paywall.activate(settings, token, now) != null)
+        assertNull(com.ctodrs.saqrcode.features.billing.ui.screens.Paywall.activate(settings, token, now, publicKey = pub))
         assertEquals(PlanTier.PRO, settings.planTier())
         // any malformed token must fail without throwing or granting a tier
         assertEquals(PlanTier.PRO, run {

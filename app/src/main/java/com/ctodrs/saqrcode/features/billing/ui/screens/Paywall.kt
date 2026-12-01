@@ -68,12 +68,17 @@ import kotlinx.coroutines.launch
  */
 object Paywall {
 
-    /** The license HMAC key from build config (keystore.properties → licenseKey). */
-    fun licenseKey(): ByteArray? = LicenseCodec.decodeKey(BuildConfig.SAQR_LICENSE_KEY)
+    /** The license Ed25519 PUBLIC key from build config (not a secret; it can only verify). */
+    fun licensePublicKey(): ByteArray? = LicenseCodec.decodeKey(BuildConfig.SAQR_LICENSE_PUBKEY)
 
-    /** Verifies a pasted token against the embedded key and applies it; returns null on success. */
-    fun activate(settings: SettingsStore, token: String, now: Long = System.currentTimeMillis()): String? {
-        val key = licenseKey() ?: return "no license key in this build"
+    /** Verifies a pasted token against the embedded public key and applies it; returns null on success. */
+    fun activate(
+        settings: SettingsStore,
+        token: String,
+        now: Long = System.currentTimeMillis(),
+        publicKey: ByteArray? = licensePublicKey(),
+    ): String? {
+        val key = publicKey ?: return "no license public key in this build"
         val verified = LicenseCodec.verify(token, key, now).getOrElse { return it.message ?: "invalid token" }
         settings.applyLicense(verified)
         return null

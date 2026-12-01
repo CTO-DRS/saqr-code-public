@@ -185,7 +185,7 @@
 | خطط بالريال: المجانية (3 مشاريع، خادم MCP واحد، مضيف git واحد) · برو 15 ر.س/شهر · الطلاب 5 ر.س/شهر · مدى الحياة 149 ر.س | ✅ |
 | فواتير جوجل بلاي (PBL 8) بمنتجات شهرية ومدى الحياة، وتُستعاد تلقائياً عند كل تشغيل | ✅ |
 | مويسر: صفحة دفع مستضافة (مدى / Apple Pay / STC Pay) + أدوات تاجر لإنشاء الفواتير ومتابعتها | ✅ |
-| رموز ترخيص دون اتصال (SQ1. HMAC-SHA256) تُصنع من التطبيق أو `scripts/license_tool.py` | ✅ |
+| رموز ترخيص دون اتصال (SQ2. Ed25519 منذ 0.1.89؛ SQ1 أُوقفت) تُصنع من التطبيق أو `scripts/license_tool.py` | ✅ |
 | بوابات صادقة للحدود المجانية: مشروع رابع، خادم MCP ثانٍ، مضيف ثانٍ، فريق الوكلاء، الإصدار الموقّع | ✅ |
 | MCP عبر stdio: خوادم محلية تعمل داخل طرفية التطبيق بـ JSON-RPC على stdin/stdout | ✅ |
 
@@ -386,7 +386,7 @@
 ### New in v0.11
 - **Plans in SAR with honest gating:** Free keeps everything (3 projects, 1 MCP server, 1 git host); **Pro SAR 15/mo**, **Student SAR 5/mo** (honors-system), **Lifetime SAR 149** lift the caps and unlock team agents + signed release builds. Every limit attempt opens the paywall with an explanation instead of failing silently.
 - **Google Play Billing (PBL 8.0):** `saqr_pro_monthly` / `saqr_student_monthly` / `saqr_lifetime` — purchases acknowledged immediately, re-read from Play on every connect (re-installs keep their plan); devices without Play services fall back to Moyasar. Tier merge / 31-day monthly trust / 3-day grace live in pure, tested code.
-- **Moyasar + offline license tokens:** the paywall opens the merchant's hosted Moyasar page (mada, Apple Pay, STC Pay, cards) and accepts `SQ1.` license tokens (HMAC-SHA256) minted via Settings → Billing → merchant tools (create invoice, poll status, mint token) or `scripts/license_tool.py`. The HMAC key ships from `keystore.properties` (private repo); the public fallback is explicitly non-secret.
+- **Moyasar + offline license tokens:** the paywall opens the merchant's hosted Moyasar page (mada, Apple Pay, STC Pay, cards) and accepts `SQ2.` license tokens (Ed25519 since v0.1.89; `SQ1.` HMAC tokens retired) minted via Settings → Billing → merchant tools (create invoice, poll status, mint token) or `scripts/license_tool.py`. The app carries only the Ed25519 public key; the private signing seed never ships.
 - **MCP over stdio:** local MCP servers (filesystem, git, sqlite…) run inside the app's terminal env (proot Linux or /system/bin/sh) — newline-delimited JSON-RPC over stdin/stdout, full initialize handshake, per-call timeouts, EOF/flood detection, same `mcp_<server>_<tool>` namespace and plan budget as HTTP servers.
 - **SecureStore hardening:** a broken device keystore now degrades to plain prefs with a warning instead of crashing, and the real store can boot in JVM tests.
 
