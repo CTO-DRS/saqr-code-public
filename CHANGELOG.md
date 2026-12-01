@@ -1,5 +1,13 @@
 # Changelog · سجل التغييرات
 
+## [0.1.89] — 2026-12-01 — Ed25519 license tokens · تراخيص موقّعة بـEd25519
+
+- Offline license tokens are now `SQ2.` tokens signed with Ed25519 (RFC 8032, plain Kotlin — no new dependency, since `java.security` only has Ed25519 from API 33). The app ships only the public key, so nobody can extract a minting key from the APK any more.
+- `SQ1.` HMAC tokens are retired: pasting one says "legacy token". Licenses already activated with SQ1 stay active on the device.
+- Merchant tools take the license signing key once (stored in SecureStore) and refuse to mint if it does not match the app's public key. `scripts/license_tool.py` signs with stdlib-only Ed25519 and gains `--genkey` / `--pubkey`.
+- Release builds no longer need `licenseKey` in keystore.properties. Tests: V0189LicenseTest (RFC 8032 vectors, tampering, SQ1 retirement) and updated V011FeaturesTest.
+- رموز الترخيص صارت `SQ2.` موقّعة بـEd25519، والتطبيق يحمل المفتاح العام فقط فلا يمكن استخراج مفتاح لإصدار تراخيص. رموز SQ1 أُوقفت، ومن فعّلها سابقًا يبقى ترخيصه فعّالًا.
+
 ## [0.1.88] — 2026-12-01 — Symbol outline for big files · مخطط الرموز للملفات الكبيرة
 
 - read_file on a large Kotlin/Java, Python or JS/TS file now ends a truncated result with a symbol outline (line| declaration), so the agent jumps straight to the range it needs instead of guessing start_line/end_line. Pure Kotlin, regex-based, no dependency; covered by V0187OutlineTest.
