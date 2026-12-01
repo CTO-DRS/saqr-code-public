@@ -1293,10 +1293,17 @@
     <string name="settings_git_title">Git و GitHub</string>
     <string name="settings_git_desc">حساب GitHub المرتبط ومزامنة المستودع</string>
     <string name="settings_billing_desc">خطتك وتراخيصك وأدوات التاجر</string>
-    <string name="settings_appearance_desc">السمة، استوديو السمات واللغة</string>
-    <string name="settings_about_desc">دليل الاستخدام، تقرير الأعطال، الإصدار والمطوّر</string>
+    <string name="settings_appearance_desc">السمة واستوديو السمات</string>
+    <string name="settings_about_desc">دليل الاستخدام، الإصدار والمطوّر</string>
     <string name="settings_group_app">التطبيق</string>
     <string name="settings_group_features">إعدادات الأقسام</string>
     <string name="settings_group_help">المساعدة</string>
     <string name="settings_of_feature">إعدادات %1$s</string>
+    <string name="settings_language_desc">لغة التطبيق: العربية أو الإنجليزية أو لغة النظام</string>
+    <string name="privacy_section">الخصوصية</string>
+    <string name="settings_privacy_desc">سياسة الخصوصية وتقرير الأعطال وحفظ المفاتيح</string>
+    <string name="privacy_policy">سياسة الخصوصية</string>
+    <string name="privacy_policy_desc">ما يحفظه صقر كود وما لا يرسله أبدًا</string>
+    <string name="settings_terminal_desc">حجم خط الطرفية</string>
+    <string name="terminal_font">حجم خط الطرفية</string>
 </resources>

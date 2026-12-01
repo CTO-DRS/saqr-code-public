@@ -22,6 +22,7 @@ class V0169SettingsHubTest {
         "appearance", "editor_section", "providers", "agent_section", "mcp_section", "build_section", "voice_section",
         "desert_section", "slash_section", "pack_section", "gallery_section", "skills_section", "sync_section",
         "usage_section", "cloud_section", "device_section", "accounts", "billing_section", "coach_title", "guide_section", "about", "about_developer",
+        "language_section", "privacy_section", "terminal_section",
     )
 
     @Test fun everyOldSectionHasExactlyOneOwner() {
@@ -41,6 +42,9 @@ class V0169SettingsHubTest {
         assertEquals(SettingsKeys.BUILD, settingsDestOf("build_section"))
         assertEquals(SettingsKeys.BILLING, settingsDestOf("billing_section"))
         assertEquals(SettingsKeys.APPEARANCE, settingsDestOf("appearance"))
+        assertEquals(SettingsKeys.LANGUAGE, settingsDestOf("language_section"))
+        assertEquals(SettingsKeys.PRIVACY, settingsDestOf("privacy_section"))
+        assertEquals(SettingsKeys.TERMINAL, settingsDestOf("terminal_section"))
         assertNull(settingsDestOf("nope"))
     }
 
@@ -54,7 +58,7 @@ class V0169SettingsHubTest {
         assertEquals(SettingsKeys.EDITOR, paneSettingsKey(Pane.FILES))
         assertEquals(SettingsKeys.GIT, paneSettingsKey(Pane.GIT))
         assertEquals(SettingsKeys.BUILD, paneSettingsKey(Pane.BUILD))
-        assertNull(paneSettingsKey(Pane.TERMINAL))
+        assertEquals(SettingsKeys.TERMINAL, paneSettingsKey(Pane.TERMINAL))
         assertNull(paneSettingsKey(Pane.PREVIEW))
     }
 

@@ -39,6 +39,9 @@ import com.ctodrs.saqrcode.features.settings.ui.screens.AppearanceSettingsScreen
 import com.ctodrs.saqrcode.features.settings.ui.screens.SettingsScreen
 import com.ctodrs.saqrcode.service.Notifs
 import com.ctodrs.saqrcode.services.billing.PlayBilling
+import com.ctodrs.saqrcode.features.settings.ui.screens.LanguageSettingsScreen
+import com.ctodrs.saqrcode.features.settings.ui.screens.PrivacySettingsScreen
+import com.ctodrs.saqrcode.features.terminal.ui.settings.screens.TerminalSettingsScreen
 import com.ctodrs.saqrcode.shared.settings.SettingsKeys
 
 /**
@@ -145,10 +148,13 @@ private fun FeatureSettingsPage(key: String, onBack: () -> Unit, onOpen: (String
         SettingsKeys.AI_VOICE -> VoiceSettingsScreen(onBack)
         SettingsKeys.AI_CLOUD -> CloudDeviceSettingsScreen(onBack)
         SettingsKeys.EDITOR -> EditorSettingsScreen(onBack)
+        SettingsKeys.TERMINAL -> TerminalSettingsScreen(onBack)
         SettingsKeys.BUILD -> BuildSettingsScreen(onBack)
         SettingsKeys.GIT -> GitSettingsScreen(onBack, onAccounts)
         SettingsKeys.BILLING -> BillingSettingsScreen(onBack, onPaywall)
         SettingsKeys.APPEARANCE -> AppearanceSettingsScreen(onBack)
+        SettingsKeys.LANGUAGE -> LanguageSettingsScreen(onBack)
+        SettingsKeys.PRIVACY -> PrivacySettingsScreen(onBack)
         SettingsKeys.ABOUT -> AboutSettingsScreen(onBack)
         else -> AiSettingsScreen(onBack, onOpen)
     }
