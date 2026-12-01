@@ -7,7 +7,7 @@ A map for contributors. Source lives in `app/src/main/java/com/ctodrs/saqrcode/`
 | Package | What it holds |
 |---|---|
 | `agent/` | The coding agent. `AgentSession` runs a turn: build context, call the model, run tools, gate risky ones, loop. `LlmClient` speaks OpenAI-compatible, Anthropic and Gemini wire formats. `CommandPolicy` and `SafetyPolicy` decide which shell commands and file writes need approval. `SessionStore` saves chats. Team mode (planner, coder, reviewer), memory banks, the Falcon router and skills also live here. |
-| `ui/` | Compose screens: chat, editor, settings, git, build, onboarding. `ui/components` has the shared building blocks, `ui/theme` the colors, type and haptics, `ui/icons/Lucide.kt` the icon set. |
+| `ui/` | Compose screens, feature-first: `ui/features/<area>/` holds each product area's screens and sheets (chat, editor, settings, git, build, onboarding, terminal, ...); `ui/shared/` holds the shared building blocks (`components`, `layout`, `icons`, `theme`). Package names were deliberately kept unchanged during the move; see `docs/ARCHITECTURE_REORGANIZATION.md`. |
 | `data/` | Settings and secrets (`SettingsStore`, `SecureStore`), projects, accounts, templates, repository sync (`Sync.kt`), chat backup (`ChatBackup.kt`), the local crash recorder (`CrashLog.kt`). |
 | `git/` | JGit wrapper (`GitService`), the git controller used by the UI, GitHub and forge APIs, pull requests, the merge-conflict resolver, cloud build. |
 | `terminal/` | The Debian environment inside proot (`LinuxEnv`) and the terminal emulator. |
@@ -27,3 +27,7 @@ A map for contributors. Source lives in `app/src/main/java/com/ctodrs/saqrcode/`
 ## Verification
 
 The build is verified by CI on the public mirror (unit tests plus a debug APK). Local builds are possible on a desktop with the Android SDK: `./gradlew testDebugUnitTest assembleDebug`.
+
+## Process
+
+Engineering follows the Adaptive Engineering Architecture standard: see [CONTRIBUTING.md](../CONTRIBUTING.md) for the working gates and [DECISIONS/](DECISIONS/) for the architecture decision records.
