@@ -12,6 +12,7 @@ com.ctodrs.saqrcode
 ├── core/
 │   └── agent/         محرّك الوكيل: AgentSession، الأدوات، السياسات، الفريق، الموجّه، الذاكرة (memory/)، المهارات (skills/)
 ├── data/              التخزين والمستودعات: SettingsStore، SecureStore، المشاريع، الحسابات، القوالب، المزامنة، النسخ الاحتياطي
+│   └── settings/      مجموعات الإعدادات حسب الميزة (AgentPrefs، GitPrefs، EditorPrefs، McpPrefs…): واجهة لكل ميزة، ينفّذها SettingsStore
 ├── services/          التكاملات الخارجية وعملاء الـAPI
 │   ├── ai/            LlmClient، Providers، Sse، FreeAi
 │   ├── mcp/           McpClient، McpOAuth، McpStdio
@@ -77,7 +78,7 @@ com.ctodrs.saqrcode
 
 - **الشاشة رقيقة:** `ui/screens/<Name>Screen.kt` يربط الحالة ويجمع الأقسام؛ ما يكبر يُنقل إلى `ui/sections/`. مثال: `IdeScreen` = إطار + درج + أجزاء، وأقسامه `IdeAgentPane` و`IdeVoice` و`IdeOverlays` فوق حامل الحالة `IdeUiState`.
 - **ما تستخدمه ميزتان أو أكثر يخرج إلى `designsystem/components`** (الأزرار، `SaqrCard`، `ListRow`، `Group`، `SaqrSheet`، `SettingsPage`/`SettingsLinkGroup`، `PaywallDialog`، `BatteryDialog`، `errorLine`). ما تستخدمه ميزة واحدة يبقى داخلها (مثل لوحة الأوامر في `ide`، وQR في `developer`).
-- **ملف لكل مسؤولية:** الملفات الكبيرة قُسّمت (مثلًا `ChatRows` ← `ChatRow`/`ToolRows`/`ApprovalCard`/`NoticeCard`/`ReviewCard`؛ `SkillsSettings` ← `SkillsUi`/`SkillsSection`/`SkillsSheet`/`SkillDetails`/`SkillInstallDialogs`/`NewSkillDialog`؛ `GitDialogs` ← `PromptDialogs`/`PullRequestDialogs`/`DiffViewerDialog`/`ConflictDialog`).
+- **ملف لكل مسؤولية:** الملفات الكبيرة قُسّمت (`SettingsStore` ← 16 واجهة في `data/settings/` بنفس الـAPI ونفس مفاتيح التخزين؛ `Composer` ← `Composer`/`ComposerButtons`/`ListeningBar`/`SlashPopup`؛ مثلًا `ChatRows` ← `ChatRow`/`ToolRows`/`ApprovalCard`/`NoticeCard`/`ReviewCard`؛ `SkillsSettings` ← `SkillsUi`/`SkillsSection`/`SkillsSheet`/`SkillDetails`/`SkillInstallDialogs`/`NewSkillDialog`؛ `GitDialogs` ← `PromptDialogs`/`PullRequestDialogs`/`DiffViewerDialog`/`ConflictDialog`).
 
 ### الإعدادات السياقية · Contextual settings
 
