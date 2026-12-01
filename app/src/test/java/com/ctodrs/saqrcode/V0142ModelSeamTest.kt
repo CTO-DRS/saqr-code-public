@@ -1,12 +1,12 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.LlmException
-import com.ctodrs.saqrcode.agent.ModelClient
-import com.ctodrs.saqrcode.agent.ModelFactory
-import com.ctodrs.saqrcode.agent.Msg
-import com.ctodrs.saqrcode.agent.Providers
-import com.ctodrs.saqrcode.agent.StreamListener
-import com.ctodrs.saqrcode.agent.Turn
+import com.ctodrs.saqrcode.services.ai.LlmException
+import com.ctodrs.saqrcode.services.ai.ModelClient
+import com.ctodrs.saqrcode.services.ai.ModelFactory
+import com.ctodrs.saqrcode.services.ai.Msg
+import com.ctodrs.saqrcode.services.ai.Providers
+import com.ctodrs.saqrcode.services.ai.StreamListener
+import com.ctodrs.saqrcode.services.ai.Turn
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -19,7 +19,7 @@ class V0142ModelSeamTest {
     private class ScriptedModel(private val script: List<Result<Turn>>) : ModelClient {
         val systems = mutableListOf<String>()
         private var i = 0
-        override suspend fun complete(system: String, messages: List<Msg>, tools: List<com.ctodrs.saqrcode.agent.ToolSpec>, l: StreamListener): Turn {
+        override suspend fun complete(system: String, messages: List<Msg>, tools: List<com.ctodrs.saqrcode.services.ai.ToolSpec>, l: StreamListener): Turn {
             systems += system
             val r = script[i++]
             val t = r.getOrThrow()
@@ -60,6 +60,6 @@ class V0142ModelSeamTest {
     @Test fun `the default factory builds the real client behind the same interface`() {
         val def = Providers.all.first()
         val c: ModelClient = ModelFactory.DEFAULT.create(def, "http://localhost", "m", null)
-        assertTrue(c is com.ctodrs.saqrcode.agent.LlmClient)
+        assertTrue(c is com.ctodrs.saqrcode.services.ai.LlmClient)
     }
 }

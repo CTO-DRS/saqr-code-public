@@ -1,20 +1,20 @@
 package com.ctodrs.saqrcode.data
 
-import com.ctodrs.saqrcode.git.CloudBuildKit
-import com.ctodrs.saqrcode.git.GhException
-import com.ctodrs.saqrcode.git.GhRepo
-import com.ctodrs.saqrcode.git.GitHubApi
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
-import org.json.JSONObject
+import com.ctodrs.saqrcode.services.git.CloudBuildKit
+import com.ctodrs.saqrcode.services.git.GhException
+import com.ctodrs.saqrcode.services.git.GhRepo
+import com.ctodrs.saqrcode.services.git.GitHubApi
 import java.security.SecureRandom
 import javax.crypto.Cipher
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONObject
 
 /**
  * v0.14.4 «أجنحة مفتوحة · المزامنة عبر المستودع» · Repository-based sync.
@@ -115,20 +115,20 @@ object SyncKit {
         SyncSetting("planner_model", { it.plannerModel }, { s, v -> s.plannerModel = v }),
         SyncSetting("review_auto_tests", { b(it.reviewAutoTests) }, { s, v -> s.reviewAutoTests = unbool(v) }),
         SyncSetting("monthly_budget", { it.monthlyBudget?.toString() }, { s, v -> s.monthlyBudget = v.toDoubleOrNull() }),
-        SyncSetting("prices", { com.ctodrs.saqrcode.agent.PriceTable.encode(it.userPrices) }, { s, v -> s.userPrices = com.ctodrs.saqrcode.agent.PriceTable.decode(v) }),
-        SyncSetting("vision_overrides", { com.ctodrs.saqrcode.agent.Vision.encode(it.visionOverrides) }, { s, v -> s.visionOverrides = com.ctodrs.saqrcode.agent.Vision.decode(v) }),
+        SyncSetting("prices", { com.ctodrs.saqrcode.core.agent.PriceTable.encode(it.userPrices) }, { s, v -> s.userPrices = com.ctodrs.saqrcode.core.agent.PriceTable.decode(v) }),
+        SyncSetting("vision_overrides", { com.ctodrs.saqrcode.core.agent.Vision.encode(it.visionOverrides) }, { s, v -> s.visionOverrides = com.ctodrs.saqrcode.core.agent.Vision.decode(v) }),
         SyncSetting("git_name", { it.gitName }, { s, v -> s.gitName = v }),
         SyncSetting("git_email", { it.gitEmail }, { s, v -> s.gitEmail = v }),
         SyncSetting("gh_client_id", { it.githubClientId }, { s, v -> s.githubClientId = v }),
         SyncSetting("aapt2_mirror", { it.aapt2Mirror }, { s, v -> s.aapt2Mirror = v }),
         SyncSetting("mcp_servers",
-            { com.ctodrs.saqrcode.agent.Mcp.encodeConfig(it.mcpServers.map { sv -> sv.copy(url = com.ctodrs.saqrcode.agent.Mcp.stripUrlSecrets(sv.url)) }) },
-            { s, v -> s.mcpServers = com.ctodrs.saqrcode.agent.Mcp.mergeLocalUrlSecrets(com.ctodrs.saqrcode.agent.Mcp.decodeConfig(v), s.mcpServers) }),
+            { com.ctodrs.saqrcode.services.mcp.Mcp.encodeConfig(it.mcpServers.map { sv -> sv.copy(url = com.ctodrs.saqrcode.services.mcp.Mcp.stripUrlSecrets(sv.url)) }) },
+            { s, v -> s.mcpServers = com.ctodrs.saqrcode.services.mcp.Mcp.mergeLocalUrlSecrets(com.ctodrs.saqrcode.services.mcp.Mcp.decodeConfig(v), s.mcpServers) }),
         SyncSetting("mcp_stdio",
-            { com.ctodrs.saqrcode.agent.McpStdio.encodeConfig(it.mcpStdioServers.map { sv -> sv.copy(envText = com.ctodrs.saqrcode.agent.McpStdio.stripEnvValues(sv.envText)) }) },
-            { s, v -> s.mcpStdioServers = com.ctodrs.saqrcode.agent.McpStdio.mergeLocalEnv(com.ctodrs.saqrcode.agent.McpStdio.decodeConfig(v), s.mcpStdioServers) }),
-        SyncSetting("mcp_oauth_configs", { com.ctodrs.saqrcode.agent.McpOAuth.encodeConfigs(com.ctodrs.saqrcode.agent.McpOAuth.decodeConfigs(it.mcpOAuthJson)) }, { s, v -> s.mcpOAuthJson = v }),
-        SyncSetting("mcp_disabled", { com.ctodrs.saqrcode.agent.Mcp.encodeDisabled(it.mcpDisabledTools) }, { s, v -> s.mcpDisabledTools = com.ctodrs.saqrcode.agent.Mcp.decodeDisabled(v) }),
+            { com.ctodrs.saqrcode.services.mcp.McpStdio.encodeConfig(it.mcpStdioServers.map { sv -> sv.copy(envText = com.ctodrs.saqrcode.services.mcp.McpStdio.stripEnvValues(sv.envText)) }) },
+            { s, v -> s.mcpStdioServers = com.ctodrs.saqrcode.services.mcp.McpStdio.mergeLocalEnv(com.ctodrs.saqrcode.services.mcp.McpStdio.decodeConfig(v), s.mcpStdioServers) }),
+        SyncSetting("mcp_oauth_configs", { com.ctodrs.saqrcode.services.mcp.McpOAuth.encodeConfigs(com.ctodrs.saqrcode.services.mcp.McpOAuth.decodeConfigs(it.mcpOAuthJson)) }, { s, v -> s.mcpOAuthJson = v }),
+        SyncSetting("mcp_disabled", { com.ctodrs.saqrcode.services.mcp.Mcp.encodeDisabled(it.mcpDisabledTools) }, { s, v -> s.mcpDisabledTools = com.ctodrs.saqrcode.services.mcp.Mcp.decodeDisabled(v) }),
         // v0.15 Autonomous Core, v0.16 Agent Team, v0.17 Memory/Router, v0.18 Skills switches (v0.19 sync round).
         // Behaviour switches and numeric limits only: no keys, no tokens, no installed-skill bodies.
         SyncSetting("parallel_tools", { b(it.parallelTools) }, { s, v -> s.parallelTools = unbool(v) }),
@@ -136,7 +136,7 @@ object SyncKit {
         SyncSetting("smart_loop_guard", { b(it.smartLoopGuard) }, { s, v -> s.smartLoopGuard = unbool(v) }),
         SyncSetting("verify_before_done", { b(it.verifyBeforeDone) }, { s, v -> s.verifyBeforeDone = unbool(v) }),
         SyncSetting("retry_llm", { b(it.retryLlm) }, { s, v -> s.retryLlm = unbool(v) }),
-        SyncSetting("fallback_model", { com.ctodrs.saqrcode.agent.LlmRetry.encode(it.fallbackModel) }, { s, v -> s.fallbackModel = com.ctodrs.saqrcode.agent.LlmRetry.decode(v) }),
+        SyncSetting("fallback_model", { com.ctodrs.saqrcode.core.agent.LlmRetry.encode(it.fallbackModel) }, { s, v -> s.fallbackModel = com.ctodrs.saqrcode.core.agent.LlmRetry.decode(v) }),
         SyncSetting("task_journal", { b(it.taskJournal) }, { s, v -> s.taskJournal = unbool(v) }),
         SyncSetting("audit_log", { b(it.auditLog) }, { s, v -> s.auditLog = unbool(v) }),
         SyncSetting("untrusted_marking", { b(it.untrustedMarking) }, { s, v -> s.untrustedMarking = unbool(v) }),
@@ -178,7 +178,7 @@ object SyncKit {
             device = device.take(40),
             settings = settingsMap,
             themes = themes,
-            commandsJson = com.ctodrs.saqrcode.agent.SlashCommands.encode(settings.customCommands),
+            commandsJson = com.ctodrs.saqrcode.core.agent.SlashCommands.encode(settings.customCommands),
             packsJson = settings.packsJson,
             skillsJson = skillsForSync(settings.installedSkills),
         )
@@ -188,10 +188,10 @@ object SyncKit {
     const val MAX_SKILLS_CHARS = 200_000
 
     /** Non-private skills as a bundle, dropping the newest-listed ones until it fits [MAX_SKILLS_CHARS]. */
-    fun skillsForSync(installed: List<com.ctodrs.saqrcode.agent.skills.InstalledSkill>): String {
+    fun skillsForSync(installed: List<com.ctodrs.saqrcode.core.agent.skills.InstalledSkill>): String {
         var list = installed.filter { !it.private }
         while (list.isNotEmpty()) {
-            val json = com.ctodrs.saqrcode.agent.skills.SkillManager.exportBundle(list)?.json ?: return ""
+            val json = com.ctodrs.saqrcode.core.agent.skills.SkillManager.exportBundle(list)?.json ?: return ""
             if (json.length <= MAX_SKILLS_CHARS) return json
             list = list.dropLast(1)
         }
@@ -260,8 +260,8 @@ object SyncKit {
         val saved = p.themes["saved"].orEmpty()
         settings.savedThemesJson = saved
         val nThemes = runCatching { org.json.JSONArray(saved).length() }.getOrDefault(0)
-        settings.customCommands = com.ctodrs.saqrcode.agent.SlashCommands.decode(p.commandsJson)
-        val nCommands = com.ctodrs.saqrcode.agent.SlashCommands.decode(p.commandsJson).size
+        settings.customCommands = com.ctodrs.saqrcode.core.agent.SlashCommands.decode(p.commandsJson)
+        val nCommands = com.ctodrs.saqrcode.core.agent.SlashCommands.decode(p.commandsJson).size
         settings.packsJson = p.packsJson
         val nPacks = SaqrPackCodec.decodePacks(p.packsJson).size
         val (nSkills, nRefused) = applySkills(p.skillsJson, settings)
@@ -276,11 +276,11 @@ object SyncKit {
     private fun applySkills(json: String, settings: SettingsStore): Pair<Int, Int> {
         if (json.isBlank() || json.length > MAX_SKILLS_CHARS + 2_000) return 0 to (if (json.isBlank()) 0 else 1)
         val installed = settings.installedSkills
-        return when (val plan = com.ctodrs.saqrcode.agent.skills.SkillManager.plan(json, com.ctodrs.saqrcode.agent.skills.SkillSource.FILE, installed)) {
-            is com.ctodrs.saqrcode.agent.skills.InstallPlan.Refused -> 0 to plan.reasons.size.coerceAtLeast(1)
-            is com.ctodrs.saqrcode.agent.skills.InstallPlan.Ready -> {
-                val next = com.ctodrs.saqrcode.agent.skills.SkillManager.apply(plan, installed, System.currentTimeMillis())
-                    .take(com.ctodrs.saqrcode.agent.skills.SkillManager.MAX_INSTALLED)
+        return when (val plan = com.ctodrs.saqrcode.core.agent.skills.SkillManager.plan(json, com.ctodrs.saqrcode.core.agent.skills.SkillSource.FILE, installed)) {
+            is com.ctodrs.saqrcode.core.agent.skills.InstallPlan.Refused -> 0 to plan.reasons.size.coerceAtLeast(1)
+            is com.ctodrs.saqrcode.core.agent.skills.InstallPlan.Ready -> {
+                val next = com.ctodrs.saqrcode.core.agent.skills.SkillManager.apply(plan, installed, System.currentTimeMillis())
+                    .take(com.ctodrs.saqrcode.core.agent.skills.SkillManager.MAX_INSTALLED)
                 settings.installedSkills = next
                 (plan.news.size + plan.updates.size) to 0
             }

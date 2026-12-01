@@ -1,6 +1,6 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.ReleaseCheck
+import com.ctodrs.saqrcode.core.agent.ReleaseCheck
 import org.junit.Assert.*
 import org.junit.Test
 

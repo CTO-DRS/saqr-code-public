@@ -2,10 +2,10 @@ package com.ctodrs.saqrcode
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import com.ctodrs.saqrcode.ui.theme.DarkSaqr
-import com.ctodrs.saqrcode.ui.theme.ImagePalette
-import com.ctodrs.saqrcode.ui.theme.LightSaqr
-import com.ctodrs.saqrcode.ui.theme.NightSaqr
+import com.ctodrs.saqrcode.designsystem.theme.DarkSaqr
+import com.ctodrs.saqrcode.designsystem.theme.ImagePalette
+import com.ctodrs.saqrcode.designsystem.theme.LightSaqr
+import com.ctodrs.saqrcode.designsystem.theme.NightSaqr
 import org.junit.Assert.assertTrue
 import org.junit.Test
 

@@ -1,20 +1,20 @@
 package com.ctodrs.saqrcode
 
 import android.os.Looper
-import com.ctodrs.saqrcode.agent.AgentSession
-import com.ctodrs.saqrcode.agent.ChatItem
-import com.ctodrs.saqrcode.agent.LlmException
-import com.ctodrs.saqrcode.agent.ModelClient
-import com.ctodrs.saqrcode.agent.ModelFactory
-import com.ctodrs.saqrcode.agent.Msg
-import com.ctodrs.saqrcode.agent.Providers
-import com.ctodrs.saqrcode.agent.StreamListener
-import com.ctodrs.saqrcode.agent.ToolCall
-import com.ctodrs.saqrcode.agent.ToolSpec
-import com.ctodrs.saqrcode.agent.Turn
+import com.ctodrs.saqrcode.core.agent.AgentSession
+import com.ctodrs.saqrcode.core.agent.ChatItem
 import com.ctodrs.saqrcode.data.SecureStore
 import com.ctodrs.saqrcode.data.SettingsStore
-import com.ctodrs.saqrcode.terminal.LinuxEnv
+import com.ctodrs.saqrcode.services.ai.LlmException
+import com.ctodrs.saqrcode.services.ai.ModelClient
+import com.ctodrs.saqrcode.services.ai.ModelFactory
+import com.ctodrs.saqrcode.services.ai.Msg
+import com.ctodrs.saqrcode.services.ai.Providers
+import com.ctodrs.saqrcode.services.ai.StreamListener
+import com.ctodrs.saqrcode.services.ai.ToolCall
+import com.ctodrs.saqrcode.services.ai.ToolSpec
+import com.ctodrs.saqrcode.services.ai.Turn
+import com.ctodrs.saqrcode.services.terminal.LinuxEnv
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -59,7 +59,7 @@ class V0142AgentLoopTest {
         return AgentSession(
             projectName = "proj", projectDir = project, checkpointRoot = File(root, "cp"),
             settings = settings, linux = LinuxEnv(app),
-            store = rootDir?.let { com.ctodrs.saqrcode.agent.SessionStore(File(it, "sessions")) },
+            store = rootDir?.let { com.ctodrs.saqrcode.core.agent.SessionStore(File(it, "sessions")) },
             modelFactory = ModelFactory { _, _, _, _ -> override ?: fake },
         )
     }
@@ -160,7 +160,7 @@ class V0142AgentLoopTest {
     }
 
     @Test fun `each reply carries the usage the provider reported`() {
-        val fake = Fake(listOf({ Turn("hi", emptyList(), "stop", com.ctodrs.saqrcode.agent.Usage(100, 20)) }))
+        val fake = Fake(listOf({ Turn("hi", emptyList(), "stop", com.ctodrs.saqrcode.core.agent.Usage(100, 20)) }))
         val s = session(fake)
         s.send("hello")
         s.await()

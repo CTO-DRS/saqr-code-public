@@ -1,7 +1,7 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.ProviderKind
-import com.ctodrs.saqrcode.agent.Providers
+import com.ctodrs.saqrcode.services.ai.ProviderKind
+import com.ctodrs.saqrcode.services.ai.Providers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -54,9 +54,9 @@ class V0167FreeAiAdoptTest {
     }
 
     @Test fun parsesProxyToken() {
-        assertEquals("i1.aaaaaaaaaaaaaaaaaaaa.bbbb", com.ctodrs.saqrcode.cloud.FreeAi.parseToken("{\"token\":\"i1.aaaaaaaaaaaaaaaaaaaa.bbbb\"}"))
-        assertEquals(null, com.ctodrs.saqrcode.cloud.FreeAi.parseToken("{\"error\":\"x\"}"))
-        assertEquals(null, com.ctodrs.saqrcode.cloud.FreeAi.parseToken("not json"))
-        assertTrue(com.ctodrs.saqrcode.cloud.FreeAi.newInstallId().length >= 16)
+        assertEquals("i1.aaaaaaaaaaaaaaaaaaaa.bbbb", com.ctodrs.saqrcode.services.ai.FreeAi.parseToken("{\"token\":\"i1.aaaaaaaaaaaaaaaaaaaa.bbbb\"}"))
+        assertEquals(null, com.ctodrs.saqrcode.services.ai.FreeAi.parseToken("{\"error\":\"x\"}"))
+        assertEquals(null, com.ctodrs.saqrcode.services.ai.FreeAi.parseToken("not json"))
+        assertTrue(com.ctodrs.saqrcode.services.ai.FreeAi.newInstallId().length >= 16)
     }
 }

@@ -1,8 +1,8 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.LearningMode
-import com.ctodrs.saqrcode.agent.SlashCommands
-import com.ctodrs.saqrcode.agent.SystemPrompt
+import com.ctodrs.saqrcode.core.agent.LearningMode
+import com.ctodrs.saqrcode.core.agent.SlashCommands
+import com.ctodrs.saqrcode.core.agent.SystemPrompt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

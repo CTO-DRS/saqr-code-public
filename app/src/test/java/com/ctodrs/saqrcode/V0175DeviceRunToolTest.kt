@@ -1,7 +1,7 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.ToolRegistry
-import com.ctodrs.saqrcode.agent.Tools
+import com.ctodrs.saqrcode.core.agent.ToolRegistry
+import com.ctodrs.saqrcode.core.agent.Tools
 import org.junit.Assert.*
 import org.junit.Test
 

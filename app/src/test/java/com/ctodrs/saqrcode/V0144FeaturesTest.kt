@@ -1,5 +1,7 @@
 package com.ctodrs.saqrcode
 
+import android.content.Context
+import com.ctodrs.saqrcode.core.agent.SlashCommand
 import com.ctodrs.saqrcode.data.SaqrPackCodec
 import com.ctodrs.saqrcode.data.SecureStore
 import com.ctodrs.saqrcode.data.SettingsStore
@@ -7,11 +9,9 @@ import com.ctodrs.saqrcode.data.SyncClient
 import com.ctodrs.saqrcode.data.SyncException
 import com.ctodrs.saqrcode.data.SyncKit
 import com.ctodrs.saqrcode.data.SyncPayload
-import com.ctodrs.saqrcode.git.GhException
-import com.ctodrs.saqrcode.ui.theme.ThemeStudio
-import com.ctodrs.saqrcode.ui.theme.ThemePack
-import com.ctodrs.saqrcode.agent.SlashCommand
-import android.content.Context
+import com.ctodrs.saqrcode.designsystem.theme.ThemePack
+import com.ctodrs.saqrcode.designsystem.theme.ThemeStudio
+import com.ctodrs.saqrcode.services.git.GhException
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.json.JSONObject
@@ -63,7 +63,7 @@ class V0144FeaturesTest {
         val (cmds, packs) = SaqrPackCodec.install(s.customCommands, emptyList(), flask, 999L)
         s.customCommands = cmds
         s.packsJson = SaqrPackCodec.encodePacks(packs)
-        val pack = ThemePack("najd", "نجد", "Najd", "صحراء", true, com.ctodrs.saqrcode.ui.theme.PackColors(0xFF0A0B0D.toInt(), 0xFF111317.toInt(), 0xFF171A1F.toInt(), 0xFFEDEEF0.toInt(), 0xFFA4AAB3.toInt(), 0xFFE9B44C.toInt()))
+        val pack = ThemePack("najd", "نجد", "Najd", "صحراء", true, com.ctodrs.saqrcode.designsystem.theme.PackColors(0xFF0A0B0D.toInt(), 0xFF111317.toInt(), 0xFF171A1F.toInt(), 0xFFEDEEF0.toInt(), 0xFFA4AAB3.toInt(), 0xFFE9B44C.toInt()))
         s.savedThemesJson = ThemeStudio.encodePacks(listOf(pack))
         s.customThemeJson = pack.toJson()
         s.themeMode = "custom"
@@ -88,7 +88,7 @@ class V0144FeaturesTest {
         assertEquals("صقر", p.settings["git_name"])
         assertEquals("custom", p.themes["mode"])
         assertTrue(p.themes["saved"].orEmpty().contains("نجد"))
-        assertEquals(5, com.ctodrs.saqrcode.agent.SlashCommands.decode(p.commandsJson).size) // 2 custom + 3 flask
+        assertEquals(5, com.ctodrs.saqrcode.core.agent.SlashCommands.decode(p.commandsJson).size) // 2 custom + 3 flask
         assertEquals(listOf("flask"), SaqrPackCodec.decodePacks(p.packsJson).map { it.id })
     }
 

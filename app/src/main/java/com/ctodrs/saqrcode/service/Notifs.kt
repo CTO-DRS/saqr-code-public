@@ -14,10 +14,10 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.ctodrs.saqrcode.MainActivity
 import com.ctodrs.saqrcode.R
-import com.ctodrs.saqrcode.agent.NotifText
-import com.ctodrs.saqrcode.agent.RunInfo
-import com.ctodrs.saqrcode.agent.RunOutcome
-import com.ctodrs.saqrcode.agent.RunWait
+import com.ctodrs.saqrcode.core.agent.NotifText
+import com.ctodrs.saqrcode.core.agent.RunInfo
+import com.ctodrs.saqrcode.core.agent.RunOutcome
+import com.ctodrs.saqrcode.core.agent.RunWait
 
 /** Builds and posts the agent notifications (channels are created lazily, names follow the app language). */
 object Notifs {
@@ -66,7 +66,7 @@ object Notifs {
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
         if (run == null) {
-            return b.setContentTitle(ctx.getString(R.string.app_name)).setContentText(NotifText.activity(com.ctodrs.saqrcode.agent.RunActivity.THINKING, lang))
+            return b.setContentTitle(ctx.getString(R.string.app_name)).setContentText(NotifText.activity(com.ctodrs.saqrcode.core.agent.RunActivity.THINKING, lang))
                 .setContentIntent(openIntent(ctx, null)).build()
         }
         return b.setContentTitle(NotifText.ongoingTitle(run, others, lang))

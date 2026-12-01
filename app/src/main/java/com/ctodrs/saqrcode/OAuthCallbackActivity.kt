@@ -4,8 +4,8 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
-import com.ctodrs.saqrcode.agent.McpOAuth
-import com.ctodrs.saqrcode.agent.McpOAuthHttp
+import com.ctodrs.saqrcode.services.mcp.McpOAuth
+import com.ctodrs.saqrcode.services.mcp.McpOAuthHttp
 
 /**
  * v0.14.1 · مستقبل OAuth · OAuth callback: the browser lands the PKCE redirect on

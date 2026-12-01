@@ -1,6 +1,8 @@
 package com.ctodrs.saqrcode
 
 import com.ctodrs.saqrcode.data.CrashLog
+import java.io.File
+import java.nio.file.Files
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -8,8 +10,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.io.File
-import java.nio.file.Files
 
 /** v0.1.30: the local crash recorder. */
 class V0130CrashLogTest {

@@ -1,7 +1,7 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.git.ConflictResolver
-import com.ctodrs.saqrcode.git.ConflictResolver.Choice
+import com.ctodrs.saqrcode.services.git.ConflictResolver
+import com.ctodrs.saqrcode.services.git.ConflictResolver.Choice
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

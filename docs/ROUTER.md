@@ -4,7 +4,7 @@
 >
 > An extension of Falcon Router (v0.13.2), not a replacement. Behind the `smartRouter` switch, **off by default**: when off, Falcon Router behaves exactly as before (cheapest capable model of the active provider for planner / review / compaction when the price table proves a saving; the coder never routed).
 
-Code: `agent/ModelRouter.kt` (`ModelCatalog`, `SmartRouter`, `Failover`, `SpendCap`, `CostEstimate`), `SettingsStore.routableProviders()`, wired into `AgentSession` (`smartRoute`, `clientFor`, `completeStep` failover, spend caps, Chief estimate). Tests: `V017FeaturesTest`, `V017SettingsTest`.
+Code: `core/agent/ModelRouter.kt` (`ModelCatalog`, `SmartRouter`, `Failover`, `SpendCap`, `CostEstimate`), `SettingsStore.routableProviders()`, wired into `AgentSession` (`smartRoute`, `clientFor`, `completeStep` failover, spend caps, Chief estimate). Tests: `V017FeaturesTest`, `V017SettingsTest`.
 
 ## 1. جدول القدرات · Capability table
 

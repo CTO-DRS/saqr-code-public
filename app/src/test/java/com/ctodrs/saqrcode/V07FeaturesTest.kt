@@ -1,16 +1,17 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.ContextCompactor
-import com.ctodrs.saqrcode.agent.DdgParser
-import com.ctodrs.saqrcode.agent.FileChange
-import com.ctodrs.saqrcode.agent.LoopDetector
-import com.ctodrs.saqrcode.agent.Msg
-import com.ctodrs.saqrcode.agent.ProjectChecks
-import com.ctodrs.saqrcode.agent.Reviewer
-import com.ctodrs.saqrcode.agent.ToolCall
-import com.ctodrs.saqrcode.agent.WebGuard
+import com.ctodrs.saqrcode.core.agent.ContextCompactor
+import com.ctodrs.saqrcode.core.agent.FileChange
+import com.ctodrs.saqrcode.core.agent.LoopDetector
+import com.ctodrs.saqrcode.core.agent.ProjectChecks
+import com.ctodrs.saqrcode.core.agent.Reviewer
 import com.ctodrs.saqrcode.data.Template
 import com.ctodrs.saqrcode.data.TemplateFiles
+import com.ctodrs.saqrcode.services.ai.Msg
+import com.ctodrs.saqrcode.services.ai.ToolCall
+import com.ctodrs.saqrcode.services.web.DdgParser
+import com.ctodrs.saqrcode.services.web.WebGuard
+import java.io.File
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,7 +19,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /** v0.7 · team review, compaction, loop guard, web tools, checks, templates. */
 class V07FeaturesTest {
@@ -169,7 +169,7 @@ class V07FeaturesTest {
     @Test
     fun `html to text drops scripts and keeps headings`() {
         val html = "<html><head><style>p{}</style></head><body><script>var x=1;</script><h1>مرحبا</h1><p>text</p></body></html>"
-        val t = com.ctodrs.saqrcode.agent.WebTools.htmlToText(html)
+        val t = com.ctodrs.saqrcode.services.web.WebTools.htmlToText(html)
         assertFalse(t.contains("var x"))
         assertFalse(t.contains("p{}"))
         assertTrue(t.contains("مرحبا"))

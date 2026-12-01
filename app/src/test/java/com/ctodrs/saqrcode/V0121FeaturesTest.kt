@@ -1,13 +1,13 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.ondevice.FieldKit
-import com.ctodrs.saqrcode.ui.theme.ColorFx
-import com.ctodrs.saqrcode.ui.theme.DarkSaqr
-import com.ctodrs.saqrcode.ui.theme.DynamicAccent
-import com.ctodrs.saqrcode.ui.theme.HapticKind
-import com.ctodrs.saqrcode.ui.theme.HapticTokens
-import com.ctodrs.saqrcode.ui.theme.ImagePalette
 import androidx.compose.ui.graphics.toArgb
+import com.ctodrs.saqrcode.designsystem.theme.ColorFx
+import com.ctodrs.saqrcode.designsystem.theme.DarkSaqr
+import com.ctodrs.saqrcode.designsystem.theme.DynamicAccent
+import com.ctodrs.saqrcode.designsystem.theme.HapticKind
+import com.ctodrs.saqrcode.designsystem.theme.HapticTokens
+import com.ctodrs.saqrcode.designsystem.theme.ImagePalette
+import com.ctodrs.saqrcode.services.ondevice.FieldKit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -81,7 +81,7 @@ class V0121FeaturesTest {
         val p = ImagePalette.packFromImage(darkImage(), "صورة", "From image", "test")!!
         assertTrue(p.dark)
         assertTrue(p.id.startsWith("img-"))
-        val back = com.ctodrs.saqrcode.ui.theme.ThemePack.fromJson(p.toJson())
+        val back = com.ctodrs.saqrcode.designsystem.theme.ThemePack.fromJson(p.toJson())
         assertEquals(p.colors.accent, back!!.colors.accent)
         assertEquals(p.dark, back.dark)
     }
@@ -106,7 +106,7 @@ class V0121FeaturesTest {
 
     @Test
     fun `dynamic accent on light themes darkens the text tier`() {
-        val base = com.ctodrs.saqrcode.ui.theme.LightSaqr
+        val base = com.ctodrs.saqrcode.designsystem.theme.LightSaqr
         val dyn = DynamicAccent.withAccent(base, 0xFFE9B44C.toInt())
         assertEquals(0x24E9B44C.toInt(), dyn.accentSoft.toArgb())
         assertTrue(ColorFx.luminance(dyn.accentText.toArgb()) < ColorFx.luminance(0xFFE9B44C.toInt()))

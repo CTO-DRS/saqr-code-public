@@ -1,8 +1,8 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.ErrorExplainer
-import com.ctodrs.saqrcode.agent.ErrorExplainer.Kind
-import com.ctodrs.saqrcode.agent.LlmException
+import com.ctodrs.saqrcode.core.agent.ErrorExplainer
+import com.ctodrs.saqrcode.core.agent.ErrorExplainer.Kind
+import com.ctodrs.saqrcode.services.ai.LlmException
 import java.io.IOException
 import java.net.ConnectException
 import java.net.SocketTimeoutException
@@ -67,10 +67,10 @@ class V0119ErrorExplainerTest {
         assertEquals(Kind.SERVER, k(LlmException("overloaded_error")))
         assertEquals(Kind.RATE_LIMIT, k(LlmException("rate_limit_error: slow down")))
         assertEquals(Kind.SERVER, k(LlmException("The server is temporarily unavailable")))
-        assertTrue(com.ctodrs.saqrcode.agent.LlmRetry.isRetryable(LlmException("Overloaded")))
-        assertTrue(com.ctodrs.saqrcode.agent.LlmRetry.isRetryable(LlmException("rate_limit_error: slow down")))
+        assertTrue(com.ctodrs.saqrcode.core.agent.LlmRetry.isRetryable(LlmException("Overloaded")))
+        assertTrue(com.ctodrs.saqrcode.core.agent.LlmRetry.isRetryable(LlmException("rate_limit_error: slow down")))
         // a plain unknown error is still not retried, and an auth error never is
-        assertTrue(!com.ctodrs.saqrcode.agent.LlmRetry.isRetryable(LlmException("invalid request body")))
-        assertTrue(!com.ctodrs.saqrcode.agent.LlmRetry.isRetryable(LlmException("HTTP 401: bad key")))
+        assertTrue(!com.ctodrs.saqrcode.core.agent.LlmRetry.isRetryable(LlmException("invalid request body")))
+        assertTrue(!com.ctodrs.saqrcode.core.agent.LlmRetry.isRetryable(LlmException("HTTP 401: bad key")))
     }
 }

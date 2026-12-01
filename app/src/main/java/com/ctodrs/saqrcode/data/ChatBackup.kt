@@ -1,11 +1,11 @@
 package com.ctodrs.saqrcode.data
 
-import com.ctodrs.saqrcode.agent.SessionMeta
-import com.ctodrs.saqrcode.agent.SessionStore
-import org.json.JSONArray
-import org.json.JSONObject
+import com.ctodrs.saqrcode.core.agent.SessionMeta
+import com.ctodrs.saqrcode.core.agent.SessionStore
 import java.io.File
 import java.util.Base64
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * Wave D (0.1.33): encrypted backup of every chat session (and its attached images) to one file.

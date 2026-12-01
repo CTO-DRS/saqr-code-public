@@ -1,12 +1,12 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.git.GhException
-import com.ctodrs.saqrcode.git.GitHubApi
-import com.ctodrs.saqrcode.git.MergeRecord
-import com.ctodrs.saqrcode.git.MergeRecords
-import com.ctodrs.saqrcode.git.PrCodec
-import com.ctodrs.saqrcode.git.PrMerge
-import com.ctodrs.saqrcode.ui.UnifiedDiff
+import com.ctodrs.saqrcode.features.git.domain.UnifiedDiff
+import com.ctodrs.saqrcode.services.git.GhException
+import com.ctodrs.saqrcode.services.git.GitHubApi
+import com.ctodrs.saqrcode.services.git.MergeRecord
+import com.ctodrs.saqrcode.services.git.MergeRecords
+import com.ctodrs.saqrcode.services.git.PrCodec
+import com.ctodrs.saqrcode.services.git.PrMerge
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.json.JSONArray

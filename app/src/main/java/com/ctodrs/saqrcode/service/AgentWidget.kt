@@ -9,7 +9,7 @@ import android.content.Intent
 import android.widget.RemoteViews
 import com.ctodrs.saqrcode.MainActivity
 import com.ctodrs.saqrcode.R
-import com.ctodrs.saqrcode.agent.TileModel
+import com.ctodrs.saqrcode.core.agent.TileModel
 
 /**
  * v0.1.25: home-screen widget with the same run-state line as the Quick Settings tile

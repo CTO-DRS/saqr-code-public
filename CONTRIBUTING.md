@@ -12,8 +12,8 @@ Saqr Code follows the Adaptive Engineering Architecture standard (ADR-0001). Thi
 
 ## Ownership and structure
 
-- A feature owns its screens, components, dialogs, settings, logic, and tests. Feature code stays in its package (`agent/`, `ui/`, `data/`, `git/`, ... see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
-- A component moves to shared UI (`ui/components`) only when two or more features actually use it, and it stays neutral about feature logic.
+- A feature owns its screens, components, dialogs, settings, logic, and tests. Feature code stays in its package (`features/<name>/`, with shared engines in `core/`, `services/`, `data/` — see [ARCHITECTURE.md](ARCHITECTURE.md) at the repo root).
+- A component moves to shared UI (`designsystem/components` for generic pieces, `shared/components` for app-specific ones) only when two or more features actually use it, and it stays neutral about feature logic.
 - Feature settings live inside the feature's context; a general settings page links to them without owning them.
 - Deciding logic (policies, codecs, parsers) is pure Kotlin with no Android types so it unit-tests on the JVM.
 - No circular dependencies between packages; fix the structural cause, not the import.

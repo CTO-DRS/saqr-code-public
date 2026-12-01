@@ -1,13 +1,13 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.ProjectRules
+import com.ctodrs.saqrcode.core.agent.ProjectRules
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
 
 /** v0.1.13: root + nested AGENTS.md collection for the system prompt. */
 class V0114ProjectRulesTest {

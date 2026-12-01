@@ -8,16 +8,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import com.ctodrs.saqrcode.agent.PriceTable
-import com.ctodrs.saqrcode.agent.RunStats
-import com.ctodrs.saqrcode.agent.Usage
-import com.ctodrs.saqrcode.ui.chat.UsageSheetContent
-import com.ctodrs.saqrcode.ui.chat.UsageSummary
-import com.ctodrs.saqrcode.ui.theme.Saqr
-import com.ctodrs.saqrcode.ui.theme.SaqrTheme
+import androidx.compose.ui.unit.dp
+import com.ctodrs.saqrcode.core.agent.PriceTable
+import com.ctodrs.saqrcode.core.agent.RunStats
+import com.ctodrs.saqrcode.core.agent.Usage
+import com.ctodrs.saqrcode.designsystem.theme.Saqr
+import com.ctodrs.saqrcode.designsystem.theme.SaqrTheme
+import com.ctodrs.saqrcode.features.chat.ui.sheets.UsageSheetContent
+import com.ctodrs.saqrcode.features.chat.ui.sheets.UsageSummary
+import java.io.File
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -26,7 +27,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
 
 /** v0.1.15 visual proof (opt-in): the usage sheet with the live "This task" row and the daily budget bar, AR (RTL) and EN. */
 @RunWith(RobolectricTestRunner::class)

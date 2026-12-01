@@ -4,7 +4,7 @@
 >
 > Every new feature sits behind a switch in Settings → «Memory engine & router». The ones that change what the model sees (relevant memory, session summary, global memory) are **off by default**, so an upgrade behaves exactly like 0.16 until you opt in. «Lessons from fixes» is on: it only adds entries, visible in the Memory sheet.
 
-Code: `agent/MemoryBank.kt` (typed project/global bank), `agent/memory/MemoryRecall.kt` (BM25), `agent/memory/MemoryEngine.kt` (`MemoryEngine`, `MemorySafety`, `Lessons`, `SessionMemory`, `SessionSummary`), wired into `AgentSession`, `ProjectIndex` (invalidation hook), `ChatPersistence` (`SessionData.summary`), `ui/chat/MemorySheet.kt`, `ui/MemoryRouterSettings.kt`. Tests: `V017FeaturesTest`, `V017SettingsTest`.
+Code: `core/agent/MemoryBank.kt` (typed project/global bank), `core/agent/memory/MemoryRecall.kt` (BM25), `core/agent/memory/MemoryEngine.kt` (`MemoryEngine`, `MemorySafety`, `Lessons`, `SessionMemory`, `SessionSummary`), wired into `AgentSession`, `ProjectIndex` (invalidation hook), `ChatPersistence` (`SessionData.summary`), `features/chat/ui/sheets/MemorySheet.kt`, `features/settings/ui/components/MemoryRouterSettings.kt`. Tests: `V017FeaturesTest`, `V017SettingsTest`.
 
 ## 1. ثلاث طبقات · Three layers
 

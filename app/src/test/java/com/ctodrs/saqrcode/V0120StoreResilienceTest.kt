@@ -1,9 +1,9 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.SessionCodec
-import com.ctodrs.saqrcode.agent.SessionData
-import com.ctodrs.saqrcode.agent.SessionMeta
-import com.ctodrs.saqrcode.agent.SessionStore
+import com.ctodrs.saqrcode.core.agent.SessionCodec
+import com.ctodrs.saqrcode.core.agent.SessionData
+import com.ctodrs.saqrcode.core.agent.SessionMeta
+import com.ctodrs.saqrcode.core.agent.SessionStore
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

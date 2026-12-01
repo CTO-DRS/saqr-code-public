@@ -1,14 +1,14 @@
 # Changelog · سجل التغييرات
 
-## [0.1.87] — 2026-12-01 — Feature-first architecture and release hardening · إعادة تنظيم معمارية وتقوية الإصدار
+## [0.1.87] — 2026-12-01 — Feature-first architecture and release hardening · إعادة هيكلة شاملة وتقوية الإصدار
 
-- The UI layer is reorganized feature-first (owner change): each product area's screens live under ui/features/<area>/ and shared components, icons, theme and layout under ui/shared/. File moves only, no behavior change. Details in docs/ARCHITECTURE_REORGANIZATION.md.
-- أُعيد تنظيم طبقة الواجهة حسب الميزة (تغيير المالك): شاشات كل مساحة تحت ui/features/ والمكونات والأيقونات والثيم المشتركة تحت ui/shared/. نقل ملفات فقط دون تغيير السلوك.
-- Release builds can no longer fall back to debug signing or the public development license key: a release now refuses to build until a real keystore and a 64-hex license key are configured.
-- إصدار release لم يعد يسقط على توقيع debug أو مفتاح الترخيص العام: يرفض البناء حتى تُضبط keystore حقيقية ومفتاح ترخيص من 64 خانة.
-- Safer archive extraction: tar/zip entries with absolute paths or .. escapes are now rejected (new ArchivePathGuard plus ArchiveExtractionSecurityTest), and SecureStore is hardened.
-- استخراج الأرشيف أكثر أمانا: تُرفض مدخلات tar/zip ذات المسارات المطلقة أو هروب .. (حارس جديد ArchivePathGuard واختبار أمني)، وقُوي SecureStore.
-- Engineering standard adopted (Adaptive Engineering Architecture): CONTRIBUTING.md now holds the working gates, and docs/DECISIONS starts the architecture decision log (ADR-0001, ADR-0002).
+- The whole app is reorganized feature-first (owner change): packages are now core/agent (the agent engine), services/* (external integrations), features/<feature>/ui/{screens,sections,components,bars,dialogs,sheets,settings}, designsystem/ (theme, icons, base components), shared/ and navigation/. AgentSession is split into single-responsibility files, settings moved into their features, and a full architecture map lives in ARCHITECTURE.md at the repo root. No behavior change.
+- أُعيدت هيكلة التطبيق كاملا حسب الميزة (تغيير المالك): الحزم الآن core/agent وservices وfeatures/<ميزة>/ui وdesignsystem وshared وnavigation. قُسّم AgentSession إلى ملفات أحادية المسؤولية، وانتقلت الإعدادات إلى ميزاتها، وخريطة البنية الكاملة في ARCHITECTURE.md بجذر المستودع. دون تغيير في السلوك.
+- Release builds can no longer fall back to debug signing or the public development license key: a release refuses to build until a real keystore and a 64-hex license key are configured.
+- إصدار release لم يعد يسقط على توقيع debug أو مفتاح الترخيص العام: يرفض البناء حتى تُضبط keystore حقيقية ومفتاح ترخيص صحيح.
+- Safer archive extraction: tar/zip entries with absolute paths or .. escapes are now rejected (ArchivePathGuard plus the ArchiveExtractionSecurityTest), and SecureStore is hardened.
+- استخراج الأرشيف أكثر أمانا: تُرفض مدخلات tar/zip ذات المسارات المطلقة أو هروب .. مع اختبار أمني جديد، وقُوي SecureStore.
+- Engineering standard adopted (Adaptive Engineering Architecture): CONTRIBUTING.md holds the working gates, and docs/DECISIONS starts the architecture decision log (ADR-0001, ADR-0002).
 - اعتُمد معيار هندسي موحد: CONTRIBUTING.md فيه بوابات العمل، وبدأ سجل القرارات المعمارية في docs/DECISIONS.
 
 ## [0.1.86] — 2026-11-30 — Phone commands and screen reading · أوامر الهاتف وقراءة الشاشة

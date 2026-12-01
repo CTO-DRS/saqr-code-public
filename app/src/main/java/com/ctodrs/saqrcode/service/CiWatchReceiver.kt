@@ -6,7 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.ctodrs.saqrcode.SaqrApp
-import com.ctodrs.saqrcode.watch.CiWatch
+import com.ctodrs.saqrcode.services.ci.CiWatch
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.concurrent.thread

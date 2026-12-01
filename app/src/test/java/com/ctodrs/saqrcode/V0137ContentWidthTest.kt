@@ -1,6 +1,6 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.ui.ContentWidth
+import com.ctodrs.saqrcode.designsystem.layout.ContentWidth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

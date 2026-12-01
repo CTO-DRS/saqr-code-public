@@ -11,9 +11,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
-import com.ctodrs.saqrcode.agent.ChatItem
-import com.ctodrs.saqrcode.ui.chat.ChatSearchOverlay
-import com.ctodrs.saqrcode.ui.theme.SaqrTheme
+import com.ctodrs.saqrcode.core.agent.ChatItem
+import com.ctodrs.saqrcode.designsystem.theme.SaqrTheme
+import com.ctodrs.saqrcode.features.chat.ui.bars.ChatSearchOverlay
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

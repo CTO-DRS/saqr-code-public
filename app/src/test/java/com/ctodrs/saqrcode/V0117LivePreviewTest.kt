@@ -1,12 +1,12 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.ui.previewCandidates
+import com.ctodrs.saqrcode.features.editor.ui.components.previewCandidates
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
 
 /** v0.1.16: preview entry-point discovery and ordering. */
 class V0117LivePreviewTest {

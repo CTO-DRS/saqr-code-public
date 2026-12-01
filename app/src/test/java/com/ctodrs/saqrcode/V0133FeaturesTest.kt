@@ -1,9 +1,9 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.CoachProgressCodec
-import com.ctodrs.saqrcode.agent.CoachSnapshot
-import com.ctodrs.saqrcode.agent.SaqrCoach
-import com.ctodrs.saqrcode.agent.StarterPrompts
+import com.ctodrs.saqrcode.core.agent.CoachProgressCodec
+import com.ctodrs.saqrcode.core.agent.CoachSnapshot
+import com.ctodrs.saqrcode.core.agent.SaqrCoach
+import com.ctodrs.saqrcode.core.agent.StarterPrompts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

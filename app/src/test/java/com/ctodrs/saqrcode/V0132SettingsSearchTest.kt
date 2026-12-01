@@ -1,7 +1,7 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.ui.SettingsSearch
-import com.ctodrs.saqrcode.ui.SettingsSearch.Entry
+import com.ctodrs.saqrcode.features.settings.domain.SettingsSearch
+import com.ctodrs.saqrcode.features.settings.domain.SettingsSearch.Entry
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

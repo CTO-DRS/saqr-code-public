@@ -1,13 +1,13 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.ui.chat.Deliverables
+import com.ctodrs.saqrcode.features.chat.domain.Deliverables
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
 
 /** v0.19.5 Majlis: files the agent mentions become file cards; nothing outside the project is ever offered. */
 class V0195FileCardTest {

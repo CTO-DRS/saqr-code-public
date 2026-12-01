@@ -3,7 +3,7 @@ package com.ctodrs.saqrcode
 import android.app.Activity
 import android.os.Bundle
 import android.widget.Toast
-import com.ctodrs.saqrcode.cloud.FreeAi
+import com.ctodrs.saqrcode.services.ai.FreeAi
 
 /**
  * v0.1.69 · One-tap owner pairing. The owner's link `saqr://pair?code=...` lands here; the code

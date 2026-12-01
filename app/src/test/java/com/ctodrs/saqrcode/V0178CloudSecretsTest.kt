@@ -1,7 +1,8 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.cloud.*
 import com.ctodrs.saqrcode.data.MemoryKeyValue
+import com.ctodrs.saqrcode.services.ai.*
+import com.ctodrs.saqrcode.services.cloud.*
 import org.junit.Assert.*
 import org.junit.Test
 

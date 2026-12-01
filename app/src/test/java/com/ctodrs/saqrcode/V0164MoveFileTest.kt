@@ -1,8 +1,8 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.AgentRole
-import com.ctodrs.saqrcode.agent.ToolRegistry
-import com.ctodrs.saqrcode.agent.Tools
+import com.ctodrs.saqrcode.core.agent.AgentRole
+import com.ctodrs.saqrcode.core.agent.ToolRegistry
+import com.ctodrs.saqrcode.core.agent.Tools
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

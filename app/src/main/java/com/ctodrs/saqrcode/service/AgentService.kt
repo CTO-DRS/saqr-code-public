@@ -11,7 +11,7 @@ import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.app.ServiceCompat
 import com.ctodrs.saqrcode.MainActivity
-import com.ctodrs.saqrcode.ui.Workspace
+import com.ctodrs.saqrcode.features.ide.presentation.Workspace
 
 /**
  * Keeps the app process (and with it the agent loops, their coroutines and the proot / shell
@@ -60,8 +60,8 @@ class AgentService : Service() {
             val ws = runCatching { Workspace.get(p) }.getOrNull() ?: continue
             if (!ws.agent.resumeInterrupted()) {
                 // waiting on a question or nothing to resume: nothing runs, keep the chat as it was
-                com.ctodrs.saqrcode.agent.SessionRepair.pendingAsk(ws.agent.items)?.let {
-                    Notifs.attention(this, p, com.ctodrs.saqrcode.agent.RunWait.forAsk(it.request), AgentRuntime.lang())
+                com.ctodrs.saqrcode.core.agent.SessionRepair.pendingAsk(ws.agent.items)?.let {
+                    Notifs.attention(this, p, com.ctodrs.saqrcode.core.agent.RunWait.forAsk(it.request), AgentRuntime.lang())
                 }
                 AgentRuntime.active.remove(p)
             }

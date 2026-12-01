@@ -1,12 +1,12 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.device.AdbRisk
-import com.ctodrs.saqrcode.device.AdbRiskClassifier
-import com.ctodrs.saqrcode.device.CommandEngine
-import com.ctodrs.saqrcode.device.CommandResult
-import com.ctodrs.saqrcode.device.DeviceAuditLog
-import com.ctodrs.saqrcode.device.DeviceEngine
-import com.ctodrs.saqrcode.device.LocalShellEngine
+import com.ctodrs.saqrcode.services.device.AdbRisk
+import com.ctodrs.saqrcode.services.device.AdbRiskClassifier
+import com.ctodrs.saqrcode.services.device.CommandEngine
+import com.ctodrs.saqrcode.services.device.CommandResult
+import com.ctodrs.saqrcode.services.device.DeviceAuditLog
+import com.ctodrs.saqrcode.services.device.DeviceEngine
+import com.ctodrs.saqrcode.services.device.LocalShellEngine
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -96,16 +96,16 @@ class V0171DeviceEngineTest {
 
 class V0172DeviceControlTest {
     @Test fun shizukuStateMapping() {
-        assertEquals(com.ctodrs.saqrcode.device.ShizukuState.NOT_INSTALLED, com.ctodrs.saqrcode.device.ShizukuStatus.state(false, false, false))
-        assertEquals(com.ctodrs.saqrcode.device.ShizukuState.NOT_RUNNING, com.ctodrs.saqrcode.device.ShizukuStatus.state(true, false, false))
-        assertEquals(com.ctodrs.saqrcode.device.ShizukuState.NEEDS_PERMISSION, com.ctodrs.saqrcode.device.ShizukuStatus.state(true, true, false))
-        assertEquals(com.ctodrs.saqrcode.device.ShizukuState.READY, com.ctodrs.saqrcode.device.ShizukuStatus.state(true, true, true))
+        assertEquals(com.ctodrs.saqrcode.services.device.ShizukuState.NOT_INSTALLED, com.ctodrs.saqrcode.services.device.ShizukuStatus.state(false, false, false))
+        assertEquals(com.ctodrs.saqrcode.services.device.ShizukuState.NOT_RUNNING, com.ctodrs.saqrcode.services.device.ShizukuStatus.state(true, false, false))
+        assertEquals(com.ctodrs.saqrcode.services.device.ShizukuState.NEEDS_PERMISSION, com.ctodrs.saqrcode.services.device.ShizukuStatus.state(true, true, false))
+        assertEquals(com.ctodrs.saqrcode.services.device.ShizukuState.READY, com.ctodrs.saqrcode.services.device.ShizukuStatus.state(true, true, true))
     }
 
     private fun res(out: String) = CommandResult("x", "local", out, "", 0, 1)
 
     @Test fun summarizesDiagnostics() {
-        val d = com.ctodrs.saqrcode.device.DeviceDiagnostics
+        val d = com.ctodrs.saqrcode.services.device.DeviceDiagnostics
         assertEquals("87%", d.summarize("Battery", res("Current Battery Service state:\n  level: 87\n  scale: 100")))
         assertEquals("1 MB free of 2 MB", d.summarize("Memory", res("MemTotal:  2048 kB\nMemFree: 100 kB\nMemAvailable: 1024 kB")))
         assertEquals("2.0 h", d.summarize("Uptime", res("7200.55 12345.00")))
@@ -114,7 +114,7 @@ class V0172DeviceControlTest {
     }
 
     @Test fun diagnosticsAreAllSafe() {
-        com.ctodrs.saqrcode.device.DeviceDiagnostics(CommandEngine(emptyList(), DeviceAuditLog(File.createTempFile("aud", ".j"))) { _, _ -> false }).items.forEach {
+        com.ctodrs.saqrcode.services.device.DeviceDiagnostics(CommandEngine(emptyList(), DeviceAuditLog(File.createTempFile("aud", ".j"))) { _, _ -> false }).items.forEach {
             assertEquals(it.command, AdbRisk.SAFE, AdbRiskClassifier.classify(it.command).risk)
         }
     }

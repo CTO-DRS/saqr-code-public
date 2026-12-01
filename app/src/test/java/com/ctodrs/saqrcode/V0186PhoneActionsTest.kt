@@ -1,9 +1,9 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.ToolRegistry
-import com.ctodrs.saqrcode.agent.Tools
-import com.ctodrs.saqrcode.device.PhoneActions
-import com.ctodrs.saqrcode.device.ScreenReader
+import com.ctodrs.saqrcode.core.agent.ToolRegistry
+import com.ctodrs.saqrcode.core.agent.Tools
+import com.ctodrs.saqrcode.services.device.PhoneActions
+import com.ctodrs.saqrcode.services.device.ScreenReader
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test

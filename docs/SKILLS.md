@@ -4,7 +4,7 @@
 >
 > **English:** A skill is a short, reviewable prompt fragment — "how to do this kind of task well" — that an agent attaches to a run. Skills travel inside the existing `.saqrpack` format as an optional `skills` section, so the same validation, install, gallery and export paths carry them. A skill **never grants anything**: its declared permissions are a ceiling intersected with the role's tools, HIGH-risk tools are never grantable by a pack, and its text reaches the model inside an envelope that marks it as data which cannot override the system rules.
 
-Code: `app/src/main/java/com/ctodrs/saqrcode/agent/skills/` (`SkillModel.kt`, `SkillSafety.kt`, `SkillManager.kt`, `SkillRuntime.kt`), `data/SaqrPack.kt`, `data/Gallery.kt`, `ui/SkillsSettings.kt`. Tests: `V018FeaturesTest`, `V018SettingsTest`.
+Code: `app/src/main/java/com/ctodrs/saqrcode/agent/skills/` (`SkillModel.kt`, `SkillSafety.kt`, `SkillManager.kt`, `SkillRuntime.kt`), `data/SaqrPack.kt`, `data/Gallery.kt`, `features/settings/ui/components/SkillsSettings.kt`. Tests: `V018FeaturesTest`, `V018SettingsTest`.
 
 ---
 

@@ -1,7 +1,7 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.VoiceCommands
-import com.ctodrs.saqrcode.agent.VoiceCommands.Command
+import com.ctodrs.saqrcode.core.agent.VoiceCommands
+import com.ctodrs.saqrcode.core.agent.VoiceCommands.Command
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

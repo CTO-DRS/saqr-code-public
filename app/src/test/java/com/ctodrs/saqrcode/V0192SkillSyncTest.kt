@@ -1,10 +1,10 @@
 package com.ctodrs.saqrcode
 
 import android.content.Context
-import com.ctodrs.saqrcode.agent.skills.InstalledSkill
-import com.ctodrs.saqrcode.agent.skills.Skill
-import com.ctodrs.saqrcode.agent.skills.SkillCodec
-import com.ctodrs.saqrcode.agent.skills.SkillSource
+import com.ctodrs.saqrcode.core.agent.skills.InstalledSkill
+import com.ctodrs.saqrcode.core.agent.skills.Skill
+import com.ctodrs.saqrcode.core.agent.skills.SkillCodec
+import com.ctodrs.saqrcode.core.agent.skills.SkillSource
 import com.ctodrs.saqrcode.data.SaqrPack
 import com.ctodrs.saqrcode.data.SaqrPackCodec
 import com.ctodrs.saqrcode.data.SecureStore

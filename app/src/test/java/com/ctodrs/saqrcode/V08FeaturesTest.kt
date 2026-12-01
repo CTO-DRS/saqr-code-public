@@ -1,14 +1,15 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.Mcp
-import com.ctodrs.saqrcode.agent.Planner
-import com.ctodrs.saqrcode.agent.Reviewer
+import com.ctodrs.saqrcode.core.agent.Planner
+import com.ctodrs.saqrcode.core.agent.Reviewer
 import com.ctodrs.saqrcode.data.Template
 import com.ctodrs.saqrcode.data.TemplateFiles
-import com.ctodrs.saqrcode.ondevice.Downloader
-import com.ctodrs.saqrcode.ondevice.Elf
-import com.ctodrs.saqrcode.ondevice.Hints
-import com.ctodrs.saqrcode.ondevice.LogcatStream
+import com.ctodrs.saqrcode.services.mcp.Mcp
+import com.ctodrs.saqrcode.services.ondevice.Downloader
+import com.ctodrs.saqrcode.services.ondevice.Elf
+import com.ctodrs.saqrcode.services.ondevice.Hints
+import com.ctodrs.saqrcode.services.ondevice.LogcatStream
+import java.io.File
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,7 +17,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /** v0.8 · planner stage, MCP client, pinned downloader, build hardening, crash monitor, lite template. */
 class V08FeaturesTest {
@@ -198,9 +198,9 @@ class V08FeaturesTest {
     @Test
     fun `built-in artifacts carry valid pins`() {
         listOf(
-            com.ctodrs.saqrcode.ondevice.OnDeviceBuild.ART_ROOTFS,
-            com.ctodrs.saqrcode.ondevice.OnDeviceBuild.ART_CMDTOOLS,
-            com.ctodrs.saqrcode.ondevice.OnDeviceBuild.ART_GRADLE,
+            com.ctodrs.saqrcode.services.ondevice.OnDeviceBuild.ART_ROOTFS,
+            com.ctodrs.saqrcode.services.ondevice.OnDeviceBuild.ART_CMDTOOLS,
+            com.ctodrs.saqrcode.services.ondevice.OnDeviceBuild.ART_GRADLE,
         ).forEach {
             assertTrue("pin of ${it.name}", it.valid())
             assertTrue("mirror list of ${it.name}", it.urls.isNotEmpty())

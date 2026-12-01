@@ -1,11 +1,12 @@
 package com.ctodrs.saqrcode
 
 import com.ctodrs.saqrcode.data.Template
-import com.ctodrs.saqrcode.git.BlameKit
-import com.ctodrs.saqrcode.git.FileCommit
-import com.ctodrs.saqrcode.git.GitException
-import com.ctodrs.saqrcode.git.GitService
+import com.ctodrs.saqrcode.services.git.BlameKit
+import com.ctodrs.saqrcode.services.git.FileCommit
+import com.ctodrs.saqrcode.services.git.GitException
+import com.ctodrs.saqrcode.services.git.GitService
 import java.io.File
+import java.io.StringReader
 import java.nio.file.Files
 import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.After
@@ -15,7 +16,6 @@ import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.xml.sax.InputSource
-import java.io.StringReader
 
 /** v0.1.49: per-file git history on real JGit repos, and XML-safe project names in templates. */
 class V0149FileHistoryTest {

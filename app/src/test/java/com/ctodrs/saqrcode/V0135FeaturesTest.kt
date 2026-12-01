@@ -1,14 +1,14 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.ChatItem
-import com.ctodrs.saqrcode.agent.DesertMode
-import com.ctodrs.saqrcode.agent.DesertState
-import com.ctodrs.saqrcode.agent.SessionCodec
-import com.ctodrs.saqrcode.agent.SessionData
-import com.ctodrs.saqrcode.agent.SessionMeta
-import com.ctodrs.saqrcode.agent.SessionStore
-import com.ctodrs.saqrcode.agent.SlashCommand
-import com.ctodrs.saqrcode.agent.Tools
+import com.ctodrs.saqrcode.core.agent.ChatItem
+import com.ctodrs.saqrcode.core.agent.DesertMode
+import com.ctodrs.saqrcode.core.agent.DesertState
+import com.ctodrs.saqrcode.core.agent.SessionCodec
+import com.ctodrs.saqrcode.core.agent.SessionData
+import com.ctodrs.saqrcode.core.agent.SessionMeta
+import com.ctodrs.saqrcode.core.agent.SessionStore
+import com.ctodrs.saqrcode.core.agent.SlashCommand
+import com.ctodrs.saqrcode.core.agent.Tools
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

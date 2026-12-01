@@ -1,12 +1,12 @@
 package com.ctodrs.saqrcode.data
 
-import com.ctodrs.saqrcode.agent.SlashCommands
-import com.ctodrs.saqrcode.agent.WebGuard
-import com.ctodrs.saqrcode.agent.skills.CanonicalJson
-import com.ctodrs.saqrcode.agent.skills.InstalledSkill
-import com.ctodrs.saqrcode.agent.skills.SemVer
-import com.ctodrs.saqrcode.git.GitHubApi
-import com.ctodrs.saqrcode.git.GhException
+import com.ctodrs.saqrcode.core.agent.SlashCommands
+import com.ctodrs.saqrcode.core.agent.skills.CanonicalJson
+import com.ctodrs.saqrcode.core.agent.skills.InstalledSkill
+import com.ctodrs.saqrcode.core.agent.skills.SemVer
+import com.ctodrs.saqrcode.services.git.GhException
+import com.ctodrs.saqrcode.services.git.GitHubApi
+import com.ctodrs.saqrcode.services.web.WebGuard
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject

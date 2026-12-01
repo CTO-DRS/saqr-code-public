@@ -1,7 +1,7 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.CommandPolicy
-import com.ctodrs.saqrcode.agent.Risk
+import com.ctodrs.saqrcode.core.agent.CommandPolicy
+import com.ctodrs.saqrcode.core.agent.Risk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -11,9 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
-import com.ctodrs.saqrcode.ui.DeveloperCard
-import com.ctodrs.saqrcode.ui.theme.Saqr
-import com.ctodrs.saqrcode.ui.theme.SaqrTheme
+import com.ctodrs.saqrcode.designsystem.theme.Saqr
+import com.ctodrs.saqrcode.designsystem.theme.SaqrTheme
+import com.ctodrs.saqrcode.features.developer.ui.components.DeveloperCard
+import java.io.File
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -22,7 +23,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
 
 /** Opt-in visual proof of the developer card (dark/light, AR/EN). */
 @RunWith(RobolectricTestRunner::class)
@@ -49,12 +49,12 @@ class ScreenshotTestDeveloper {
     }
 
     private fun fullShot(name: String) {
-        val banners = com.ctodrs.saqrcode.ui.DeveloperBanners.parse(File("src/main/assets/developer_banners.json").readText())
+        val banners = com.ctodrs.saqrcode.features.developer.domain.DeveloperBanners.parse(File("src/main/assets/developer_banners.json").readText())
         rule.setContent {
             SaqrTheme("dark") {
                 androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().background(Saqr.colors.surface1).padding(top = 60.dp, start = 16.dp, end = 16.dp)) {
-                    com.ctodrs.saqrcode.ui.DeveloperBannerCarousel(banners, Modifier.padding(bottom = 12.dp), autoAdvance = false) {}
-                    DeveloperCard(versionName = "0.1.6", initialUpdate = com.ctodrs.saqrcode.ui.UpdateCheck.State.Available("0.1.7", "https://example.com"))
+                    com.ctodrs.saqrcode.features.developer.ui.components.DeveloperBannerCarousel(banners, Modifier.padding(bottom = 12.dp), autoAdvance = false) {}
+                    DeveloperCard(versionName = "0.1.6", initialUpdate = com.ctodrs.saqrcode.features.developer.domain.UpdateCheck.State.Available("0.1.7", "https://example.com"))
                 }
             }
         }
@@ -69,14 +69,14 @@ class ScreenshotTestDeveloper {
     @Config(qualifiers = "en-rUS-ldltr-w411dp-h891dp-night-xxhdpi") @Test fun fullEn() = fullShot("dev-full-en")
 
     private fun branchShot(name: String, ar: Boolean) {
-        val u = com.ctodrs.saqrcode.agent.ChatItem.User(if (ar) "اشرح لي الفرق بين الخيطين والكوروتينات" else "Explain threads vs coroutines")
-        u.branches = com.ctodrs.saqrcode.agent.Branches().also { it.tails.addAll(listOf(emptyList(), emptyList(), emptyList())); it.count = 3; it.active = 1 }
-        val a = com.ctodrs.saqrcode.agent.ChatItem.Assistant().apply { text = if (ar) "الكوروتين أخف من الخيط ويعلّق دون حجز خيط النظام." else "A coroutine is lighter than a thread and suspends without blocking one."; streaming = false }
+        val u = com.ctodrs.saqrcode.core.agent.ChatItem.User(if (ar) "اشرح لي الفرق بين الخيطين والكوروتينات" else "Explain threads vs coroutines")
+        u.branches = com.ctodrs.saqrcode.core.agent.Branches().also { it.tails.addAll(listOf(emptyList(), emptyList(), emptyList())); it.count = 3; it.active = 1 }
+        val a = com.ctodrs.saqrcode.core.agent.ChatItem.Assistant().apply { text = if (ar) "الكوروتين أخف من الخيط ويعلّق دون حجز خيط النظام." else "A coroutine is lighter than a thread and suspends without blocking one."; streaming = false }
         rule.setContent {
             SaqrTheme("dark") {
                 Column(Modifier.fillMaxSize().background(Saqr.colors.surface1).padding(top = 200.dp, start = 16.dp, end = 16.dp)) {
-                    com.ctodrs.saqrcode.ui.chat.ChatRow(u, { _, _ -> }, onEditResend = { _, _ -> }, onSwitchBranch = { _, _ -> })
-                    com.ctodrs.saqrcode.ui.chat.ChatRow(a, { _, _ -> })
+                    com.ctodrs.saqrcode.features.chat.ui.components.ChatRow(u, { _, _ -> }, onEditResend = { _, _ -> }, onSwitchBranch = { _, _ -> })
+                    com.ctodrs.saqrcode.features.chat.ui.components.ChatRow(a, { _, _ -> })
                 }
             }
         }
@@ -91,11 +91,11 @@ class ScreenshotTestDeveloper {
     @Config(qualifiers = "en-rUS-ldltr-w411dp-h891dp-night-xxhdpi") @Test fun branchEn() = branchShot("branch-en", false)
 
     private fun planShot(name: String, ar: Boolean) {
-        val item = com.ctodrs.saqrcode.agent.ChatItem.PlanReview(if (ar) listOf("استكشاف ملفات المشروع", "إضافة شاشة الإعدادات الجديدة", "ربط الشاشة بالتنقل", "كتابة الاختبارات وتشغيلها") else listOf("Explore the project files", "Add the new settings screen", "Wire it into navigation", "Write and run the tests"))
+        val item = com.ctodrs.saqrcode.core.agent.ChatItem.PlanReview(if (ar) listOf("استكشاف ملفات المشروع", "إضافة شاشة الإعدادات الجديدة", "ربط الشاشة بالتنقل", "كتابة الاختبارات وتشغيلها") else listOf("Explore the project files", "Add the new settings screen", "Wire it into navigation", "Write and run the tests"))
         rule.setContent {
             SaqrTheme("dark") {
                 Column(Modifier.fillMaxSize().background(Saqr.colors.surface1).padding(top = 160.dp, start = 16.dp, end = 16.dp)) {
-                    com.ctodrs.saqrcode.ui.chat.PlanReviewCard(item) { _, _ -> }
+                    com.ctodrs.saqrcode.features.chat.ui.components.PlanReviewCard(item) { _, _ -> }
                 }
             }
         }
@@ -114,7 +114,7 @@ class ScreenshotTestDeveloper {
             SaqrTheme("dark") {
                 Column(Modifier.fillMaxSize().background(Saqr.colors.surface1).padding(top = 360.dp)) {
                     Column(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xF20B0C24), androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).padding(top = 20.dp)) {
-                        com.ctodrs.saqrcode.ui.DeveloperLinkSheetContent(com.ctodrs.saqrcode.ui.DeveloperLinks.all[1], {}, {})
+                        com.ctodrs.saqrcode.features.developer.ui.sheets.DeveloperLinkSheetContent(com.ctodrs.saqrcode.features.developer.ui.components.DeveloperLinks.all[1], {}, {})
                     }
                 }
             }

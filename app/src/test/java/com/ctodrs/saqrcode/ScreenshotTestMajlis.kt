@@ -4,27 +4,28 @@ import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
-import androidx.compose.runtime.Composable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import com.ctodrs.saqrcode.agent.ChatItem
-import com.ctodrs.saqrcode.agent.Tools
-import com.ctodrs.saqrcode.ui.IdeFrame
-import com.ctodrs.saqrcode.ui.IdeTopBar
-import com.ctodrs.saqrcode.ui.Pane
-import com.ctodrs.saqrcode.ui.chat.ChatContent
-import com.ctodrs.saqrcode.ui.chat.ChatUiState
-import com.ctodrs.saqrcode.ui.theme.SaqrTheme
+import androidx.compose.ui.unit.dp
+import com.ctodrs.saqrcode.core.agent.ChatItem
+import com.ctodrs.saqrcode.core.agent.Tools
+import com.ctodrs.saqrcode.designsystem.theme.SaqrTheme
+import com.ctodrs.saqrcode.features.chat.presentation.ChatUiState
+import com.ctodrs.saqrcode.features.chat.ui.screens.ChatContent
+import com.ctodrs.saqrcode.features.ide.presentation.Pane
+import com.ctodrs.saqrcode.features.ide.ui.bars.IdeFrame
+import com.ctodrs.saqrcode.features.ide.ui.bars.IdeTopBar
+import java.io.File
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -33,7 +34,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
 
 /** Majlis visual proof (opt-in like ScreenshotTest): chat with sources row, action bar, file card and a bold link, AR (RTL) and EN. */
 @RunWith(RobolectricTestRunner::class)
@@ -64,9 +64,9 @@ class ScreenshotTestMajlis {
         rule.setContent {
             SaqrTheme("dark") {
                 androidx.compose.foundation.layout.Column(
-                    androidx.compose.ui.Modifier.fillMaxSize().background(com.ctodrs.saqrcode.ui.theme.Saqr.colors.surface1)
+                    androidx.compose.ui.Modifier.fillMaxSize().background(com.ctodrs.saqrcode.designsystem.theme.Saqr.colors.surface1)
                         .padding(top = 48.dp, start = 16.dp, end = 16.dp),
-                ) { com.ctodrs.saqrcode.ui.chat.PromptLibraryContent(listOf(com.ctodrs.saqrcode.agent.SlashCommand("ship", if (ar) "انشر التطبيق على المتجر" else "Release the app to the store"))) {} }
+                ) { com.ctodrs.saqrcode.features.chat.ui.sheets.PromptLibraryContent(listOf(com.ctodrs.saqrcode.core.agent.SlashCommand("ship", if (ar) "انشر التطبيق على المتجر" else "Release the app to the store"))) {} }
             }
         }
         rule.waitForIdle(); rule.mainClock.advanceTimeBy(700)

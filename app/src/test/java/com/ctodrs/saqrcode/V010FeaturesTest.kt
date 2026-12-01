@@ -1,12 +1,22 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.Mcp
 import com.ctodrs.saqrcode.data.AccountStore
 import com.ctodrs.saqrcode.data.MemoryKeyValue
-import com.ctodrs.saqrcode.git.Forge
-import com.ctodrs.saqrcode.git.GitLabApi
-import com.ctodrs.saqrcode.ondevice.ApkVerify
-import com.ctodrs.saqrcode.ondevice.BuildCache
+import com.ctodrs.saqrcode.services.git.Forge
+import com.ctodrs.saqrcode.services.git.GitLabApi
+import com.ctodrs.saqrcode.services.mcp.Mcp
+import com.ctodrs.saqrcode.services.ondevice.ApkVerify
+import com.ctodrs.saqrcode.services.ondevice.BuildCache
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.nio.charset.StandardCharsets
+import java.security.KeyStore
+import java.security.MessageDigest
+import java.security.PrivateKey
+import java.security.Signature
+import java.security.cert.X509Certificate
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -18,16 +28,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.ByteArrayOutputStream
-import java.io.File
-import java.nio.charset.StandardCharsets
-import java.security.KeyStore
-import java.security.MessageDigest
-import java.security.PrivateKey
-import java.security.Signature
-import java.security.cert.X509Certificate
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 
 /** v0.10 · in-app APK signature verification, forge support, MCP allow/deny, keep-last-APK. */
 class V010FeaturesTest {

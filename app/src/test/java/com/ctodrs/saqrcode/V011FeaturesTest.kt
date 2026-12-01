@@ -1,13 +1,13 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.McpStdio
-import com.ctodrs.saqrcode.agent.Mcp
-import com.ctodrs.saqrcode.billing.Entitlement
-import com.ctodrs.saqrcode.billing.Entitlements
-import com.ctodrs.saqrcode.billing.PlanTier
-import com.ctodrs.saqrcode.billing.Plans
-import com.ctodrs.saqrcode.payments.LicenseCodec
-import com.ctodrs.saqrcode.payments.Moyasar
+import com.ctodrs.saqrcode.services.billing.Entitlement
+import com.ctodrs.saqrcode.services.billing.Entitlements
+import com.ctodrs.saqrcode.services.billing.PlanTier
+import com.ctodrs.saqrcode.services.billing.Plans
+import com.ctodrs.saqrcode.services.mcp.Mcp
+import com.ctodrs.saqrcode.services.mcp.McpStdio
+import com.ctodrs.saqrcode.services.payments.LicenseCodec
+import com.ctodrs.saqrcode.services.payments.Moyasar
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -298,15 +298,15 @@ class V011FeaturesTest {
     fun `paywall activation rejects bad tokens and accepts good ones`() {
         val app = RuntimeEnvironment.getApplication() as android.app.Application
         val settings = com.ctodrs.saqrcode.data.SettingsStore(app, com.ctodrs.saqrcode.data.SecureStore(app))
-        val token = LicenseCodec.sign(LicenseCodec.TIER_PRO, null, "inv_act", now + DAY, now, com.ctodrs.saqrcode.billing.Paywall.licenseKey()!!) // the build's own key, so the test holds with or without a local keystore.properties
-        assertNull(com.ctodrs.saqrcode.billing.Paywall.activate(settings, token, now))
+        val token = LicenseCodec.sign(LicenseCodec.TIER_PRO, null, "inv_act", now + DAY, now, com.ctodrs.saqrcode.features.billing.ui.screens.Paywall.licenseKey()!!) // the build's own key, so the test holds with or without a local keystore.properties
+        assertNull(com.ctodrs.saqrcode.features.billing.ui.screens.Paywall.activate(settings, token, now))
         assertEquals(PlanTier.PRO, settings.planTier())
         // any malformed token must fail without throwing or granting a tier
         assertEquals(PlanTier.PRO, run {
-            com.ctodrs.saqrcode.billing.Paywall.activate(settings, "SQ1.bogus.token", now)
+            com.ctodrs.saqrcode.features.billing.ui.screens.Paywall.activate(settings, "SQ1.bogus.token", now)
             settings.planTier()
         })
-        assertTrue(com.ctodrs.saqrcode.billing.Paywall.activate(settings, "SQ1.bogus.token", now) != null)
+        assertTrue(com.ctodrs.saqrcode.features.billing.ui.screens.Paywall.activate(settings, "SQ1.bogus.token", now) != null)
     }
 
     // ------------------------------------------------------------ stdio MCP

@@ -3,7 +3,7 @@ package com.ctodrs.saqrcode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.font.FontWeight
-import com.ctodrs.saqrcode.ui.chat.MarkdownParser
+import com.ctodrs.saqrcode.features.chat.ui.components.MarkdownParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

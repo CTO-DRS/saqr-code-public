@@ -1,6 +1,6 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.watch.CiWatch
+import com.ctodrs.saqrcode.services.ci.CiWatch
 import org.junit.Assert.*
 import org.junit.Test
 
