@@ -1,6 +1,6 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.Budget
+import com.ctodrs.saqrcode.core.agent.Budget
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -48,7 +48,7 @@ class V0116BudgetDailyTest {
 
     @Test
     fun `run stats default to zero before any run`() {
-        val stats = com.ctodrs.saqrcode.agent.RunStats()
+        val stats = com.ctodrs.saqrcode.core.agent.RunStats()
         assertEquals(0, stats.steps)
         assertEquals(0, stats.files)
         assertEquals(0, stats.commands)

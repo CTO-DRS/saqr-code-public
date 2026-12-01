@@ -1,9 +1,9 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.ModelDuel
-import com.ctodrs.saqrcode.agent.ModelPrice
-import com.ctodrs.saqrcode.agent.PriceTable
-import com.ctodrs.saqrcode.agent.Usage
+import com.ctodrs.saqrcode.core.agent.ModelDuel
+import com.ctodrs.saqrcode.core.agent.ModelPrice
+import com.ctodrs.saqrcode.core.agent.PriceTable
+import com.ctodrs.saqrcode.core.agent.Usage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

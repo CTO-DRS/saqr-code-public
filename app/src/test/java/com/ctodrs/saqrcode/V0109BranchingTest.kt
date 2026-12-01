@@ -2,15 +2,15 @@ package com.ctodrs.saqrcode
 
 import android.app.Application
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.unit.dp
-import com.ctodrs.saqrcode.agent.BranchOps
-import com.ctodrs.saqrcode.agent.ChatItem
-import com.ctodrs.saqrcode.ui.chat.BranchSwitcher
-import com.ctodrs.saqrcode.ui.theme.SaqrTheme
+import com.ctodrs.saqrcode.core.agent.BranchOps
+import com.ctodrs.saqrcode.core.agent.ChatItem
+import com.ctodrs.saqrcode.designsystem.theme.SaqrTheme
+import com.ctodrs.saqrcode.features.chat.ui.components.BranchSwitcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue

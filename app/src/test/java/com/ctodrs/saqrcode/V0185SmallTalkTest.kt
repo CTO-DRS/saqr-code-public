@@ -1,7 +1,7 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.SmallTalk
-import com.ctodrs.saqrcode.agent.SystemPrompt
+import com.ctodrs.saqrcode.core.agent.SmallTalk
+import com.ctodrs.saqrcode.core.agent.SystemPrompt
 import org.junit.Assert.*
 import org.junit.Test
 

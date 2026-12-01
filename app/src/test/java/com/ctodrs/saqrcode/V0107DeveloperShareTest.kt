@@ -3,7 +3,7 @@ package com.ctodrs.saqrcode
 import android.app.Application
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
-import com.ctodrs.saqrcode.ui.DeveloperShare
+import com.ctodrs.saqrcode.features.developer.data.DeveloperShare
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue

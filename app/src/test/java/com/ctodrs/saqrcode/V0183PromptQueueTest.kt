@@ -1,6 +1,6 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.PromptQueue
+import com.ctodrs.saqrcode.core.agent.PromptQueue
 import org.junit.Assert.*
 import org.junit.Test
 

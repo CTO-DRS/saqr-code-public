@@ -1256,16 +1256,7 @@
     <string name="cat_agent_d">Approvals, team mode, memory, autonomy, desert mode, slash commands</string>
     <string name="cat_tools">Tools &amp; skills</string>
     <string name="cat_tools_d">MCP servers, skill packs, gallery, skills</string>
-    <string name="cat_project">Build &amp; sync</string>
-    <string name="cat_project_d">On-device build, background work, repository sync</string>
-    <string name="cat_interface">Appearance &amp; input</string>
-    <string name="cat_interface_d">Theme, language, editor, voice</string>
-    <string name="cat_account">Account &amp; plan</string>
-    <string name="cat_account_d">GitHub, billing and licence</string>
-    <string name="cat_help">Help &amp; about</string>
-    <string name="cat_help_d">Coach, user guide, crash report, about</string>
     <string name="cat_cloud">Cloud computer</string>
-    <string name="cat_cloud_d">A cloud machine for builds and tests: switch, access token, daily limit</string>
     <string name="cloud_status_ready">Ready. The agent can use the cloud computer.</string>
     <string name="cloud_status_off">Off. Turn it on below.</string>
     <string name="cloud_status_needs_token">Needs an access token. Paste it below to connect.</string>
@@ -1273,7 +1264,6 @@
     <string name="pair_done">Cloud computer connected.</string>
     <string name="pair_failed">Pairing failed or the code expired. Ask for a new link.</string>
     <string name="cat_device">Device control</string>
-    <string name="cat_device_d">Engines (Shizuku, Root), read-only diagnostics, audit log</string>
     <string name="device_about">Run commands on this phone through the safest engine that works. Every command is rated safe, sensitive or dangerous, anything above safe asks you first, and each one is logged.</string>
     <string name="device_engine_local">Local shell</string>
     <string name="device_engine_local_d">This app\'s own shell. Always available, read-only in practice.</string>
@@ -1292,4 +1282,20 @@
     <string name="device_list_apps">List installed apps</string>
     <string name="device_run_diag">Run read-only diagnostics</string>
     <string name="device_audit">Recent commands</string>
+    <string name="settings_ai_title">AI &amp; agent</string>
+    <string name="settings_ai_desc">Models, agent behaviour, tools, voice and cloud</string>
+    <string name="settings_cloud_device">Cloud &amp; device</string>
+    <string name="settings_cloud_device_desc">Cloud computer and on-phone device control</string>
+    <string name="settings_voice_desc">Hands-free dictation, auto-send and voice language</string>
+    <string name="settings_editor_desc">Font size and line wrap</string>
+    <string name="settings_build_desc">aapt2 source, kept APKs and background runs</string>
+    <string name="settings_git_title">Git &amp; GitHub</string>
+    <string name="settings_git_desc">Linked GitHub account and repository sync</string>
+    <string name="settings_billing_desc">Your plan, licences and merchant tools</string>
+    <string name="settings_appearance_desc">Theme, theme studio and language</string>
+    <string name="settings_about_desc">User guide, crash report, version and developer</string>
+    <string name="settings_group_app">App</string>
+    <string name="settings_group_features">Feature settings</string>
+    <string name="settings_group_help">Help</string>
+    <string name="settings_of_feature">%1$s settings</string>
 </resources>

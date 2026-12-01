@@ -1,9 +1,9 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.ErrorExplainer
-import com.ctodrs.saqrcode.agent.LlmException
-import com.ctodrs.saqrcode.ui.errorExplanationRes
-import com.ctodrs.saqrcode.ui.errorLine
+import com.ctodrs.saqrcode.core.agent.ErrorExplainer
+import com.ctodrs.saqrcode.services.ai.LlmException
+import com.ctodrs.saqrcode.shared.components.errorExplanationRes
+import com.ctodrs.saqrcode.shared.components.errorLine
 import java.net.UnknownHostException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

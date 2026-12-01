@@ -1,12 +1,13 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.cloud.*
+import com.ctodrs.saqrcode.services.ai.*
+import com.ctodrs.saqrcode.services.cloud.*
+import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.time.LocalDate
 
 class FakeSandbox(val log: MutableList<String>, var exec: (String) -> CloudExecResult) : CloudSandbox {
     var uploads = 0; var closed = 0; var lastFiles: List<CloudFile> = emptyList()

@@ -1,9 +1,9 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.ChatItem
-import com.ctodrs.saqrcode.agent.FollowUps
-import com.ctodrs.saqrcode.agent.FollowUps.Kind
-import com.ctodrs.saqrcode.agent.Tools
+import com.ctodrs.saqrcode.core.agent.ChatItem
+import com.ctodrs.saqrcode.core.agent.FollowUps
+import com.ctodrs.saqrcode.core.agent.FollowUps.Kind
+import com.ctodrs.saqrcode.core.agent.Tools
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

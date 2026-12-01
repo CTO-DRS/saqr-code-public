@@ -1,7 +1,7 @@
 package com.ctodrs.saqrcode
 
 import android.content.Context
-import com.ctodrs.saqrcode.agent.FallbackTarget
+import com.ctodrs.saqrcode.core.agent.FallbackTarget
 import com.ctodrs.saqrcode.data.SecureStore
 import com.ctodrs.saqrcode.data.SettingsStore
 import com.ctodrs.saqrcode.data.SyncKit
@@ -72,7 +72,7 @@ class V019SyncTest {
         val dst = settings()
         SyncKit.apply(bad, dst)
         assertEquals(settings().maxSteps, dst.maxSteps)
-        assertTrue(dst.memoryTopK <= com.ctodrs.saqrcode.agent.memory.MemoryRecall.MAX_K)
+        assertTrue(dst.memoryTopK <= com.ctodrs.saqrcode.core.agent.memory.MemoryRecall.MAX_K)
         assertEquals(0, dst.maxMinutes)
     }
 
@@ -91,14 +91,14 @@ class V019SyncTest {
     fun `stdio server env values never travel but local ones survive an apply`() {
         val src = settings()
         src.saveProvider("openai", "https://api.openai.com/v1", "gpt-4o", "sk-live-PROVIDERKEY-1234")
-        src.mcpStdioServers = listOf(com.ctodrs.saqrcode.agent.McpStdio.StdioServer("gh", "npx srv", "GITHUB_TOKEN=ghp_SECRETVALUE_9999\nMODE=fast"))
+        src.mcpStdioServers = listOf(com.ctodrs.saqrcode.services.mcp.McpStdio.StdioServer("gh", "npx srv", "GITHUB_TOKEN=ghp_SECRETVALUE_9999\nMODE=fast"))
         val text = SyncKit.toJson(SyncKit.snapshot(src, "d", "0.1.54", 1L))
         assertFalse(text.contains("ghp_SECRETVALUE_9999"))
         assertFalse(text.contains("sk-live-PROVIDERKEY-1234"))
         assertTrue(text.contains("GITHUB_TOKEN="))
         // the receiving device keeps its own secret for the same server and variable
         val dst = settings()
-        dst.mcpStdioServers = listOf(com.ctodrs.saqrcode.agent.McpStdio.StdioServer("gh", "old", "GITHUB_TOKEN=local-secret-1\nOTHER=x"))
+        dst.mcpStdioServers = listOf(com.ctodrs.saqrcode.services.mcp.McpStdio.StdioServer("gh", "old", "GITHUB_TOKEN=local-secret-1\nOTHER=x"))
         SyncKit.apply(SyncKit.parse(text)!!, dst)
         val env = dst.mcpStdioServers.single().envText
         assertTrue(env.contains("GITHUB_TOKEN=local-secret-1"))
@@ -108,15 +108,15 @@ class V019SyncTest {
 
     @Test
     fun `mcp server url secrets are stripped for sync and refilled from the local copy`() {
-        assertEquals("https://x.io/mcp?key=&mode=a#f", com.ctodrs.saqrcode.agent.Mcp.stripUrlSecrets("https://x.io/mcp?key=abc123&mode=a#f"))
-        assertEquals("https://x.io/mcp", com.ctodrs.saqrcode.agent.Mcp.stripUrlSecrets("https://x.io/mcp"))
+        assertEquals("https://x.io/mcp?key=&mode=a#f", com.ctodrs.saqrcode.services.mcp.Mcp.stripUrlSecrets("https://x.io/mcp?key=abc123&mode=a#f"))
+        assertEquals("https://x.io/mcp", com.ctodrs.saqrcode.services.mcp.Mcp.stripUrlSecrets("https://x.io/mcp"))
         val src = settings()
-        src.mcpServers = listOf(com.ctodrs.saqrcode.agent.Mcp.Server("srv", "https://x.io/mcp?api_key=SECRETURLVALUE&v=2"))
+        src.mcpServers = listOf(com.ctodrs.saqrcode.services.mcp.Mcp.Server("srv", "https://x.io/mcp?api_key=SECRETURLVALUE&v=2"))
         val text = SyncKit.toJson(SyncKit.snapshot(src, "d", "0.1.55", 1L))
         assertFalse(text.contains("SECRETURLVALUE"))
         assertTrue(text.contains("api_key="))
         val dst = settings()
-        dst.mcpServers = listOf(com.ctodrs.saqrcode.agent.Mcp.Server("srv", "https://old.io/mcp?api_key=localkey1"))
+        dst.mcpServers = listOf(com.ctodrs.saqrcode.services.mcp.Mcp.Server("srv", "https://old.io/mcp?api_key=localkey1"))
         SyncKit.apply(SyncKit.parse(text)!!, dst)
         assertEquals("https://x.io/mcp?api_key=localkey1&v=2", dst.mcpServers.single().url)
     }

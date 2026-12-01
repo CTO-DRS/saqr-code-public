@@ -1,11 +1,11 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.ui.DeveloperLinks
-import com.ctodrs.saqrcode.ui.QrCode
+import com.ctodrs.saqrcode.features.developer.ui.components.DeveloperLinks
+import com.ctodrs.saqrcode.shared.util.QrCode
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 class V0106QrCodeTest {
     @Test fun `sizes follow the version and finders are in place`() {

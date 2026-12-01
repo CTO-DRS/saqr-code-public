@@ -1,7 +1,8 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.ProjectIndex
-import com.ctodrs.saqrcode.agent.Tools
+import com.ctodrs.saqrcode.core.agent.ProjectIndex
+import com.ctodrs.saqrcode.core.agent.Tools
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -9,7 +10,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
 
 /** v0.13 «عقل الصقر» · project index (فهرس المشروع): symbol extraction per language, Arabic-aware
  *  search, ranking, ignore rules, rendering, and the <200ms acceptance on a 500-file project. */

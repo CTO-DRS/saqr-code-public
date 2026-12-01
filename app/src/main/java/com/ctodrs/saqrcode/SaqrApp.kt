@@ -4,7 +4,7 @@ import android.app.Application
 import com.ctodrs.saqrcode.data.ProjectRepository
 import com.ctodrs.saqrcode.data.SecureStore
 import com.ctodrs.saqrcode.data.SettingsStore
-import com.ctodrs.saqrcode.terminal.LinuxEnv
+import com.ctodrs.saqrcode.services.terminal.LinuxEnv
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -29,15 +29,15 @@ class SaqrApp : Application() {
         linux = LinuxEnv(this)
         builds = com.ctodrs.saqrcode.data.BuildHistory(this)
         // v0.13.5 desert mode: the stored mode seeds the gate, then the network watcher keeps it honest.
-        com.ctodrs.saqrcode.agent.DesertState.mode =
-            com.ctodrs.saqrcode.agent.DesertMode.Mode.from(settings.desert)
+        com.ctodrs.saqrcode.core.agent.DesertState.mode =
+            com.ctodrs.saqrcode.core.agent.DesertMode.Mode.from(settings.desert)
         com.ctodrs.saqrcode.data.CrashLog.install(this, BuildConfig.VERSION_NAME)
         registerConnectivityWatcher()
         // v0.1.67: zero-setup Free AI. Switch an unconfigured install to it, then fetch its token in the background.
-        if (settings.adoptFreeAiIfNothingReady() || settings.activeProvider == com.ctodrs.saqrcode.cloud.FreeAi.PROVIDER_ID) {
+        if (settings.adoptFreeAiIfNothingReady() || settings.activeProvider == com.ctodrs.saqrcode.services.ai.FreeAi.PROVIDER_ID) {
             appScope.launch {
-                if (settings.apiKey(com.ctodrs.saqrcode.cloud.FreeAi.PROVIDER_ID) == null) {
-                    com.ctodrs.saqrcode.cloud.FreeAi.register(settings.cloudProxyUrl, settings.freeAiInstallId)?.let { settings.freeAiToken = it }
+                if (settings.apiKey(com.ctodrs.saqrcode.services.ai.FreeAi.PROVIDER_ID) == null) {
+                    com.ctodrs.saqrcode.services.ai.FreeAi.register(settings.cloudProxyUrl, settings.freeAiInstallId)?.let { settings.freeAiToken = it }
                 }
             }
         }
@@ -70,15 +70,15 @@ class SaqrApp : Application() {
             return caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
                 caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)
         }
-        com.ctodrs.saqrcode.agent.DesertState.online = usable(cm.activeNetwork)
+        com.ctodrs.saqrcode.core.agent.DesertState.online = usable(cm.activeNetwork)
         runCatching {
             cm.registerDefaultNetworkCallback(object : android.net.ConnectivityManager.NetworkCallback() {
-                override fun onAvailable(network: android.net.Network) { com.ctodrs.saqrcode.agent.DesertState.online = usable(cm.activeNetwork) || usable(network) }
+                override fun onAvailable(network: android.net.Network) { com.ctodrs.saqrcode.core.agent.DesertState.online = usable(cm.activeNetwork) || usable(network) }
                 override fun onCapabilitiesChanged(network: android.net.Network, caps: android.net.NetworkCapabilities) {
-                    com.ctodrs.saqrcode.agent.DesertState.online = caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                    com.ctodrs.saqrcode.core.agent.DesertState.online = caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
                         caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)
                 }
-                override fun onLost(network: android.net.Network) { com.ctodrs.saqrcode.agent.DesertState.online = usable(cm.activeNetwork) }
+                override fun onLost(network: android.net.Network) { com.ctodrs.saqrcode.core.agent.DesertState.online = usable(cm.activeNetwork) }
             })
         }
     }

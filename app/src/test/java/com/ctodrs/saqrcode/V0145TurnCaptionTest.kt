@@ -1,7 +1,7 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.TurnCaption
-import com.ctodrs.saqrcode.agent.Usage
+import com.ctodrs.saqrcode.core.agent.TurnCaption
+import com.ctodrs.saqrcode.core.agent.Usage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

@@ -1,23 +1,23 @@
 package com.ctodrs.saqrcode
 
 import android.content.Context
-import com.ctodrs.saqrcode.agent.AgentRole
-import com.ctodrs.saqrcode.agent.AgentRoles
-import com.ctodrs.saqrcode.agent.SystemPrompt
-import com.ctodrs.saqrcode.agent.Tools
-import com.ctodrs.saqrcode.agent.Untrusted
-import com.ctodrs.saqrcode.agent.skills.CanonicalJson
-import com.ctodrs.saqrcode.agent.skills.InstallPlan
-import com.ctodrs.saqrcode.agent.skills.InstalledSkill
-import com.ctodrs.saqrcode.agent.skills.SemVer
-import com.ctodrs.saqrcode.agent.skills.Skill
-import com.ctodrs.saqrcode.agent.skills.SkillAction
-import com.ctodrs.saqrcode.agent.skills.SkillChange
-import com.ctodrs.saqrcode.agent.skills.SkillCodec
-import com.ctodrs.saqrcode.agent.skills.SkillManager
-import com.ctodrs.saqrcode.agent.skills.SkillRuntime
-import com.ctodrs.saqrcode.agent.skills.SkillSafety
-import com.ctodrs.saqrcode.agent.skills.SkillSource
+import com.ctodrs.saqrcode.core.agent.AgentRole
+import com.ctodrs.saqrcode.core.agent.AgentRoles
+import com.ctodrs.saqrcode.core.agent.SystemPrompt
+import com.ctodrs.saqrcode.core.agent.Tools
+import com.ctodrs.saqrcode.core.agent.Untrusted
+import com.ctodrs.saqrcode.core.agent.skills.CanonicalJson
+import com.ctodrs.saqrcode.core.agent.skills.InstallPlan
+import com.ctodrs.saqrcode.core.agent.skills.InstalledSkill
+import com.ctodrs.saqrcode.core.agent.skills.SemVer
+import com.ctodrs.saqrcode.core.agent.skills.Skill
+import com.ctodrs.saqrcode.core.agent.skills.SkillAction
+import com.ctodrs.saqrcode.core.agent.skills.SkillChange
+import com.ctodrs.saqrcode.core.agent.skills.SkillCodec
+import com.ctodrs.saqrcode.core.agent.skills.SkillManager
+import com.ctodrs.saqrcode.core.agent.skills.SkillRuntime
+import com.ctodrs.saqrcode.core.agent.skills.SkillSafety
+import com.ctodrs.saqrcode.core.agent.skills.SkillSource
 import com.ctodrs.saqrcode.data.GalleryClient
 import com.ctodrs.saqrcode.data.GalleryEntry
 import com.ctodrs.saqrcode.data.GalleryKit
@@ -450,7 +450,7 @@ class V018FeaturesTest {
             assertTrue(reviewer.contains("قائمة مراجعة الكود من صقر"))
             val tools = SkillRuntime.effectiveTools(s.skill, AgentRole.REVIEWER)
             assertTrue(tools.isNotEmpty() && tools.all { it in AgentRole.REVIEWER.tools && it in s.skill.permissions })
-            assertTrue(tools.all { com.ctodrs.saqrcode.agent.ToolRegistry.get(it)!!.risk == com.ctodrs.saqrcode.agent.Risk.SAFE })
+            assertTrue(tools.all { com.ctodrs.saqrcode.core.agent.ToolRegistry.get(it)!!.risk == com.ctodrs.saqrcode.core.agent.Risk.SAFE })
             // nothing widened: the reviewer is still refused tools outside its subset
             assertFalse(AgentRoles.allows(AgentRole.REVIEWER, Tools.RUN))
             assertFalse(AgentRoles.allows(AgentRole.REVIEWER, Tools.GIT_PUSH))

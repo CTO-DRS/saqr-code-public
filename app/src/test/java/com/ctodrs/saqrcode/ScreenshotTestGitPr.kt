@@ -9,20 +9,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import com.ctodrs.saqrcode.git.GitRemote
-import com.ctodrs.saqrcode.git.GitStatus
-import com.ctodrs.saqrcode.git.MergeRecord
-import com.ctodrs.saqrcode.git.PrInfo
-import com.ctodrs.saqrcode.ui.GitActions
-import com.ctodrs.saqrcode.ui.GitScreenContent
-import com.ctodrs.saqrcode.ui.GitTab
-import com.ctodrs.saqrcode.ui.GitUiState
-
-import com.ctodrs.saqrcode.ui.theme.Saqr
-import com.ctodrs.saqrcode.ui.theme.SaqrTheme
+import androidx.compose.ui.unit.dp
+import com.ctodrs.saqrcode.designsystem.theme.Saqr
+import com.ctodrs.saqrcode.designsystem.theme.SaqrTheme
+import com.ctodrs.saqrcode.features.git.presentation.GitActions
+import com.ctodrs.saqrcode.features.git.presentation.GitTab
+import com.ctodrs.saqrcode.features.git.presentation.GitUiState
+import com.ctodrs.saqrcode.features.git.ui.screens.GitScreenContent
+import com.ctodrs.saqrcode.services.git.GitRemote
+import com.ctodrs.saqrcode.services.git.GitStatus
+import com.ctodrs.saqrcode.services.git.MergeRecord
+import com.ctodrs.saqrcode.services.git.PrInfo
+import java.io.File
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -31,7 +31,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
+
 
 /** v0.1.11 visual proof (opt-in like ScreenshotTest): the PR tab with the undo banner, and the merge dialog, AR (RTL) and EN. */
 @RunWith(RobolectricTestRunner::class)
@@ -81,7 +81,7 @@ class ScreenshotTestGitPr {
                             androidx.compose.ui.res.stringResource(R.string.git_pr_merge_title, "12"),
                             style = Saqr.type.title2, color = Saqr.colors.text1)
                         androidx.compose.foundation.layout.Spacer(Modifier.height(12.dp))
-                        com.ctodrs.saqrcode.ui.PrMergeContent("squash", {})
+                        com.ctodrs.saqrcode.features.git.ui.dialogs.PrMergeContent("squash", {})
                     }
                 }
             }

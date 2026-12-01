@@ -476,18 +476,18 @@ Optional integration test (downloads Alpine and checks our tar extractor against
 
 ### Architecture
 ```
-ui/        Compose screens: Onboarding, Home, Settings, IDE (Agent · Files · Terminal · Git · Preview)
-ui/theme   "Falcon" design system (colors, type, spacing, radius, motion; dark + light)
-ui/icons   Lucide-style icon set, file-type glyphs, provider monograms
-ui/chat    Agent chat: tool rows, approval/notice/review cards, composer, Markdown
-agent/     Providers, LlmClient (OpenAI-compatible + Anthropic SSE streaming), Tools,
-           AgentSession (loop, approvals, team review, compaction, loop guard), SafetyPolicy, Diff
-ondevice/  OnDeviceBuild (proot Debian + JDK 17 + Android SDK, on-device assembleDebug)
-terminal/  LinuxEnv (Alpine install + proot command line), ShellSession, TarExtractor
-git/       GitService (JGit + GitHub REST)
-data/      SecureStore (Keystore), SettingsStore, ProjectRepository + templates
-editor/    SyntaxHighlighter
+navigation/     Routes + SaqrNavHost (app-level navigation)
+features/       One folder per feature: ui/screens, ui/components, presentation, domain, data
+                (chat, ide, home, settings, git, editor, terminal, build, accounts, onboarding, …)
+core/agent/     The agent engine: AgentSession, tools, policies, team mode, router, memory, skills
+services/       Integrations: ai (LlmClient, providers), mcp, web, git (JGit + forges), cloud,
+                device, ondevice (on-device builds), terminal (proot Linux), billing, payments, ci
+data/           SecureStore, SettingsStore, projects, accounts, templates, sync, backup
+designsystem/   "Falcon" theme (Color, Type, Dimens), icons, base components, layout
+shared/         App-wide shared components and pure utilities
+service/        Android components: foreground service, tile, widget, receivers, notifications
 ```
+Full map and layer rules: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ### Third-party
 See [NOTICE.md](NOTICE.md). proot (GPL-2.0) and talloc (LGPL-3.0) binaries come from the Termux packages repository; source: <https://github.com/termux/proot>, <https://www.samba.org/ftp/talloc/>.

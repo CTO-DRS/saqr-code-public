@@ -1,7 +1,7 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.CompletionGate
-import com.ctodrs.saqrcode.agent.Diagnostics
+import com.ctodrs.saqrcode.core.agent.CompletionGate
+import com.ctodrs.saqrcode.core.agent.Diagnostics
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

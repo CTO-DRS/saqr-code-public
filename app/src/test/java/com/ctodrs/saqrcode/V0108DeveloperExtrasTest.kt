@@ -8,12 +8,13 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
-import com.ctodrs.saqrcode.ui.DeveloperBannerCarousel
-import com.ctodrs.saqrcode.ui.DeveloperBanners
-import com.ctodrs.saqrcode.ui.DeveloperCard
-import com.ctodrs.saqrcode.ui.DeveloperShare
-import com.ctodrs.saqrcode.ui.UpdateCheck
-import com.ctodrs.saqrcode.ui.theme.SaqrTheme
+import com.ctodrs.saqrcode.designsystem.theme.SaqrTheme
+import com.ctodrs.saqrcode.features.developer.data.DeveloperShare
+import com.ctodrs.saqrcode.features.developer.domain.DeveloperBanners
+import com.ctodrs.saqrcode.features.developer.domain.UpdateCheck
+import com.ctodrs.saqrcode.features.developer.ui.components.DeveloperBannerCarousel
+import com.ctodrs.saqrcode.features.developer.ui.components.DeveloperCard
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -22,7 +23,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

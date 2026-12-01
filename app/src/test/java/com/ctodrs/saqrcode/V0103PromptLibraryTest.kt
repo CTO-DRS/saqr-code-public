@@ -5,11 +5,11 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.ctodrs.saqrcode.agent.PromptLibrary
-import com.ctodrs.saqrcode.agent.SlashCommand
-import com.ctodrs.saqrcode.agent.SlashCommands
-import com.ctodrs.saqrcode.ui.chat.PromptLibraryContent
-import com.ctodrs.saqrcode.ui.theme.SaqrTheme
+import com.ctodrs.saqrcode.core.agent.PromptLibrary
+import com.ctodrs.saqrcode.core.agent.SlashCommand
+import com.ctodrs.saqrcode.core.agent.SlashCommands
+import com.ctodrs.saqrcode.designsystem.theme.SaqrTheme
+import com.ctodrs.saqrcode.features.chat.ui.sheets.PromptLibraryContent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

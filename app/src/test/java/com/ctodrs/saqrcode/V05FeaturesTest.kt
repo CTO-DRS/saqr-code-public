@@ -1,28 +1,29 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.AnthropicFormat
-import com.ctodrs.saqrcode.agent.ChainNode
-import com.ctodrs.saqrcode.agent.ElementContext
-import com.ctodrs.saqrcode.agent.GeminiFormat
-import com.ctodrs.saqrcode.agent.HtmlChain
-import com.ctodrs.saqrcode.agent.ImageMath
-import com.ctodrs.saqrcode.agent.ImagePart
-import com.ctodrs.saqrcode.agent.ImagePruner
-import com.ctodrs.saqrcode.agent.LlmClient
-import com.ctodrs.saqrcode.agent.Msg
-import com.ctodrs.saqrcode.agent.OpenAiFormat
-import com.ctodrs.saqrcode.agent.PickedElement
-import com.ctodrs.saqrcode.agent.PickerJs
-import com.ctodrs.saqrcode.agent.PickerSecurity
-import com.ctodrs.saqrcode.agent.Providers
-import com.ctodrs.saqrcode.agent.Selector
-import com.ctodrs.saqrcode.agent.SourceLocator
-import com.ctodrs.saqrcode.agent.Stack
-import com.ctodrs.saqrcode.agent.StackDetector
-import com.ctodrs.saqrcode.agent.StreamListener
-import com.ctodrs.saqrcode.agent.ToolCall
-import com.ctodrs.saqrcode.agent.Tools
-import com.ctodrs.saqrcode.agent.Vision
+import com.ctodrs.saqrcode.core.agent.ChainNode
+import com.ctodrs.saqrcode.core.agent.ElementContext
+import com.ctodrs.saqrcode.core.agent.HtmlChain
+import com.ctodrs.saqrcode.core.agent.ImageMath
+import com.ctodrs.saqrcode.core.agent.ImagePart
+import com.ctodrs.saqrcode.core.agent.ImagePruner
+import com.ctodrs.saqrcode.core.agent.PickedElement
+import com.ctodrs.saqrcode.core.agent.PickerJs
+import com.ctodrs.saqrcode.core.agent.PickerSecurity
+import com.ctodrs.saqrcode.core.agent.Selector
+import com.ctodrs.saqrcode.core.agent.SourceLocator
+import com.ctodrs.saqrcode.core.agent.Stack
+import com.ctodrs.saqrcode.core.agent.StackDetector
+import com.ctodrs.saqrcode.core.agent.Tools
+import com.ctodrs.saqrcode.core.agent.Vision
+import com.ctodrs.saqrcode.services.ai.AnthropicFormat
+import com.ctodrs.saqrcode.services.ai.GeminiFormat
+import com.ctodrs.saqrcode.services.ai.LlmClient
+import com.ctodrs.saqrcode.services.ai.Msg
+import com.ctodrs.saqrcode.services.ai.OpenAiFormat
+import com.ctodrs.saqrcode.services.ai.Providers
+import com.ctodrs.saqrcode.services.ai.StreamListener
+import com.ctodrs.saqrcode.services.ai.ToolCall
+import java.io.File
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -35,7 +36,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 class V05FeaturesTest {
 
@@ -201,7 +201,7 @@ class V05FeaturesTest {
 
     @Test fun elementContextBlock() {
         val e = PickedElement.parse(payload("file:///p/index.html"), File("/p"))!!
-        val ctx = ElementContext.build(e, com.ctodrs.saqrcode.agent.SourceMatch("index.html", 13, "snippet"), "اجعله أحمر")
+        val ctx = ElementContext.build(e, com.ctodrs.saqrcode.core.agent.SourceMatch("index.html", 13, "snippet"), "اجعله أحمر")
         assertTrue(ctx.contains("source (best match): index.html:13 (by snippet)"))
         assertTrue(ctx.contains("selector: body > div.card:nth-of-type(2) > button.btn.primary"))
         assertTrue(ctx.contains("computed styles: color: rgb(26, 20, 6)"))
@@ -339,9 +339,9 @@ class V05FeaturesTest {
         assertEquals(listOf(0, 0, 100, 50), ImageMath.cropRect(-10.0, -10.0, 1000.0, 1000.0, 100.0, 100, 50)!!.toList())
         assertNull(ImageMath.cropRect(0.0, 0.0, 0.0, 10.0, 400.0, 100, 100))
         // bubble preview keeps the aspect ratio inside its box
-        assertEquals(240f to 80f, com.ctodrs.saqrcode.ui.chat.fitSize(504, 168, 240f, 180f))
-        assertEquals(101.25f to 180f, com.ctodrs.saqrcode.ui.chat.fitSize(1080, 1920, 240f, 180f))
-        assertEquals(64f to 180f, com.ctodrs.saqrcode.ui.chat.fitSize(10, 1000, 240f, 180f))
+        assertEquals(240f to 80f, com.ctodrs.saqrcode.features.chat.ui.components.fitSize(504, 168, 240f, 180f))
+        assertEquals(101.25f to 180f, com.ctodrs.saqrcode.features.chat.ui.components.fitSize(1080, 1920, 240f, 180f))
+        assertEquals(64f to 180f, com.ctodrs.saqrcode.features.chat.ui.components.fitSize(10, 1000, 240f, 180f))
     }
 
     // ------------------------------------------------------------------ image → code

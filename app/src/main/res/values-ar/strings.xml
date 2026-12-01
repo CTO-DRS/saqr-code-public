@@ -1256,16 +1256,7 @@
     <string name="cat_agent_d">الموافقات، وضع الفريق، الذاكرة، الاستقلالية، وضع الصحراء، الأوامر</string>
     <string name="cat_tools">الأدوات والمهارات</string>
     <string name="cat_tools_d">خوادم MCP، حزم المهارات، المعرض، المهارات</string>
-    <string name="cat_project">البناء والمزامنة</string>
-    <string name="cat_project_d">البناء على الجهاز، العمل بالخلفية، مزامنة المستودع</string>
-    <string name="cat_interface">المظهر والإدخال</string>
-    <string name="cat_interface_d">السمة، اللغة، المحرر، الصوت</string>
-    <string name="cat_account">الحساب والخطة</string>
-    <string name="cat_account_d">GitHub والفوترة والترخيص</string>
-    <string name="cat_help">المساعدة وحول</string>
-    <string name="cat_help_d">المدرب، دليل الاستخدام، تقرير الأعطال، حول التطبيق</string>
     <string name="cat_cloud">الحاسوب السحابي</string>
-    <string name="cat_cloud_d">جهاز سحابي للبناء والاختبار: المفتاح، رمز الوصول، الحد اليومي</string>
     <string name="cloud_status_ready">جاهز. يستطيع الوكيل استخدام الحاسوب السحابي.</string>
     <string name="cloud_status_off">متوقف. فعّله بالأسفل.</string>
     <string name="cloud_status_needs_token">يحتاج رمز وصول. الصقه بالأسفل للاتصال.</string>
@@ -1273,7 +1264,6 @@
     <string name="pair_done">تم ربط الحاسوب السحابي.</string>
     <string name="pair_failed">فشل الربط أو انتهت صلاحية الرمز. اطلب رابطًا جديدًا.</string>
     <string name="cat_device">التحكم بالجهاز</string>
-    <string name="cat_device_d">المحركات (Shizuku وRoot)، تشخيص للقراءة فقط، وسجل التدقيق</string>
     <string name="device_about">نفّذ أوامر على هذا الهاتف عبر أأمن محرك متاح. كل أمر يُصنَّف آمن أو حساس أو خطير، وما فوق الآمن يسألك أولًا، ويُسجَّل كل أمر.</string>
     <string name="device_engine_local">الطرفية المحلية</string>
     <string name="device_engine_local_d">طرفية التطبيق نفسه. متاحة دائمًا وللقراءة عمليًا.</string>
@@ -1292,4 +1282,20 @@
     <string name="device_list_apps">عرض التطبيقات المثبتة</string>
     <string name="device_run_diag">تشغيل التشخيص للقراءة فقط</string>
     <string name="device_audit">آخر الأوامر</string>
+    <string name="settings_ai_title">الذكاء الاصطناعي والوكيل</string>
+    <string name="settings_ai_desc">النماذج، سلوك الوكيل، الأدوات، الصوت والسحابة</string>
+    <string name="settings_cloud_device">السحابة والجهاز</string>
+    <string name="settings_cloud_device_desc">الحاسوب السحابي والتحكم بالجهاز</string>
+    <string name="settings_voice_desc">الإملاء بلا يدين، الإرسال التلقائي ولغة الصوت</string>
+    <string name="settings_editor_desc">حجم الخط والتفاف الأسطر</string>
+    <string name="settings_build_desc">مصدر aapt2، ملفات APK المحفوظة والتشغيل في الخلفية</string>
+    <string name="settings_git_title">Git و GitHub</string>
+    <string name="settings_git_desc">حساب GitHub المرتبط ومزامنة المستودع</string>
+    <string name="settings_billing_desc">خطتك وتراخيصك وأدوات التاجر</string>
+    <string name="settings_appearance_desc">السمة، استوديو السمات واللغة</string>
+    <string name="settings_about_desc">دليل الاستخدام، تقرير الأعطال، الإصدار والمطوّر</string>
+    <string name="settings_group_app">التطبيق</string>
+    <string name="settings_group_features">إعدادات الأقسام</string>
+    <string name="settings_group_help">المساعدة</string>
+    <string name="settings_of_feature">إعدادات %1$s</string>
 </resources>

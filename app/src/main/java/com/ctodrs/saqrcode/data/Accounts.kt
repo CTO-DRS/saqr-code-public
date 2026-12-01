@@ -1,7 +1,7 @@
 package com.ctodrs.saqrcode.data
 
-import com.ctodrs.saqrcode.git.CredentialResolver
-import com.ctodrs.saqrcode.git.GitCredential
+import com.ctodrs.saqrcode.services.git.CredentialResolver
+import com.ctodrs.saqrcode.services.git.GitCredential
 import java.net.URI
 
 /** Tiny key/value seam so account logic is testable without the Android Keystore. */

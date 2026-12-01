@@ -1,7 +1,7 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.ui.chat.MarkdownParser
-import com.ctodrs.saqrcode.ui.chat.StreamThrottle
+import com.ctodrs.saqrcode.features.chat.ui.components.MarkdownParser
+import com.ctodrs.saqrcode.features.chat.ui.components.StreamThrottle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -2,16 +2,16 @@ package com.ctodrs.saqrcode
 
 import android.app.Application
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.unit.dp
-import com.ctodrs.saqrcode.agent.ChatItem
-import com.ctodrs.saqrcode.agent.Planner
-import com.ctodrs.saqrcode.ui.chat.PlanReviewCard
-import com.ctodrs.saqrcode.ui.theme.SaqrTheme
+import com.ctodrs.saqrcode.core.agent.ChatItem
+import com.ctodrs.saqrcode.core.agent.Planner
+import com.ctodrs.saqrcode.designsystem.theme.SaqrTheme
+import com.ctodrs.saqrcode.features.chat.ui.components.PlanReviewCard
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -55,7 +55,7 @@ class V0110PlanModeTest {
 
     @Test fun `session repair cancels a pending plan so the loop never hangs`() {
         val item = ChatItem.PlanReview(listOf("x"))
-        com.ctodrs.saqrcode.agent.SessionRepair.repair(listOf(item))
+        com.ctodrs.saqrcode.core.agent.SessionRepair.repair(listOf(item))
         assertEquals(ChatItem.PlanReview.Status.CANCELLED, item.status)
         assertTrue(item.deferred.isCompleted)
     }

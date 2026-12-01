@@ -1,13 +1,13 @@
 package com.ctodrs.saqrcode
 
+import com.ctodrs.saqrcode.core.agent.SlashCommand
 import com.ctodrs.saqrcode.data.GalleryClient
 import com.ctodrs.saqrcode.data.GalleryEntry
 import com.ctodrs.saqrcode.data.GalleryKit
 import com.ctodrs.saqrcode.data.SaqrPackCodec
 import com.ctodrs.saqrcode.data.SecureStore
 import com.ctodrs.saqrcode.data.SettingsStore
-import com.ctodrs.saqrcode.git.GhException
-import com.ctodrs.saqrcode.agent.SlashCommand
+import com.ctodrs.saqrcode.services.git.GhException
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals

@@ -1,13 +1,13 @@
 package com.ctodrs.saqrcode
 
+import com.ctodrs.saqrcode.core.agent.SlashCommand
+import com.ctodrs.saqrcode.core.agent.SlashCommands
 import com.ctodrs.saqrcode.data.ProjectRepository
 import com.ctodrs.saqrcode.data.SaqrPack
 import com.ctodrs.saqrcode.data.SaqrPackCodec
 import com.ctodrs.saqrcode.data.SecureStore
 import com.ctodrs.saqrcode.data.SettingsStore
 import com.ctodrs.saqrcode.data.Template
-import com.ctodrs.saqrcode.agent.SlashCommand
-import com.ctodrs.saqrcode.agent.SlashCommands
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -258,7 +258,7 @@ class V014FeaturesTest {
         assertTrue(File(project.dir, "requirements.txt").readText().contains("flask"))
         assertTrue(File(project.dir, "AGENTS.md").readText().contains("# Pack rules · Flask"))
         // ready commands are real slash commands the composer can parse and expand
-        val inv = com.ctodrs.saqrcode.agent.SlashCommands.parse("/flask-run الآن", s.customCommands)
+        val inv = com.ctodrs.saqrcode.core.agent.SlashCommands.parse("/flask-run الآن", s.customCommands)
         assertNotNull(inv)
         assertTrue(inv!!.command.template.contains("pip3 install"))
         assertTrue("one-tap install must stay under 5s (took ${elapsed}ms)", elapsed < 5000)

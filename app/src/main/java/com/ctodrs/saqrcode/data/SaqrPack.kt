@@ -1,11 +1,11 @@
 package com.ctodrs.saqrcode.data
 
-import com.ctodrs.saqrcode.agent.SlashCommand
-import com.ctodrs.saqrcode.agent.SlashCommands
-import com.ctodrs.saqrcode.agent.skills.SemVer
-import com.ctodrs.saqrcode.agent.skills.Skill
-import com.ctodrs.saqrcode.agent.skills.SkillCodec
-import com.ctodrs.saqrcode.agent.skills.SkillSafety
+import com.ctodrs.saqrcode.core.agent.SlashCommand
+import com.ctodrs.saqrcode.core.agent.SlashCommands
+import com.ctodrs.saqrcode.core.agent.skills.SemVer
+import com.ctodrs.saqrcode.core.agent.skills.Skill
+import com.ctodrs.saqrcode.core.agent.skills.SkillCodec
+import com.ctodrs.saqrcode.core.agent.skills.SkillSafety
 import org.json.JSONArray
 import org.json.JSONObject
 

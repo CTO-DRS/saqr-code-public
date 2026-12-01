@@ -1,11 +1,11 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.AnthropicFormat
-import com.ctodrs.saqrcode.agent.LlmException
-import com.ctodrs.saqrcode.agent.Msg
-import com.ctodrs.saqrcode.agent.OpenAiFormat
-import com.ctodrs.saqrcode.agent.StreamListener
-import com.ctodrs.saqrcode.agent.ToolCall
+import com.ctodrs.saqrcode.services.ai.AnthropicFormat
+import com.ctodrs.saqrcode.services.ai.LlmException
+import com.ctodrs.saqrcode.services.ai.Msg
+import com.ctodrs.saqrcode.services.ai.OpenAiFormat
+import com.ctodrs.saqrcode.services.ai.StreamListener
+import com.ctodrs.saqrcode.services.ai.ToolCall
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals

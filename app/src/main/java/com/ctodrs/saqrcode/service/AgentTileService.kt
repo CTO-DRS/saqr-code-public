@@ -6,8 +6,8 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import com.ctodrs.saqrcode.MainActivity
-import com.ctodrs.saqrcode.agent.TileModel
-import com.ctodrs.saqrcode.ui.Workspace
+import com.ctodrs.saqrcode.core.agent.TileModel
+import com.ctodrs.saqrcode.features.ide.presentation.Workspace
 
 /**
  * v0.1.24: Quick Settings tile. Shows whether Saqr is running; tapping it while a turn runs stops

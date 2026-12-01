@@ -30,7 +30,7 @@ object CrashLog {
         }
         val body = "Saqr Code $version · $device · Android API $sdk\n$stamp · thread: $thread\n\n$trace"
         // The report is shared outside the app: use the full redactor (provider key shapes, Bearer, key=value), not only git tokens.
-        return com.ctodrs.saqrcode.agent.AuditLog.redact(body).take(MAX_CHARS)
+        return com.ctodrs.saqrcode.core.agent.AuditLog.redact(body).take(MAX_CHARS)
     }
 
     private fun dir(ctx: Context) = File(ctx.filesDir, DIR).apply { mkdirs() }

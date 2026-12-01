@@ -9,41 +9,45 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import com.ctodrs.saqrcode.agent.ChatItem
-import com.ctodrs.saqrcode.agent.FileChange
-import com.ctodrs.saqrcode.agent.PlanItem
-import com.ctodrs.saqrcode.agent.Providers
-import com.ctodrs.saqrcode.agent.Tools
+import androidx.compose.ui.unit.dp
+import com.ctodrs.saqrcode.core.agent.ChatItem
+import com.ctodrs.saqrcode.core.agent.FileChange
+import com.ctodrs.saqrcode.core.agent.PlanItem
+import com.ctodrs.saqrcode.core.agent.Tools
 import com.ctodrs.saqrcode.data.ProviderConfig
-import com.ctodrs.saqrcode.ui.FilesPaneContent
-import com.ctodrs.saqrcode.ui.HomeContent
-import com.ctodrs.saqrcode.ui.IdeFrame
-import com.ctodrs.saqrcode.ui.IdeTopBar
-import com.ctodrs.saqrcode.ui.OnboardingScreen
-import com.ctodrs.saqrcode.ui.OpenFile
-import com.ctodrs.saqrcode.ui.Pane
-import com.ctodrs.saqrcode.ui.PaneTitle
-import com.ctodrs.saqrcode.ui.ProjectCard
-import com.ctodrs.saqrcode.ui.SettingsContent
-import com.ctodrs.saqrcode.ui.SettingsUi
-import com.ctodrs.saqrcode.ui.TerminalContent
-import com.ctodrs.saqrcode.ui.TermTabUi
-import com.ctodrs.saqrcode.ui.buildTree
-import com.ctodrs.saqrcode.ui.chat.ChatContent
-import com.ctodrs.saqrcode.ui.chat.ChatUiState
-import com.ctodrs.saqrcode.ui.chat.PlanPillContent
-import com.ctodrs.saqrcode.ui.theme.SaqrTheme
+import com.ctodrs.saqrcode.designsystem.theme.SaqrTheme
+import com.ctodrs.saqrcode.features.chat.presentation.AgentSettingsUi
+import com.ctodrs.saqrcode.features.chat.presentation.ChatUiState
+import com.ctodrs.saqrcode.features.chat.ui.components.PlanPillContent
+import com.ctodrs.saqrcode.features.chat.ui.screens.ChatContent
+import com.ctodrs.saqrcode.features.chat.ui.settings.screens.AgentBehaviorSettingsContent
+import com.ctodrs.saqrcode.features.chat.ui.settings.screens.ModelsSettingsContent
+import com.ctodrs.saqrcode.features.home.presentation.ProjectCard
+import com.ctodrs.saqrcode.features.home.ui.screens.HomeContent
+import com.ctodrs.saqrcode.features.ide.presentation.OpenFile
+import com.ctodrs.saqrcode.features.ide.presentation.Pane
+import com.ctodrs.saqrcode.features.ide.ui.bars.IdeFrame
+import com.ctodrs.saqrcode.features.ide.ui.bars.IdeTopBar
+import com.ctodrs.saqrcode.features.ide.ui.bars.PaneTitle
+import com.ctodrs.saqrcode.features.ide.ui.screens.FilesPaneContent
+import com.ctodrs.saqrcode.features.ide.ui.screens.buildTree
+import com.ctodrs.saqrcode.features.onboarding.ui.screens.OnboardingScreen
+import com.ctodrs.saqrcode.features.settings.presentation.AppSettingsUi
+import com.ctodrs.saqrcode.features.settings.ui.screens.SettingsHomeContent
+import com.ctodrs.saqrcode.features.terminal.ui.screens.TermTabUi
+import com.ctodrs.saqrcode.features.terminal.ui.screens.TerminalContent
+import com.ctodrs.saqrcode.services.ai.Providers
+import java.io.File
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -52,7 +56,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
 
 /**
  * Renders the main screens on the JVM (Robolectric native graphics) to PNGs in dist/screens.
@@ -215,18 +218,22 @@ class ScreenshotTest {
         }
     }
 
-    private fun settingsUi() = SettingsUi(
-        themeMode = "dark", langTag = "ar",
-        providers = Providers.all.map { def ->
+    private fun agentSettingsUi(
+        customCommands: List<com.ctodrs.saqrcode.core.agent.SlashCommand> = emptyList(), monthlyBudget: Double? = null,
+        withProviders: Boolean = true,
+    ) = AgentSettingsUi(
+        providers = if (!withProviders) emptyList() else Providers.all.map { def ->
             def to ProviderConfig(def.id, def.defaultBaseUrl, def.defaultModel, hasKey = def.id in setOf("anthropic", "openrouter"))
         },
-        activeProvider = "anthropic", approveAll = false, githubUser = "cto-drs", githubTokenSet = true, versionName = "0.2.0",
-        onTheme = {}, onLang = {}, onActivate = {}, onSaveProvider = { _, _, _, _ -> }, fetchModels = { _, _, _, _ -> Result.success(emptyList()) },
-        onApproveAll = {},
+        activeProvider = "anthropic", approveAll = false,
+        onActivate = {}, onSaveProvider = { _, _, _, _ -> }, fetchModels = { _, _, _, _ -> Result.success(emptyList()) },
+        onApproveAll = {}, customCommands = customCommands, monthlyBudget = monthlyBudget,
     )
 
+    private fun appSettingsUi() = AppSettingsUi(themeMode = "dark", langTag = "ar", versionName = "0.2.0", onTheme = {}, onLang = {})
+
     private fun askItems(): List<ChatItem> {
-        val req = com.ctodrs.saqrcode.agent.AskUserTool.parse(org.json.JSONObject("""
+        val req = com.ctodrs.saqrcode.core.agent.AskUserTool.parse(org.json.JSONObject("""
             {"title":"A few choices before I start","questions":[
               {"id":"platform","prompt":"Where should it run?","kind":"single","allow_other":true,"options":[
                 {"id":"web","label":"Web","description":"Runs in any browser, easiest to share","recommended":true},
@@ -255,13 +262,13 @@ class ScreenshotTest {
             )
         }
         IdeFrame(topBar = {
-            IdeTopBar(Pane.AGENT, {}, {}, overflow = { com.ctodrs.saqrcode.ui.components.PillIcon(com.ctodrs.saqrcode.ui.icons.Lucide.EllipsisVertical, null, {}) },
+            IdeTopBar(Pane.AGENT, {}, {}, overflow = { com.ctodrs.saqrcode.designsystem.components.PillIcon(com.ctodrs.saqrcode.designsystem.icons.Lucide.EllipsisVertical, null, {}) },
                 center = { PlanPillContent(emptyList(), false, {}, "landing") })
         }) { top ->
             ChatContent(
                 ChatUiState(list, false, step = 6, maxSteps = 40, contextTokens = 18_400, contextWindow = 200_000,
                     providerId = "anthropic", model = "claude-sonnet-4-5", models = listOf("claude-sonnet-4-5"), ready = true,
-                    customCommands = listOf(com.ctodrs.saqrcode.agent.SlashCommand("deploy", "Deploy {file} to staging")),
+                    customCommands = listOf(com.ctodrs.saqrcode.core.agent.SlashCommand("deploy", "Deploy {file} to staging")),
                     sessionTokens = 48_200, sessionCost = 0.31, usageEstimated = false, budget = 10.0, monthSpent = 8.6),
                 input, {}, {}, {}, { _, _ -> }, {}, {}, topInset = top, autoScroll = false,
             )
@@ -272,21 +279,18 @@ class ScreenshotTest {
 
     @Test fun chatSlashLight() = shot("chat-slash-light", theme = "light") { ChatV04("/ا") }
 
-    @Test fun settings() = shot("settings") { SettingsContent(settingsUi(), {}) }
+    @Test fun settings() = shot("settings") { SettingsHomeContent(appSettingsUi(), {}, {}) }
 
-    /** Tall window so the v0.4 sections (slash commands, budget, prices) are in frame. */
+    /** Tall window so the v0.4 sections (slash commands) are in frame; they now live in the agent's own settings. */
     @Config(qualifiers = "+h2600dp")
     @Test fun settingsFull() = shot("settings-full") {
-        SettingsContent(SettingsUi(
-            themeMode = "dark", langTag = "ar", providers = emptyList(), activeProvider = "anthropic", approveAll = false,
-            githubUser = "", githubTokenSet = false, versionName = "0.4.0", onTheme = {}, onLang = {}, onActivate = {},
-            onSaveProvider = { _, _, _, _ -> }, fetchModels = { _, _, _, _ -> Result.success(emptyList()) }, onApproveAll = {},
-            customCommands = listOf(com.ctodrs.saqrcode.agent.SlashCommand("deploy", "Build {file} and deploy it to staging. {args}")),
-            monthlyBudget = 10.0,
+        AgentBehaviorSettingsContent(agentSettingsUi(
+            customCommands = listOf(com.ctodrs.saqrcode.core.agent.SlashCommand("deploy", "Build {file} and deploy it to staging. {args}")),
+            monthlyBudget = 10.0, withProviders = false,
         ), {})
     }
 
-    @Test fun settingsProvider() = shot("settings-provider") { SettingsContent(settingsUi(), {}, initiallyExpanded = "anthropic") }
+    @Test fun settingsProvider() = shot("settings-provider") { ModelsSettingsContent(agentSettingsUi(), {}, initiallyExpanded = "anthropic") }
 
     @Test fun onboarding() = shot("onboarding") { OnboardingScreen(onDone = {}) }
 
@@ -295,7 +299,7 @@ class ScreenshotTest {
     // ------------------------------------------------------------ v0.5: element picker sheet + image bubbles
 
     /** A fake phone screenshot (header, hero, two cards, a gold button) to stand in for a user's image. */
-    private fun sampleImage(w: Int = 1080, h: Int = 1920): com.ctodrs.saqrcode.agent.ImagePart {
+    private fun sampleImage(w: Int = 1080, h: Int = 1920): com.ctodrs.saqrcode.core.agent.ImagePart {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val cv = Canvas(bmp)
         val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
@@ -306,11 +310,11 @@ class ScreenshotTest {
         p.color = android.graphics.Color.WHITE
         cv.drawRoundRect(60f, 920f, w / 2f - 20f, 1400f, 40f, 40f, p); cv.drawRoundRect(w / 2f + 20f, 920f, w - 60f, 1400f, 40f, 40f, p)
         p.color = android.graphics.Color.rgb(233, 180, 76); cv.drawRoundRect(60f, 1500f, w - 60f, 1660f, 80f, 80f, p)
-        return com.ctodrs.saqrcode.ui.chat.ImageCodec.encode(bmp)
+        return com.ctodrs.saqrcode.features.chat.data.ImageCodec.encode(bmp)
     }
 
     /** What an element crop looks like: a gold pill button with a label. */
-    private fun buttonCrop(): com.ctodrs.saqrcode.agent.ImagePart {
+    private fun buttonCrop(): com.ctodrs.saqrcode.core.agent.ImagePart {
         val bmp = Bitmap.createBitmap(504, 168, Bitmap.Config.ARGB_8888)
         val cv = Canvas(bmp)
         val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
@@ -318,10 +322,10 @@ class ScreenshotTest {
         p.color = android.graphics.Color.rgb(233, 180, 76); cv.drawRoundRect(21f, 21f, 483f, 147f, 63f, 63f, p)
         p.color = android.graphics.Color.rgb(26, 20, 6); p.textSize = 54f; p.textAlign = android.graphics.Paint.Align.CENTER
         cv.drawText("Order now", 252f, 102f, p)
-        return com.ctodrs.saqrcode.ui.chat.ImageCodec.encode(bmp)
+        return com.ctodrs.saqrcode.features.chat.data.ImageCodec.encode(bmp)
     }
 
-    private fun pickedButton(dir: File? = null) = com.ctodrs.saqrcode.agent.PickedElement.parse("""
+    private fun pickedButton(dir: File? = null) = com.ctodrs.saqrcode.core.agent.PickedElement.parse("""
         {"chain":[{"tag":"button","cls":["btn","primary"],"nth":1,"count":1},{"tag":"div","cls":["card","featured"],"nth":2,"count":3},
           {"tag":"section","cls":["cards"],"nth":1,"count":1},{"tag":"main"},{"tag":"body"}],
          "html":"<button class=\"btn primary\" type=\"button\">اطلب الآن</button>","text":"اطلب الآن",
@@ -330,7 +334,7 @@ class ScreenshotTest {
 
     @Composable
     private fun SheetFrame(content: @Composable () -> Unit) {
-        val c = com.ctodrs.saqrcode.ui.theme.Saqr.colors
+        val c = com.ctodrs.saqrcode.designsystem.theme.Saqr.colors
         Box(Modifier.fillMaxSize().background(c.bg)) {
             Box(Modifier.fillMaxSize().background(c.bg.copy(alpha = 0.6f)))
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
@@ -348,8 +352,8 @@ class ScreenshotTest {
     private fun ElementSheetShot(match: Boolean, vision: Boolean, text: String) {
         val crop = remember { buttonCrop() }
         SheetFrame {
-            com.ctodrs.saqrcode.ui.ElementEditContent(
-                pickedButton(), if (match) com.ctodrs.saqrcode.agent.SourceMatch("index.html", 42, "snippet") else null, locating = false,
+            com.ctodrs.saqrcode.features.editor.ui.sheets.ElementEditContent(
+                pickedButton(), if (match) com.ctodrs.saqrcode.core.agent.SourceMatch("index.html", 42, "snippet") else null, locating = false,
                 crop = if (vision) crop else null, attachShot = vision, busy = false, text = text, onText = {}, onSubmit = {},
             )
         }
@@ -386,18 +390,18 @@ class ScreenshotTest {
 
     // ------------------------------------------------------------ v0.6: sessions sheet + voice
 
-    private fun sessionMetas(now: Long): List<com.ctodrs.saqrcode.agent.SessionMeta> = listOf(
-        com.ctodrs.saqrcode.agent.SessionMeta("s3", "سوّ لي مكتبة تفقيط للأرقام بالعربي", true, now - 3_600_000, now - 120_000, 14, "✅ 43/43 أخضر. الآن EmojiSense"),
-        com.ctodrs.saqrcode.agent.SessionMeta("s2", "Landing page dark mode toggle", false, now - 86_400_000, now - 7_200_000, 6, "Added the toggle and CSS variables"),
-        com.ctodrs.saqrcode.agent.SessionMeta("s1", "حوّل هذه الشاشة إلى صفحة HTML مع اتجاه RTL كامل وخط عربي واضح", true, now - 3 * 86_400_000L, now - 2 * 86_400_000L, 9, ""),
-        com.ctodrs.saqrcode.agent.SessionMeta("s0", "", true, now - 5 * 86_400_000L, now - 5 * 86_400_000L, 1, ""),
+    private fun sessionMetas(now: Long): List<com.ctodrs.saqrcode.core.agent.SessionMeta> = listOf(
+        com.ctodrs.saqrcode.core.agent.SessionMeta("s3", "سوّ لي مكتبة تفقيط للأرقام بالعربي", true, now - 3_600_000, now - 120_000, 14, "✅ 43/43 أخضر. الآن EmojiSense"),
+        com.ctodrs.saqrcode.core.agent.SessionMeta("s2", "Landing page dark mode toggle", false, now - 86_400_000, now - 7_200_000, 6, "Added the toggle and CSS variables"),
+        com.ctodrs.saqrcode.core.agent.SessionMeta("s1", "حوّل هذه الشاشة إلى صفحة HTML مع اتجاه RTL كامل وخط عربي واضح", true, now - 3 * 86_400_000L, now - 2 * 86_400_000L, 9, ""),
+        com.ctodrs.saqrcode.core.agent.SessionMeta("s0", "", true, now - 5 * 86_400_000L, now - 5 * 86_400_000L, 1, ""),
     )
 
     @Composable
     private fun SessionsShot(query: String, bigStorage: Boolean) {
         val now = 1_795_000_000_000L
         SheetFrame {
-            com.ctodrs.saqrcode.ui.chat.SessionsSheetContent(
+            com.ctodrs.saqrcode.features.chat.ui.sheets.SessionsSheetContent(
                 sessions = sessionMetas(now).let { l -> if (query.isBlank()) l else l.take(1) }, currentId = "s3", query = query, onQuery = {},
                 storageBytes = if (bigStorage) 61_400_000L else 2_350_000L, running = false,
                 onOpen = {}, onNew = {}, onRename = { _, _ -> }, onDelete = {}, now = now,
@@ -424,7 +428,7 @@ class ScreenshotTest {
             ChatContent(
                 ChatUiState(list, false, step = 6, maxSteps = 40, contextTokens = 12_400, contextWindow = 200_000,
                     providerId = "anthropic", model = "claude-sonnet-4-5", models = listOf("claude-sonnet-4-5"), ready = true,
-                    voice = com.ctodrs.saqrcode.ui.chat.VoiceUi(available = true, listening = listening, lang = if (listening) "ar-SA" else "en-US", level = 0.7f),
+                    voice = com.ctodrs.saqrcode.features.chat.presentation.VoiceUi(available = true, listening = listening, lang = if (listening) "ar-SA" else "en-US", level = 0.7f),
                     speakingKey = if (listening) -1L else list[3].key),
                 input, {}, {}, {}, { _, _ -> }, {}, {}, topInset = top, autoScroll = false, onSpeak = {},
             )

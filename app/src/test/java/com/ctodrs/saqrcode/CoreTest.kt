@@ -1,23 +1,23 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.AnthropicFormat
-import com.ctodrs.saqrcode.agent.Diff
-import com.ctodrs.saqrcode.agent.Msg
-import com.ctodrs.saqrcode.agent.OpenAiFormat
-import com.ctodrs.saqrcode.agent.SafetyPolicy
-import com.ctodrs.saqrcode.agent.Checkpoints
-import com.ctodrs.saqrcode.agent.SseParser
-import com.ctodrs.saqrcode.agent.StreamListener
-import com.ctodrs.saqrcode.agent.ToolCall
-import com.ctodrs.saqrcode.agent.Tools
-import com.ctodrs.saqrcode.terminal.Ansi
-import com.ctodrs.saqrcode.terminal.TarExtractor
+import com.ctodrs.saqrcode.core.agent.Checkpoints
+import com.ctodrs.saqrcode.core.agent.Diff
+import com.ctodrs.saqrcode.core.agent.SafetyPolicy
+import com.ctodrs.saqrcode.core.agent.Tools
+import com.ctodrs.saqrcode.services.ai.AnthropicFormat
+import com.ctodrs.saqrcode.services.ai.Msg
+import com.ctodrs.saqrcode.services.ai.OpenAiFormat
+import com.ctodrs.saqrcode.services.ai.SseParser
+import com.ctodrs.saqrcode.services.ai.StreamListener
+import com.ctodrs.saqrcode.services.ai.ToolCall
+import com.ctodrs.saqrcode.services.terminal.Ansi
+import com.ctodrs.saqrcode.services.terminal.TarExtractor
+import java.io.File
+import java.nio.file.Files
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
-import java.nio.file.Files
 
 class SafetyPolicyTest {
     private fun blocked(c: String) = !SafetyPolicy.check(c).allowed

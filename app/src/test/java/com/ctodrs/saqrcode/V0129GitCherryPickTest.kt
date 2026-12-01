@@ -1,15 +1,15 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.git.GitException
-import com.ctodrs.saqrcode.git.GitService
+import com.ctodrs.saqrcode.services.git.GitException
+import com.ctodrs.saqrcode.services.git.GitService
+import java.io.File
+import java.nio.file.Files
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.io.File
-import java.nio.file.Files
 
 /** v0.1.29: cherry-pick the tip of another branch, on real JGit temp repos. */
 class V0129GitCherryPickTest {

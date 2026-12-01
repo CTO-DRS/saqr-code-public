@@ -1,11 +1,14 @@
 package com.ctodrs.saqrcode
 
 import android.os.Looper
-import com.ctodrs.saqrcode.agent.*
-import com.ctodrs.saqrcode.cloud.*
+import com.ctodrs.saqrcode.core.agent.*
 import com.ctodrs.saqrcode.data.SecureStore
 import com.ctodrs.saqrcode.data.SettingsStore
-import com.ctodrs.saqrcode.terminal.LinuxEnv
+import com.ctodrs.saqrcode.services.ai.*
+import com.ctodrs.saqrcode.services.cloud.*
+import com.ctodrs.saqrcode.services.mcp.*
+import com.ctodrs.saqrcode.services.terminal.LinuxEnv
+import com.ctodrs.saqrcode.services.web.*
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals

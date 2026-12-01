@@ -1,8 +1,8 @@
 package com.ctodrs.saqrcode
 
+import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /** Guard: a clickable box smaller than 48dp must opt in to minimumInteractiveComponentSize. */
 class V0102TouchTargetGuardTest {

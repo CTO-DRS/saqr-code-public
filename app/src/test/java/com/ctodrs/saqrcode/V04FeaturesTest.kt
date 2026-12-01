@@ -1,28 +1,28 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.AnthropicFormat
-import com.ctodrs.saqrcode.agent.Budget
-import com.ctodrs.saqrcode.agent.Checkpoints
-import com.ctodrs.saqrcode.agent.ModelPrice
-import com.ctodrs.saqrcode.agent.Msg
-import com.ctodrs.saqrcode.agent.OpenAiFormat
-import com.ctodrs.saqrcode.agent.PriceTable
-import com.ctodrs.saqrcode.agent.SlashCommand
-import com.ctodrs.saqrcode.agent.SlashCommands
-import com.ctodrs.saqrcode.agent.SlashContext
-import com.ctodrs.saqrcode.agent.StreamListener
-import com.ctodrs.saqrcode.agent.Usage
-import com.ctodrs.saqrcode.agent.UsageLedger
-import com.ctodrs.saqrcode.agent.UsageParser
+import com.ctodrs.saqrcode.core.agent.Budget
+import com.ctodrs.saqrcode.core.agent.Checkpoints
+import com.ctodrs.saqrcode.core.agent.ModelPrice
+import com.ctodrs.saqrcode.core.agent.PriceTable
+import com.ctodrs.saqrcode.core.agent.SlashCommand
+import com.ctodrs.saqrcode.core.agent.SlashCommands
+import com.ctodrs.saqrcode.core.agent.SlashContext
+import com.ctodrs.saqrcode.core.agent.Usage
+import com.ctodrs.saqrcode.core.agent.UsageLedger
+import com.ctodrs.saqrcode.core.agent.UsageParser
+import com.ctodrs.saqrcode.services.ai.AnthropicFormat
+import com.ctodrs.saqrcode.services.ai.Msg
+import com.ctodrs.saqrcode.services.ai.OpenAiFormat
+import com.ctodrs.saqrcode.services.ai.StreamListener
+import java.io.File
+import java.nio.file.Files
+import java.time.LocalDate
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
-import java.nio.file.Files
-import java.time.LocalDate
 
 class CheckpointsTest {
     private val root: File = Files.createTempDirectory("cp-proj").toFile()

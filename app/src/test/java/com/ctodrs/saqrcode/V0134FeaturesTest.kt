@@ -1,8 +1,8 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.Dictation
-import com.ctodrs.saqrcode.agent.NotifText
-import com.ctodrs.saqrcode.agent.WakePhrase
+import com.ctodrs.saqrcode.core.agent.Dictation
+import com.ctodrs.saqrcode.core.agent.NotifText
+import com.ctodrs.saqrcode.core.agent.WakePhrase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

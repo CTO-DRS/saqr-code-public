@@ -1,8 +1,8 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.MemoryBank
-import com.ctodrs.saqrcode.agent.SystemPrompt
-import com.ctodrs.saqrcode.agent.Tools
+import com.ctodrs.saqrcode.core.agent.MemoryBank
+import com.ctodrs.saqrcode.core.agent.SystemPrompt
+import com.ctodrs.saqrcode.core.agent.Tools
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

@@ -1,10 +1,10 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.Tools
-import com.ctodrs.saqrcode.ui.chat.MarkdownParser
-import com.ctodrs.saqrcode.ui.chat.MdBlock
-import com.ctodrs.saqrcode.ui.chat.formatTokens
-import com.ctodrs.saqrcode.ui.components.latinDigits
+import com.ctodrs.saqrcode.core.agent.Tools
+import com.ctodrs.saqrcode.designsystem.components.latinDigits
+import com.ctodrs.saqrcode.features.chat.presentation.formatTokens
+import com.ctodrs.saqrcode.features.chat.ui.components.MarkdownParser
+import com.ctodrs.saqrcode.features.chat.ui.components.MdBlock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

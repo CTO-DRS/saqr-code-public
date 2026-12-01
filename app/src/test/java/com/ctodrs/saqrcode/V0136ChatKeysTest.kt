@@ -1,7 +1,7 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.ui.chat.ChatKeys
-import com.ctodrs.saqrcode.ui.chat.ChatKeys.Action
+import com.ctodrs.saqrcode.features.chat.domain.ChatKeys
+import com.ctodrs.saqrcode.features.chat.domain.ChatKeys.Action
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

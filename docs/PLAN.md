@@ -74,13 +74,13 @@ Extends the existing agent core — nothing rebuilt; every new piece is a small 
 
 | # | البند · Item | الملف · File | المفتاح · Setting (default) | الحالة |
 |---|---|---|---|---|
-| 1 | سجل الأدوات · Tool registry (risk, readOnly, timeout, retries; unknown names refused) | `agent/ToolRegistry.kt` | — (always on, no behaviour change) | ✅ |
+| 1 | سجل الأدوات · Tool registry (risk, readOnly, timeout, retries; unknown names refused) | `core/agent/ToolRegistry.kt` | — (always on, no behaviour change) | ✅ |
 | 2 | قراءات متوازية · Parallel read-only calls (≤3, per-tool timeout, ordered results) | `ToolRegistry.kt` (`ParallelPlan`), `AgentSession.executeTools` | `parallelTools` (on) | ✅ |
-| 3 | سياسة أوامر متدرجة · Tiered command policy + approval card | `agent/CommandPolicy.kt` | `confirmRiskyCommands` (on) | ✅ |
-| 4 | حارس الحلقات v2 · LoopDetector v2 | `agent/LoopDetector.kt` | `smartLoopGuard` (on) | ✅ |
-| 5 | بوابة الإنهاء · Completion gate (team mode) | `agent/Autonomy.kt` (`CompletionGate`) | `verifyBeforeDone` (on, team only) | ✅ |
+| 3 | سياسة أوامر متدرجة · Tiered command policy + approval card | `core/agent/CommandPolicy.kt` | `confirmRiskyCommands` (on) | ✅ |
+| 4 | حارس الحلقات v2 · LoopDetector v2 | `core/agent/LoopDetector.kt` | `smartLoopGuard` (on) | ✅ |
+| 5 | بوابة الإنهاء · Completion gate (team mode) | `core/agent/Autonomy.kt` (`CompletionGate`) | `verifyBeforeDone` (on, team only) | ✅ |
 | 6 | إعادة المحاولة والبديل · Retry + fallback model | `Autonomy.kt` (`LlmRetry`) | `retryLlm` (on), `fallbackModel` (none) | ✅ |
-| 7 | حالة المهمة والميزانيات · TaskState + budgets | `agent/TaskState.kt`, `Autonomy.kt` (`Budgets`) | `taskJournal` (on), `maxSteps` 40, `maxMinutes` 0, `maxCostUsd` 0 | ✅ |
+| 7 | حالة المهمة والميزانيات · TaskState + budgets | `core/agent/TaskState.kt`, `Autonomy.kt` (`Budgets`) | `taskJournal` (on), `maxSteps` 40, `maxMinutes` 0, `maxCostUsd` 0 | ✅ |
 | 8 | سجل التدقيق · Audit log | `TaskState.kt` (`AuditLog`) | `auditLog` (on) | ✅ |
 | 9 | المحتوى غير الموثوق · Untrusted-content envelope | `Autonomy.kt` (`Untrusted`) | `untrustedMarking` (on) | ✅ |
 
@@ -96,14 +96,14 @@ Extends the classic Planner → Coder → Reviewer team without rebuilding it: C
 
 | # | البند · Item | الملف · File | المفتاح · Setting (default) | الحالة |
 |---|---|---|---|---|
-| 1 | سجل الأدوار · Roles registry (12 roles, tools, tier, steps) | `agent/AgentRoles.kt` | `teamDisabledRoles` (none) | ✅ |
-| 2 | القائد · Chief: intent + minimal roles | `agent/Chief.kt` | `chiefMode` (off) | ✅ |
-| 3 | مخطط المهام · Task graph (+ planner role/dependsOn, TaskState) | `agent/TaskGraph.kt`, `Planner.kt`, `TaskState.kt` | — | ✅ |
+| 1 | سجل الأدوار · Roles registry (12 roles, tools, tier, steps) | `core/agent/AgentRoles.kt` | `teamDisabledRoles` (none) | ✅ |
+| 2 | القائد · Chief: intent + minimal roles | `core/agent/Chief.kt` | `chiefMode` (off) | ✅ |
+| 3 | مخطط المهام · Task graph (+ planner role/dependsOn, TaskState) | `core/agent/TaskGraph.kt`, `Planner.kt`, `TaskState.kt` | — | ✅ |
 | 4 | التنفيذ · Execution (dependency order, ≤2 read-only in parallel, scoped context) | `Chief.kt` (`ChiefRunner`), `TeamCollab.kt` (`RoleContext`), `AgentSession` | `teamMaxConcurrent` (1) | ✅ |
 | 5 | التعاون · Reviews, conflicts, reassignment | `TeamCollab.kt`, `ChiefRunner` | — | ✅ |
 | 6 | التكلفة · Cost per role + estimate | `TeamCollab.kt` (`TeamCost`), `RunOutcome.roles` | `teamCostEstimate` (on) | ✅ |
 | 7 | مع المرحلة 2 · Gate, budgets, audit role, loop guard per role | `AgentSession` | (Phase 2 switches) | ✅ |
-| 8 | الإعدادات · Settings «فريق الوكلاء · Agent team» | `ui/TeamSettings.kt` | — | ✅ |
+| 8 | الإعدادات · Settings «فريق الوكلاء · Agent team» | `features/settings/ui/components/TeamSettings.kt` | — | ✅ |
 
 **المتبقي · Remaining:** on-device QA of Chief mode with real providers (the runner is tested with a scripted fake LLM; no instrumented UI test ran); CI confirmation once GitHub Actions minutes are available; Phase 4 — cross-project memory with relevance retrieval and an errors→fixes store, model-performance-aware dispatch, gallery pack versioning/permissions.
 
@@ -115,18 +115,18 @@ Extends the memory bank (v0.13) and Falcon Router (v0.13.2) without rebuilding t
 
 | # | البند · Item | الملف · File | المفتاح · Setting (default) | الحالة |
 |---|---|---|---|---|
-| 1 | طبقة الجلسة · Rolling session summary (stored with the session) | `agent/memory/MemoryEngine.kt` (`SessionMemory`), `ChatPersistence.kt` | `sessionSummary` (off) | ✅ |
-| 2 | طبقة المشروع · Typed entries, files, source, migration v1→v2, cap 200 | `agent/MemoryBank.kt` | — | ✅ |
+| 1 | طبقة الجلسة · Rolling session summary (stored with the session) | `core/agent/memory/MemoryEngine.kt` (`SessionMemory`), `ChatPersistence.kt` | `sessionSummary` (off) | ✅ |
+| 2 | طبقة المشروع · Typed entries, files, source, migration v1→v2, cap 200 | `core/agent/MemoryBank.kt` | — | ✅ |
 | 3 | الدروس · Error→solution lessons on gate FAIL→PASS, dedupe, Debugger surfacing | `MemoryEngine.kt` (`Lessons`), `AgentSession` | `memoryLessons` (on) | ✅ |
 | 4 | الطبقة العامة · Long-term cross-project preferences, isolation | `MemoryBank` (GLOBAL layer), `MemoryEngine` | `globalMemory` (off) | ✅ |
-| 5 | الاسترجاع · BM25 top-K with Arabic normalization | `agent/memory/MemoryRecall.kt` | `memoryRelevance` (off), `memoryTopK` (8) | ✅ |
+| 5 | الاسترجاع · BM25 top-K with Arabic normalization | `core/agent/memory/MemoryRecall.kt` | `memoryRelevance` (off), `memoryTopK` (8) | ✅ |
 | 6 | الملفات القديمة · Stale file refs via ProjectIndex invalidation | `ProjectIndex.kt`, `MemoryBank.refreshStale` | — | ✅ |
-| 7 | ورقة الذاكرة · Layers, search, type filter, delete, clear, make global | `ui/chat/MemorySheet.kt` | — | ✅ |
+| 7 | ورقة الذاكرة · Layers, search, type filter, delete, clear, make global | `features/chat/ui/sheets/MemorySheet.kt` | — | ✅ |
 | 8 | حارس الأسرار · Secret guard on every layer | `MemoryEngine.kt` (`MemorySafety`) | — | ✅ |
-| 9 | الموجّه الذكي · Capability table, tiers, independent reviewer, vision, context, availability | `agent/ModelRouter.kt`, `SettingsStore.routableProviders` | `smartRouter` (off) | ✅ |
+| 9 | الموجّه الذكي · Capability table, tiers, independent reviewer, vision, context, availability | `core/agent/ModelRouter.kt`, `SettingsStore.routableProviders` | `smartRouter` (off) | ✅ |
 | 10 | سلسلة البدائل · Failover chain (+ acceptance 12) | `ModelRouter.kt` (`Failover`), `AgentSession.completeStep` | `smartRouter` (off) | ✅ |
 | 11 | الإنفاق · Daily/monthly caps, real-price estimate range, decision log | `ModelRouter.kt` (`SpendCap`, `CostEstimate`), `AgentSession` | `dailySpendCap`, `monthlySpendCap` (0 = off) | ✅ |
-| 12 | الإعدادات · Settings «محرك الذاكرة والموجّه» | `ui/MemoryRouterSettings.kt` | — | ✅ |
+| 12 | الإعدادات · Settings «محرك الذاكرة والموجّه» | `features/settings/ui/components/MemoryRouterSettings.kt` | — | ✅ |
 
 **المتبقي · Remaining:** optional provider embeddings (not built — BM25 only); on-device QA of the router, failover, session summary and lesson capture with real providers (unit-tested with synthetic data and a fake client only); adding the new settings to the sync whitelist; CI confirmation once GitHub Actions minutes are available.
 
@@ -138,12 +138,12 @@ Extends skill packs (v0.14) and the community gallery (v0.14.3) without rebuildi
 
 | # | البند · Item | الملف · File | المفتاح · Setting (default) | الحالة |
 |---|---|---|---|---|
-| 1 | صيغة المهارة · Skill format in .saqrpack (v2 only with skills), semver, changelog | `agent/skills/SkillModel.kt`, `data/SaqrPack.kt` | — | ✅ |
-| 2 | المدير · Install/update/uninstall/enable/private/rate/usage/export/import/search | `agent/skills/SkillManager.kt` | — | ✅ |
-| 3 | الأمان · Static checks, permission ceiling, SHA-256 install/update | `agent/skills/SkillSafety.kt`, `CanonicalJson` | — | ✅ |
-| 4 | التشغيل · `$id` mentions, BM25 auto-attach, envelope, role intersection, audit | `agent/skills/SkillRuntime.kt`, `AgentSession`, `SystemPrompt` | `skillsEnabled` (on), `autoAttachSkills` (off), `skillsTopN` (2) | ✅ |
+| 1 | صيغة المهارة · Skill format in .saqrpack (v2 only with skills), semver, changelog | `core/agent/skills/SkillModel.kt`, `data/SaqrPack.kt` | — | ✅ |
+| 2 | المدير · Install/update/uninstall/enable/private/rate/usage/export/import/search | `core/agent/skills/SkillManager.kt` | — | ✅ |
+| 3 | الأمان · Static checks, permission ceiling, SHA-256 install/update | `core/agent/skills/SkillSafety.kt`, `CanonicalJson` | — | ✅ |
+| 4 | التشغيل · `$id` mentions, BM25 auto-attach, envelope, role intersection, audit | `core/agent/skills/SkillRuntime.kt`, `AgentSession`, `SystemPrompt` | `skillsEnabled` (on), `autoAttachSkills` (off), `skillsTopN` (2) | ✅ |
 | 5 | المعرض · Optional entry fields, integrity, update available | `data/Gallery.kt` | — | ✅ |
-| 6 | الواجهة · «المهارات · Skills» section + manager sheet; gallery card | `ui/SkillsSettings.kt`, `ui/SettingsScreen.kt` | — | ✅ |
+| 6 | الواجهة · «المهارات · Skills» section + manager sheet; gallery card | `features/settings/ui/components/SkillsSettings.kt`, `features/settings/ui/screens/SettingsScreen.kt` | — | ✅ |
 | 7 | الاختبارات · V018FeaturesTest + V018SettingsTest incl. acceptance 11 | `app/src/test/…` | — | ✅ |
 | 8 | مستودع المعرض · LICENSE (MIT), CI validator, first real skill (PR) | `CTO-DRS/saqr-gallery` | — | ✅ (merged; 4 more Arabic skills added) |
 
@@ -155,9 +155,9 @@ Extends skill packs (v0.14) and the community gallery (v0.14.3) without rebuildi
 |---|---|---|---|
 | 1 | مزامنة مفاتيح v0.15–v0.18 (27 مفتاحًا سلوكيًا وحدّيًا؛ لا أسرار ولا نصوص مهارات) · Sync the v0.15–v0.18 behaviour switches and limits (27 keys; no secrets, no skill bodies) | `data/Sync.kt` | ✅ |
 | 2 | اختبارات المزامنة · round trip, older-snapshot safety, broken values, secret probe | `V019SyncTest.kt` | ✅ |
-| 3 | مهارات المزامنة المشفّرة · skills in the encrypted snapshot (needs a size cap and a safety re-check on apply) | `data/Sync.kt`, `agent/skills/SkillSafety.kt` | ✅ v0.19.2 |
-| 4 | تضمينات المزوّد الاختيارية للاسترجاع · optional provider embeddings for memory retrieval | `agent/memory/` | ☐ |
-| 5 | توجيه حسب الأداء الفعلي · routing by measured model performance | `agent/ModelRouter.kt` | ☐ |
+| 3 | مهارات المزامنة المشفّرة · skills in the encrypted snapshot (needs a size cap and a safety re-check on apply) | `data/Sync.kt`, `core/agent/skills/SkillSafety.kt` | ✅ v0.19.2 |
+| 4 | تضمينات المزوّد الاختيارية للاسترجاع · optional provider embeddings for memory retrieval | `core/agent/memory/` | ☐ |
+| 5 | توجيه حسب الأداء الفعلي · routing by measured model performance | `core/agent/ModelRouter.kt` | ☐ |
 | 6 | اختبار ميداني على جهاز · on-device QA of memory, router and skills with real providers | — | ☐ (needs a device) |
 | 7 | فحص lint لـ 0.18/0.19 · lint run (needs a build machine with more RAM than 2 GB) | — | ☐ |
 

@@ -1,9 +1,9 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.SessionCodec
-import com.ctodrs.saqrcode.agent.SessionData
-import com.ctodrs.saqrcode.agent.SessionMeta
-import com.ctodrs.saqrcode.agent.SessionStore
+import com.ctodrs.saqrcode.core.agent.SessionCodec
+import com.ctodrs.saqrcode.core.agent.SessionData
+import com.ctodrs.saqrcode.core.agent.SessionMeta
+import com.ctodrs.saqrcode.core.agent.SessionStore
 import com.ctodrs.saqrcode.data.ChatBackup
 import com.ctodrs.saqrcode.data.SyncException
 import java.io.File

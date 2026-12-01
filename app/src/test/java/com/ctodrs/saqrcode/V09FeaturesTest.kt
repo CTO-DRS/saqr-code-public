@@ -1,12 +1,12 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.Mcp
 import com.ctodrs.saqrcode.data.TemplateFiles
-import com.ctodrs.saqrcode.ondevice.Aapt2Mirrors
-import com.ctodrs.saqrcode.ondevice.BuildCache
-import com.ctodrs.saqrcode.ondevice.OnDeviceBuild
-import com.ctodrs.saqrcode.ondevice.SigningConfig
-import com.ctodrs.saqrcode.ondevice.SigningInit
+import com.ctodrs.saqrcode.services.mcp.Mcp
+import com.ctodrs.saqrcode.services.ondevice.Aapt2Mirrors
+import com.ctodrs.saqrcode.services.ondevice.BuildCache
+import com.ctodrs.saqrcode.services.ondevice.OnDeviceBuild
+import com.ctodrs.saqrcode.services.ondevice.SigningConfig
+import com.ctodrs.saqrcode.services.ondevice.SigningInit
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

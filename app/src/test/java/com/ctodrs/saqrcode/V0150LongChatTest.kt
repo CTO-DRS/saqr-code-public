@@ -1,10 +1,10 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.ChatItem
-import com.ctodrs.saqrcode.agent.DirImageRepo
-import com.ctodrs.saqrcode.agent.SessionCodec
-import com.ctodrs.saqrcode.agent.SessionData
-import com.ctodrs.saqrcode.agent.SessionMeta
+import com.ctodrs.saqrcode.core.agent.ChatItem
+import com.ctodrs.saqrcode.core.agent.DirImageRepo
+import com.ctodrs.saqrcode.core.agent.SessionCodec
+import com.ctodrs.saqrcode.core.agent.SessionData
+import com.ctodrs.saqrcode.core.agent.SessionMeta
 import java.io.File
 import java.nio.file.Files
 import org.json.JSONObject

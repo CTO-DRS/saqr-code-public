@@ -1,7 +1,10 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.cloud.CloudDesktop
-import com.ctodrs.saqrcode.agent.*
+import com.ctodrs.saqrcode.core.agent.*
+import com.ctodrs.saqrcode.services.ai.*
+import com.ctodrs.saqrcode.services.cloud.CloudDesktop
+import com.ctodrs.saqrcode.services.mcp.*
+import com.ctodrs.saqrcode.services.web.*
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test

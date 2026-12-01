@@ -1,8 +1,8 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.NotifText
-import com.ctodrs.saqrcode.agent.RunOutcome
-import com.ctodrs.saqrcode.agent.RunStats
+import com.ctodrs.saqrcode.core.agent.NotifText
+import com.ctodrs.saqrcode.core.agent.RunOutcome
+import com.ctodrs.saqrcode.core.agent.RunStats
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

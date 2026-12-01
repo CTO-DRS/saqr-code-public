@@ -1,6 +1,6 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.Sentinel
+import com.ctodrs.saqrcode.core.agent.Sentinel
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals

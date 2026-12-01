@@ -4,7 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.ctodrs.saqrcode.SaqrApp
-import com.ctodrs.saqrcode.agent.Dictation
+import com.ctodrs.saqrcode.core.agent.Dictation
 
 /**
  * v0.13.4: the hands-free notification's Stop action. It only flips the persisted mode —

@@ -1,9 +1,9 @@
 package com.ctodrs.saqrcode
 
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /** v0.19.3 guard: icon-only click targets must carry a semantic Role, and EN/AR string keys stay in lockstep. */
 class V0193A11yTest {

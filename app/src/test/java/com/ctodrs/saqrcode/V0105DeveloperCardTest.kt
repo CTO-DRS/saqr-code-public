@@ -2,18 +2,18 @@ package com.ctodrs.saqrcode
 
 import android.app.Application
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
-import com.ctodrs.saqrcode.ui.DeveloperCard
-import com.ctodrs.saqrcode.ui.DeveloperLinks
-import com.ctodrs.saqrcode.ui.DeveloperLinkSheetContent
-import com.ctodrs.saqrcode.ui.theme.SaqrTheme
+import com.ctodrs.saqrcode.designsystem.theme.SaqrTheme
+import com.ctodrs.saqrcode.features.developer.ui.components.DeveloperCard
+import com.ctodrs.saqrcode.features.developer.ui.components.DeveloperLinks
+import com.ctodrs.saqrcode.features.developer.ui.sheets.DeveloperLinkSheetContent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule

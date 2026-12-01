@@ -4,7 +4,7 @@
 >
 > Chief mode sits behind a switch in Settings → «فريق الوكلاء · Agent team» and is **off by default**: the classic Planner → Coder → Reviewer team is unchanged until you turn it on. It applies in team mode only.
 
-Code: `agent/AgentRoles.kt` (registry), `agent/Chief.kt` (classification, selection, graph building, `ChiefRunner`), `agent/TaskGraph.kt` (graph + codec), `agent/TeamCollab.kt` (context scoping, reassignment, escalation, conflicts, per-role cost, merged result), wired into `AgentSession` (`chiefLoop`, `workerLoop`, `readerLoop`, `verdictCall`). Tests: `V016FeaturesTest`, `V016SettingsTest`.
+Code: `core/agent/AgentRoles.kt` (registry), `core/agent/Chief.kt` (classification, selection, graph building, `ChiefRunner`), `core/agent/TaskGraph.kt` (graph + codec), `core/agent/TeamCollab.kt` (context scoping, reassignment, escalation, conflicts, per-role cost, merged result), wired into `AgentSession` (`chiefLoop`, `workerLoop`, `readerLoop`, `verdictCall`). Tests: `V016FeaturesTest`, `V016SettingsTest`.
 
 ## 1. الأدوار · Roles
 

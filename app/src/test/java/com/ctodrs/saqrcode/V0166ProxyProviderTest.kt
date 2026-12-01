@@ -1,6 +1,7 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.cloud.*
+import com.ctodrs.saqrcode.services.ai.*
+import com.ctodrs.saqrcode.services.cloud.*
 import java.util.zip.ZipInputStream
 import kotlinx.coroutines.runBlocking
 import org.junit.After

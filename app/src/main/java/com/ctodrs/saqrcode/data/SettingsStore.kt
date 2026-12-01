@@ -1,19 +1,19 @@
 package com.ctodrs.saqrcode.data
 
 import android.content.Context
-import com.ctodrs.saqrcode.agent.ModelPrice
-import com.ctodrs.saqrcode.agent.PriceTable
-import com.ctodrs.saqrcode.agent.ProviderKind
-import com.ctodrs.saqrcode.agent.Providers
-import com.ctodrs.saqrcode.agent.SlashCommand
-import com.ctodrs.saqrcode.agent.SlashCommands
-import com.ctodrs.saqrcode.billing.Entitlement
-import com.ctodrs.saqrcode.billing.Entitlements
-import com.ctodrs.saqrcode.billing.Plan
-import com.ctodrs.saqrcode.billing.PlanLimits
-import com.ctodrs.saqrcode.billing.PlanTier
-import com.ctodrs.saqrcode.billing.Plans
-import com.ctodrs.saqrcode.payments.LicenseCodec
+import com.ctodrs.saqrcode.core.agent.ModelPrice
+import com.ctodrs.saqrcode.core.agent.PriceTable
+import com.ctodrs.saqrcode.core.agent.SlashCommand
+import com.ctodrs.saqrcode.core.agent.SlashCommands
+import com.ctodrs.saqrcode.services.ai.ProviderKind
+import com.ctodrs.saqrcode.services.ai.Providers
+import com.ctodrs.saqrcode.services.billing.Entitlement
+import com.ctodrs.saqrcode.services.billing.Entitlements
+import com.ctodrs.saqrcode.services.billing.Plan
+import com.ctodrs.saqrcode.services.billing.PlanLimits
+import com.ctodrs.saqrcode.services.billing.PlanTier
+import com.ctodrs.saqrcode.services.billing.Plans
+import com.ctodrs.saqrcode.services.payments.LicenseCodec
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -47,7 +47,7 @@ class SettingsStore(context: Context, private val secure: SecureStore) {
         get() = prefs.getString("custom_theme", "") ?: ""
         set(v) { prefs.edit().putString("custom_theme", v).apply(); bump() }
 
-    /** v0.12: user-saved Theme Studio packs (JSON array of [com.ctodrs.saqrcode.ui.theme.ThemePack]). */
+    /** v0.12: user-saved Theme Studio packs (JSON array of [com.ctodrs.saqrcode.designsystem.theme.ThemePack]). */
     var savedThemesJson: String
         get() = prefs.getString("saved_themes", "") ?: ""
         set(v) { prefs.edit().putString("saved_themes", v).apply(); bump() }
@@ -135,7 +135,7 @@ class SettingsStore(context: Context, private val secure: SecureStore) {
         get() = secure.get("free_ai_token").orEmpty()
         set(v) { secure.put("free_ai_token", v.trim().ifBlank { null }); bump() }
     var freeAiInstallId: String
-        get() = prefs.getString("free_ai_install", null) ?: com.ctodrs.saqrcode.cloud.FreeAi.newInstallId().also { prefs.edit().putString("free_ai_install", it).apply() }
+        get() = prefs.getString("free_ai_install", null) ?: com.ctodrs.saqrcode.services.ai.FreeAi.newInstallId().also { prefs.edit().putString("free_ai_install", it).apply() }
         set(v) { prefs.edit().putString("free_ai_install", v).apply() }
 
     /**
@@ -205,13 +205,13 @@ class SettingsStore(context: Context, private val secure: SecureStore) {
         set(v) { prefs.edit().putBoolean("retry_llm", v).apply(); bump() }
 
     /** v0.15: the user's fallback model on an already-configured provider; null = none. */
-    var fallbackModel: com.ctodrs.saqrcode.agent.FallbackTarget?
-        get() = com.ctodrs.saqrcode.agent.LlmRetry.decode(prefs.getString("fallback_model", null))
-        set(v) { prefs.edit().putString("fallback_model", com.ctodrs.saqrcode.agent.LlmRetry.encode(v)).apply(); bump() }
+    var fallbackModel: com.ctodrs.saqrcode.core.agent.FallbackTarget?
+        get() = com.ctodrs.saqrcode.core.agent.LlmRetry.decode(prefs.getString("fallback_model", null))
+        set(v) { prefs.edit().putString("fallback_model", com.ctodrs.saqrcode.core.agent.LlmRetry.encode(v)).apply(); bump() }
 
     /** v0.15: is [providerId] usable without asking — a saved key, or a keyless (local) provider. */
     fun providerConfigured(providerId: String): Boolean {
-        val def = com.ctodrs.saqrcode.agent.Providers.all.firstOrNull { it.id == providerId } ?: return false
+        val def = com.ctodrs.saqrcode.services.ai.Providers.all.firstOrNull { it.id == providerId } ?: return false
         return (def.kind == ProviderKind.OPENAI_COMPAT && def.keyOptional) || apiKey(providerId) != null
     }
 
@@ -232,8 +232,8 @@ class SettingsStore(context: Context, private val secure: SecureStore) {
 
     /** v0.15: model steps per run (default 40 = the old fixed MAX_STEPS). */
     var maxSteps: Int
-        get() = com.ctodrs.saqrcode.agent.Budgets.clampSteps(prefs.getInt("max_steps", com.ctodrs.saqrcode.agent.Budgets.DEFAULT_STEPS))
-        set(v) { prefs.edit().putInt("max_steps", com.ctodrs.saqrcode.agent.Budgets.clampSteps(v)).apply(); bump() }
+        get() = com.ctodrs.saqrcode.core.agent.Budgets.clampSteps(prefs.getInt("max_steps", com.ctodrs.saqrcode.core.agent.Budgets.DEFAULT_STEPS))
+        set(v) { prefs.edit().putInt("max_steps", com.ctodrs.saqrcode.core.agent.Budgets.clampSteps(v)).apply(); bump() }
 
     /** v0.15: active minutes per run; 0 = no time limit. */
     var maxMinutes: Int
@@ -245,7 +245,7 @@ class SettingsStore(context: Context, private val secure: SecureStore) {
         get() = prefs.getString("max_cost_usd", null)?.toDoubleOrNull()?.takeIf { it > 0.0 } ?: 0.0
         set(v) { prefs.edit().putString("max_cost_usd", v.takeIf { it > 0.0 }?.toString()).apply(); bump() }
 
-    fun budgets() = com.ctodrs.saqrcode.agent.Budgets.Limits(maxSteps, maxMinutes, maxCostUsd)
+    fun budgets() = com.ctodrs.saqrcode.core.agent.Budgets.Limits(maxSteps, maxMinutes, maxCostUsd)
 
     /** v0.1.9 plan mode: show the agent's plan for editing/approval before it starts working. */
     var planFirst: Boolean
@@ -274,7 +274,7 @@ class SettingsStore(context: Context, private val secure: SecureStore) {
         get() = prefs.getStringSet("team_disabled_roles", emptySet())?.toSet() ?: emptySet()
         set(v) { prefs.edit().putStringSet("team_disabled_roles", v.toSet()).apply(); bump() }
 
-    fun teamEnabledRoles(): Set<com.ctodrs.saqrcode.agent.AgentRole> = com.ctodrs.saqrcode.agent.AgentRoles.enabled(teamDisabledRoles)
+    fun teamEnabledRoles(): Set<com.ctodrs.saqrcode.core.agent.AgentRole> = com.ctodrs.saqrcode.core.agent.AgentRoles.enabled(teamDisabledRoles)
 
     // ------------------------------------------------ v0.17 Memory engine & model router (محرك الذاكرة والموجّه)
 
@@ -285,9 +285,9 @@ class SettingsStore(context: Context, private val secure: SecureStore) {
 
     /** v0.17: how many relevant memories to inject (pinned preferences ride along). */
     var memoryTopK: Int
-        get() = prefs.getInt("memory_top_k", com.ctodrs.saqrcode.agent.memory.MemoryRecall.DEFAULT_K)
-            .coerceIn(com.ctodrs.saqrcode.agent.memory.MemoryRecall.MIN_K, com.ctodrs.saqrcode.agent.memory.MemoryRecall.MAX_K)
-        set(v) { prefs.edit().putInt("memory_top_k", v.coerceIn(com.ctodrs.saqrcode.agent.memory.MemoryRecall.MIN_K, com.ctodrs.saqrcode.agent.memory.MemoryRecall.MAX_K)).apply(); bump() }
+        get() = prefs.getInt("memory_top_k", com.ctodrs.saqrcode.core.agent.memory.MemoryRecall.DEFAULT_K)
+            .coerceIn(com.ctodrs.saqrcode.core.agent.memory.MemoryRecall.MIN_K, com.ctodrs.saqrcode.core.agent.memory.MemoryRecall.MAX_K)
+        set(v) { prefs.edit().putInt("memory_top_k", v.coerceIn(com.ctodrs.saqrcode.core.agent.memory.MemoryRecall.MIN_K, com.ctodrs.saqrcode.core.agent.memory.MemoryRecall.MAX_K)).apply(); bump() }
 
     /** v0.17: roll a long session's old turns into a summary stored with the session (sent instead of the old turns). */
     var sessionSummary: Boolean
@@ -321,14 +321,14 @@ class SettingsStore(context: Context, private val secure: SecureStore) {
 
     // ------------------------------------------------ v0.18 Agent skills (مهارات صقر)
 
-    /** v0.18: installed skills (JSON, [com.ctodrs.saqrcode.agent.skills.SkillManager.encode]) with their local state. */
+    /** v0.18: installed skills (JSON, [com.ctodrs.saqrcode.core.agent.skills.SkillManager.encode]) with their local state. */
     var skillsJson: String
         get() = prefs.getString("saqr_skills", null) ?: ""
         set(v) { prefs.edit().putString("saqr_skills", v).apply(); bump() }
 
-    var installedSkills: List<com.ctodrs.saqrcode.agent.skills.InstalledSkill>
-        get() = com.ctodrs.saqrcode.agent.skills.SkillManager.decode(skillsJson)
-        set(v) { skillsJson = com.ctodrs.saqrcode.agent.skills.SkillManager.encode(v) }
+    var installedSkills: List<com.ctodrs.saqrcode.core.agent.skills.InstalledSkill>
+        get() = com.ctodrs.saqrcode.core.agent.skills.SkillManager.decode(skillsJson)
+        set(v) { skillsJson = com.ctodrs.saqrcode.core.agent.skills.SkillManager.encode(v) }
 
     /** v0.18: installed skills may be used — by naming them as `$id` in a message (on by default; nothing is attached unless named). */
     var skillsEnabled: Boolean
@@ -342,23 +342,23 @@ class SettingsStore(context: Context, private val secure: SecureStore) {
 
     /** v0.18: how many skills auto-attach may add per run (1–4, default 2). */
     var skillsTopN: Int
-        get() = prefs.getInt("skills_top_n", com.ctodrs.saqrcode.agent.skills.SkillRuntime.DEFAULT_TOP_N)
-            .coerceIn(com.ctodrs.saqrcode.agent.skills.SkillRuntime.MIN_TOP_N, com.ctodrs.saqrcode.agent.skills.SkillRuntime.MAX_TOP_N)
-        set(v) { prefs.edit().putInt("skills_top_n", v.coerceIn(com.ctodrs.saqrcode.agent.skills.SkillRuntime.MIN_TOP_N, com.ctodrs.saqrcode.agent.skills.SkillRuntime.MAX_TOP_N)).apply(); bump() }
+        get() = prefs.getInt("skills_top_n", com.ctodrs.saqrcode.core.agent.skills.SkillRuntime.DEFAULT_TOP_N)
+            .coerceIn(com.ctodrs.saqrcode.core.agent.skills.SkillRuntime.MIN_TOP_N, com.ctodrs.saqrcode.core.agent.skills.SkillRuntime.MAX_TOP_N)
+        set(v) { prefs.edit().putInt("skills_top_n", v.coerceIn(com.ctodrs.saqrcode.core.agent.skills.SkillRuntime.MIN_TOP_N, com.ctodrs.saqrcode.core.agent.skills.SkillRuntime.MAX_TOP_N)).apply(); bump() }
 
     /**
      * v0.17: providers the router may use — a saved key, or a keyless custom endpoint with a
      * real base URL and a model. The active provider is always included (it is the user's choice).
      */
-    fun routableProviders(): List<com.ctodrs.saqrcode.agent.AvailableProvider> =
-        com.ctodrs.saqrcode.agent.Providers.all.mapNotNull { def ->
+    fun routableProviders(): List<com.ctodrs.saqrcode.core.agent.AvailableProvider> =
+        com.ctodrs.saqrcode.services.ai.Providers.all.mapNotNull { def ->
             val cfg = config(def.id)
             val active = def.id == activeProvider
             if (!active && !providerConfigured(def.id)) return@mapNotNull null
             if (cfg.model.isBlank()) return@mapNotNull null
             if (def.baseUrlEditable && !Regex("^https?://[^/\\s]+").containsMatchIn(cfg.baseUrl)) return@mapNotNull null
             val models = (listOf(cfg.model) + if (def.id == "custom") emptyList() else def.suggestedModels).filter { it.isNotBlank() }.distinct()
-            com.ctodrs.saqrcode.agent.AvailableProvider(def.id, models, def.contextWindow)
+            com.ctodrs.saqrcode.core.agent.AvailableProvider(def.id, models, def.contextWindow)
         }
 
     // ------------------------------------------------ v0.13.3 Saqr Coach
@@ -373,24 +373,24 @@ class SettingsStore(context: Context, private val secure: SecureStore) {
         get() = prefs.getBoolean("coach_dismissed", false)
         set(v) { prefs.edit().putBoolean("coach_dismissed", v).apply(); bump() }
 
-    /** v0.13.3: step → epoch ms first observed done (codec in [com.ctodrs.saqrcode.agent.CoachProgressCodec]). */
+    /** v0.13.3: step → epoch ms first observed done (codec in [com.ctodrs.saqrcode.core.agent.CoachProgressCodec]). */
     var coachProgressJson: String
         get() = prefs.getString("coach_progress", "") ?: ""
         set(v) { prefs.edit().putString("coach_progress", v).apply(); bump() }
 
     fun coachProgress(): Map<String, Long> =
-        com.ctodrs.saqrcode.agent.CoachProgressCodec.decode(coachProgressJson)
+        com.ctodrs.saqrcode.core.agent.CoachProgressCodec.decode(coachProgressJson)
 
     /** v0.8: MCP servers (name + URL); their auth headers live in [SecureStore]. */
-    var mcpServers: List<com.ctodrs.saqrcode.agent.Mcp.Server>
-        get() = com.ctodrs.saqrcode.agent.Mcp.decodeConfig(prefs.getString("mcp_servers", null))
-        set(v) { prefs.edit().putString("mcp_servers", com.ctodrs.saqrcode.agent.Mcp.encodeConfig(v)).apply(); bump() }
+    var mcpServers: List<com.ctodrs.saqrcode.services.mcp.Mcp.Server>
+        get() = com.ctodrs.saqrcode.services.mcp.Mcp.decodeConfig(prefs.getString("mcp_servers", null))
+        set(v) { prefs.edit().putString("mcp_servers", com.ctodrs.saqrcode.services.mcp.Mcp.encodeConfig(v)).apply(); bump() }
 
     /** v0.8: auth header value for an MCP server ("Bearer …" or any header text), encrypted. */
-    fun mcpAuth(serverName: String): String? = secure.get("mcp_auth_" + com.ctodrs.saqrcode.agent.Mcp.slugify(serverName))
+    fun mcpAuth(serverName: String): String? = secure.get("mcp_auth_" + com.ctodrs.saqrcode.services.mcp.Mcp.slugify(serverName))
 
     fun setMcpAuth(serverName: String, value: String?) {
-        secure.put("mcp_auth_" + com.ctodrs.saqrcode.agent.Mcp.slugify(serverName), value)
+        secure.put("mcp_auth_" + com.ctodrs.saqrcode.services.mcp.Mcp.slugify(serverName), value)
     }
 
     // ------------------------------------------------ v0.14.1 MCP OAuth (PKCE)
@@ -400,21 +400,21 @@ class SettingsStore(context: Context, private val secure: SecureStore) {
         get() = prefs.getString("mcp_oauth_configs", "") ?: ""
         set(v) { prefs.edit().putString("mcp_oauth_configs", v).apply(); bump() }
 
-    fun mcpOAuthConfig(serverName: String): com.ctodrs.saqrcode.agent.McpOAuth.Config? =
-        com.ctodrs.saqrcode.agent.McpOAuth.decodeConfigs(mcpOAuthJson)[com.ctodrs.saqrcode.agent.Mcp.slugify(serverName)]
+    fun mcpOAuthConfig(serverName: String): com.ctodrs.saqrcode.services.mcp.McpOAuth.Config? =
+        com.ctodrs.saqrcode.services.mcp.McpOAuth.decodeConfigs(mcpOAuthJson)[com.ctodrs.saqrcode.services.mcp.Mcp.slugify(serverName)]
 
-    fun setMcpOAuthConfig(serverName: String, cfg: com.ctodrs.saqrcode.agent.McpOAuth.Config?) {
-        val slug = com.ctodrs.saqrcode.agent.Mcp.slugify(serverName)
-        val cur = com.ctodrs.saqrcode.agent.McpOAuth.decodeConfigs(mcpOAuthJson)
-        mcpOAuthJson = com.ctodrs.saqrcode.agent.McpOAuth.encodeConfigs(if (cfg == null) cur - slug else cur + (slug to cfg))
+    fun setMcpOAuthConfig(serverName: String, cfg: com.ctodrs.saqrcode.services.mcp.McpOAuth.Config?) {
+        val slug = com.ctodrs.saqrcode.services.mcp.Mcp.slugify(serverName)
+        val cur = com.ctodrs.saqrcode.services.mcp.McpOAuth.decodeConfigs(mcpOAuthJson)
+        mcpOAuthJson = com.ctodrs.saqrcode.services.mcp.McpOAuth.encodeConfigs(if (cfg == null) cur - slug else cur + (slug to cfg))
     }
 
     /** v0.14.1: the OAuth token set of a server — lives encrypted in [SecureStore]. */
-    fun mcpTokens(serverName: String): com.ctodrs.saqrcode.agent.McpOAuth.Tokens? =
-        com.ctodrs.saqrcode.agent.McpOAuth.decodeTokens(secure.get("mcp_oauth_" + com.ctodrs.saqrcode.agent.Mcp.slugify(serverName)))
+    fun mcpTokens(serverName: String): com.ctodrs.saqrcode.services.mcp.McpOAuth.Tokens? =
+        com.ctodrs.saqrcode.services.mcp.McpOAuth.decodeTokens(secure.get("mcp_oauth_" + com.ctodrs.saqrcode.services.mcp.Mcp.slugify(serverName)))
 
-    fun setMcpTokens(serverName: String, tokens: com.ctodrs.saqrcode.agent.McpOAuth.Tokens?) {
-        secure.put("mcp_oauth_" + com.ctodrs.saqrcode.agent.Mcp.slugify(serverName), tokens?.let { com.ctodrs.saqrcode.agent.McpOAuth.encodeTokens(it) })
+    fun setMcpTokens(serverName: String, tokens: com.ctodrs.saqrcode.services.mcp.McpOAuth.Tokens?) {
+        secure.put("mcp_oauth_" + com.ctodrs.saqrcode.services.mcp.Mcp.slugify(serverName), tokens?.let { com.ctodrs.saqrcode.services.mcp.McpOAuth.encodeTokens(it) })
     }
 
     /** v0.14.1: in-flight PKCE flows persisted by state so the callback activity finds them. */
@@ -422,17 +422,17 @@ class SettingsStore(context: Context, private val secure: SecureStore) {
         get() = prefs.getString("mcp_oauth_pending", "") ?: ""
         set(v) { prefs.edit().putString("mcp_oauth_pending", v).apply(); bump() }
 
-    fun setMcpOAuthPending(pending: com.ctodrs.saqrcode.agent.McpOAuth.Pending) {
-        mcpOAuthPendingJson = com.ctodrs.saqrcode.agent.McpOAuth.encodePending(
-            com.ctodrs.saqrcode.agent.McpOAuth.decodePending(mcpOAuthPendingJson) + (pending.state to pending))
+    fun setMcpOAuthPending(pending: com.ctodrs.saqrcode.services.mcp.McpOAuth.Pending) {
+        mcpOAuthPendingJson = com.ctodrs.saqrcode.services.mcp.McpOAuth.encodePending(
+            com.ctodrs.saqrcode.services.mcp.McpOAuth.decodePending(mcpOAuthPendingJson) + (pending.state to pending))
     }
 
-    fun mcpOAuthPending(state: String): com.ctodrs.saqrcode.agent.McpOAuth.Pending? =
-        com.ctodrs.saqrcode.agent.McpOAuth.decodePending(mcpOAuthPendingJson)[state]
+    fun mcpOAuthPending(state: String): com.ctodrs.saqrcode.services.mcp.McpOAuth.Pending? =
+        com.ctodrs.saqrcode.services.mcp.McpOAuth.decodePending(mcpOAuthPendingJson)[state]
 
     fun clearMcpOAuthPending(state: String) {
-        mcpOAuthPendingJson = com.ctodrs.saqrcode.agent.McpOAuth.encodePending(
-            com.ctodrs.saqrcode.agent.McpOAuth.decodePending(mcpOAuthPendingJson) - state)
+        mcpOAuthPendingJson = com.ctodrs.saqrcode.services.mcp.McpOAuth.encodePending(
+            com.ctodrs.saqrcode.services.mcp.McpOAuth.decodePending(mcpOAuthPendingJson) - state)
     }
 
     /**
@@ -442,8 +442,8 @@ class SettingsStore(context: Context, private val secure: SecureStore) {
     fun mcpAuthHeader(serverName: String): String? {
         if (mcpOAuthConfig(serverName) != null) {
             mcpTokens(serverName)?.let { t ->
-                if (!com.ctodrs.saqrcode.agent.McpOAuth.needsRefresh(t, System.currentTimeMillis())) {
-                    return com.ctodrs.saqrcode.agent.McpOAuth.bearerOf(t)
+                if (!com.ctodrs.saqrcode.services.mcp.McpOAuth.needsRefresh(t, System.currentTimeMillis())) {
+                    return com.ctodrs.saqrcode.services.mcp.McpOAuth.bearerOf(t)
                 }
             }
         }
@@ -452,11 +452,11 @@ class SettingsStore(context: Context, private val secure: SecureStore) {
 
     /** v0.10: MCP tools hidden from the agent, keyed by server slug → raw tool names. */
     var mcpDisabledTools: Map<String, Set<String>>
-        get() = com.ctodrs.saqrcode.agent.Mcp.decodeDisabled(prefs.getString("mcp_disabled", null))
-        set(v) { prefs.edit().putString("mcp_disabled", com.ctodrs.saqrcode.agent.Mcp.encodeDisabled(v)).apply(); bump() }
+        get() = com.ctodrs.saqrcode.services.mcp.Mcp.decodeDisabled(prefs.getString("mcp_disabled", null))
+        set(v) { prefs.edit().putString("mcp_disabled", com.ctodrs.saqrcode.services.mcp.Mcp.encodeDisabled(v)).apply(); bump() }
 
     fun setMcpToolDisabled(serverName: String, rawTool: String, disabled: Boolean) {
-        val slug = com.ctodrs.saqrcode.agent.Mcp.slugify(serverName)
+        val slug = com.ctodrs.saqrcode.services.mcp.Mcp.slugify(serverName)
         val cur = mcpDisabledTools
         val forServer = cur[slug].orEmpty().toMutableSet()
         if (disabled) forServer.add(rawTool) else forServer.remove(rawTool)
@@ -464,7 +464,7 @@ class SettingsStore(context: Context, private val secure: SecureStore) {
     }
 
     fun mcpToolDisabled(serverName: String, rawTool: String): Boolean =
-        mcpDisabledTools[com.ctodrs.saqrcode.agent.Mcp.slugify(serverName)]?.contains(rawTool) == true
+        mcpDisabledTools[com.ctodrs.saqrcode.services.mcp.Mcp.slugify(serverName)]?.contains(rawTool) == true
 
     /** v0.10: after a successful build, delete old APKs in dist/ and the build intermediates. */
     var keepLastApk: Boolean
@@ -593,20 +593,20 @@ class SettingsStore(context: Context, private val secure: SecureStore) {
         get() = prefs.getString("daily_budget_usd", null)?.toDoubleOrNull()?.takeIf { it > 0.0 }
         set(v) { prefs.edit().putString("daily_budget_usd", v?.takeIf { it > 0.0 }?.toString()).apply(); bump() }
 
-    /** Per-model vision overrides ("on" / "off"); models without one use [com.ctodrs.saqrcode.agent.Vision.heuristic]. */
+    /** Per-model vision overrides ("on" / "off"); models without one use [com.ctodrs.saqrcode.core.agent.Vision.heuristic]. */
     var visionOverrides: Map<String, String>
-        get() = com.ctodrs.saqrcode.agent.Vision.decode(prefs.getString("vision_overrides", null))
-        set(v) { prefs.edit().putString("vision_overrides", com.ctodrs.saqrcode.agent.Vision.encode(v)).apply(); bump() }
+        get() = com.ctodrs.saqrcode.core.agent.Vision.decode(prefs.getString("vision_overrides", null))
+        set(v) { prefs.edit().putString("vision_overrides", com.ctodrs.saqrcode.core.agent.Vision.encode(v)).apply(); bump() }
 
     /** [mode] is Vision.AUTO / ON / OFF. */
     fun setVisionMode(model: String, mode: String) {
-        val k = com.ctodrs.saqrcode.agent.Vision.normalizeKey(model)
-        visionOverrides = if (mode == com.ctodrs.saqrcode.agent.Vision.AUTO) visionOverrides - k else visionOverrides + (k to mode)
+        val k = com.ctodrs.saqrcode.core.agent.Vision.normalizeKey(model)
+        visionOverrides = if (mode == com.ctodrs.saqrcode.core.agent.Vision.AUTO) visionOverrides - k else visionOverrides + (k to mode)
     }
 
-    fun visionMode(model: String): String = visionOverrides[com.ctodrs.saqrcode.agent.Vision.normalizeKey(model)] ?: com.ctodrs.saqrcode.agent.Vision.AUTO
+    fun visionMode(model: String): String = visionOverrides[com.ctodrs.saqrcode.core.agent.Vision.normalizeKey(model)] ?: com.ctodrs.saqrcode.core.agent.Vision.AUTO
 
-    fun supportsVision(model: String) = com.ctodrs.saqrcode.agent.Vision.supports(model, visionOverrides)
+    fun supportsVision(model: String) = com.ctodrs.saqrcode.core.agent.Vision.supports(model, visionOverrides)
 
     // ------------------------------------------------ v0.11 billing & licensing
 
@@ -660,9 +660,9 @@ class SettingsStore(context: Context, private val secure: SecureStore) {
     }
 
     /** v0.11: MCP servers speaking stdio, run inside the terminal env (proot or /system/bin/sh). */
-    var mcpStdioServers: List<com.ctodrs.saqrcode.agent.McpStdio.StdioServer>
-        get() = com.ctodrs.saqrcode.agent.McpStdio.decodeConfig(prefs.getString("mcp_stdio_servers", null))
-        set(v) { prefs.edit().putString("mcp_stdio_servers", com.ctodrs.saqrcode.agent.McpStdio.encodeConfig(v)).apply(); bump() }
+    var mcpStdioServers: List<com.ctodrs.saqrcode.services.mcp.McpStdio.StdioServer>
+        get() = com.ctodrs.saqrcode.services.mcp.McpStdio.decodeConfig(prefs.getString("mcp_stdio_servers", null))
+        set(v) { prefs.edit().putString("mcp_stdio_servers", com.ctodrs.saqrcode.services.mcp.McpStdio.encodeConfig(v)).apply(); bump() }
 
     fun config(id: String): ProviderConfig {
         val def = Providers.byId(id)

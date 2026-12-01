@@ -1,6 +1,6 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.device.*
+import com.ctodrs.saqrcode.services.device.*
 import org.junit.Assert.*
 import org.junit.Test
 

@@ -1,10 +1,10 @@
 package com.ctodrs.saqrcode
 
-import com.ctodrs.saqrcode.agent.Mcp
-import com.ctodrs.saqrcode.agent.McpClient
-import com.ctodrs.saqrcode.agent.McpOAuth
 import com.ctodrs.saqrcode.data.SecureStore
 import com.ctodrs.saqrcode.data.SettingsStore
+import com.ctodrs.saqrcode.services.mcp.Mcp
+import com.ctodrs.saqrcode.services.mcp.McpClient
+import com.ctodrs.saqrcode.services.mcp.McpOAuth
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer

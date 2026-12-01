@@ -7,18 +7,18 @@ import android.os.Looper
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import com.ctodrs.saqrcode.SaqrApp
-import com.ctodrs.saqrcode.agent.ActiveRuns
-import com.ctodrs.saqrcode.agent.AgentRuns
-import com.ctodrs.saqrcode.agent.RunActivity
-import com.ctodrs.saqrcode.agent.RunEffect
-import com.ctodrs.saqrcode.agent.RunHooks
-import com.ctodrs.saqrcode.agent.RunInfo
-import com.ctodrs.saqrcode.agent.RunOutcome
-import com.ctodrs.saqrcode.agent.RunWait
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
+import com.ctodrs.saqrcode.core.agent.ActiveRuns
+import com.ctodrs.saqrcode.core.agent.AgentRuns
+import com.ctodrs.saqrcode.core.agent.RunActivity
+import com.ctodrs.saqrcode.core.agent.RunEffect
+import com.ctodrs.saqrcode.core.agent.RunHooks
+import com.ctodrs.saqrcode.core.agent.RunInfo
+import com.ctodrs.saqrcode.core.agent.RunOutcome
+import com.ctodrs.saqrcode.core.agent.RunWait
 import java.io.File
 import java.util.Locale
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * The process-wide owner of running agent turns. Agent sessions report to it ([RunHooks]); it runs

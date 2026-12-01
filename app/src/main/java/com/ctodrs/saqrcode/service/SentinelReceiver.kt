@@ -6,10 +6,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.ctodrs.saqrcode.SaqrApp
-import com.ctodrs.saqrcode.agent.PriceTable
-import com.ctodrs.saqrcode.agent.Sentinel
-import com.ctodrs.saqrcode.agent.UsageLedger
-import com.ctodrs.saqrcode.git.GitService
+import com.ctodrs.saqrcode.core.agent.PriceTable
+import com.ctodrs.saqrcode.core.agent.Sentinel
+import com.ctodrs.saqrcode.core.agent.UsageLedger
+import com.ctodrs.saqrcode.services.git.GitService
 import java.io.File
 import java.time.LocalDate
 import kotlin.concurrent.thread

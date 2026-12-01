@@ -1,40 +1,41 @@
 package com.ctodrs.saqrcode
 
 import android.content.Context
-import com.ctodrs.saqrcode.agent.AvailableProvider
-import com.ctodrs.saqrcode.agent.ChatItem
-import com.ctodrs.saqrcode.agent.CostEstimate
-import com.ctodrs.saqrcode.agent.DirImageRepo
-import com.ctodrs.saqrcode.agent.Failover
-import com.ctodrs.saqrcode.agent.FallbackTarget
-import com.ctodrs.saqrcode.agent.HistoryRebuilder
-import com.ctodrs.saqrcode.agent.LlmException
-import com.ctodrs.saqrcode.agent.MemoryBank
-import com.ctodrs.saqrcode.agent.ModelCatalog
-import com.ctodrs.saqrcode.agent.ModelTier
-import com.ctodrs.saqrcode.agent.Msg
-import com.ctodrs.saqrcode.agent.PriceTable
-import com.ctodrs.saqrcode.agent.ProjectIndex
-import com.ctodrs.saqrcode.agent.Providers
-import com.ctodrs.saqrcode.agent.RouteRequest
-import com.ctodrs.saqrcode.agent.RouteTarget
-import com.ctodrs.saqrcode.agent.SessionCodec
-import com.ctodrs.saqrcode.agent.SessionData
-import com.ctodrs.saqrcode.agent.SessionMeta
-import com.ctodrs.saqrcode.agent.SmartRouter
-import com.ctodrs.saqrcode.agent.SpendCap
-import com.ctodrs.saqrcode.agent.ToolCall
-import com.ctodrs.saqrcode.agent.Tools
-import com.ctodrs.saqrcode.agent.Turn
-import com.ctodrs.saqrcode.agent.Usage
-import com.ctodrs.saqrcode.agent.memory.Lessons
-import com.ctodrs.saqrcode.agent.memory.MemoryEngine
-import com.ctodrs.saqrcode.agent.memory.MemoryRecall
-import com.ctodrs.saqrcode.agent.memory.MemorySafety
-import com.ctodrs.saqrcode.agent.memory.SessionMemory
-import com.ctodrs.saqrcode.agent.memory.SessionSummary
+import com.ctodrs.saqrcode.core.agent.AvailableProvider
+import com.ctodrs.saqrcode.core.agent.ChatItem
+import com.ctodrs.saqrcode.core.agent.CostEstimate
+import com.ctodrs.saqrcode.core.agent.DirImageRepo
+import com.ctodrs.saqrcode.core.agent.Failover
+import com.ctodrs.saqrcode.core.agent.FallbackTarget
+import com.ctodrs.saqrcode.core.agent.HistoryRebuilder
+import com.ctodrs.saqrcode.core.agent.MemoryBank
+import com.ctodrs.saqrcode.core.agent.ModelCatalog
+import com.ctodrs.saqrcode.core.agent.ModelTier
+import com.ctodrs.saqrcode.core.agent.PriceTable
+import com.ctodrs.saqrcode.core.agent.ProjectIndex
+import com.ctodrs.saqrcode.core.agent.RouteRequest
+import com.ctodrs.saqrcode.core.agent.RouteTarget
+import com.ctodrs.saqrcode.core.agent.SessionCodec
+import com.ctodrs.saqrcode.core.agent.SessionData
+import com.ctodrs.saqrcode.core.agent.SessionMeta
+import com.ctodrs.saqrcode.core.agent.SmartRouter
+import com.ctodrs.saqrcode.core.agent.SpendCap
+import com.ctodrs.saqrcode.core.agent.Tools
+import com.ctodrs.saqrcode.core.agent.Usage
+import com.ctodrs.saqrcode.core.agent.memory.Lessons
+import com.ctodrs.saqrcode.core.agent.memory.MemoryEngine
+import com.ctodrs.saqrcode.core.agent.memory.MemoryRecall
+import com.ctodrs.saqrcode.core.agent.memory.MemorySafety
+import com.ctodrs.saqrcode.core.agent.memory.SessionMemory
+import com.ctodrs.saqrcode.core.agent.memory.SessionSummary
 import com.ctodrs.saqrcode.data.SecureStore
 import com.ctodrs.saqrcode.data.SettingsStore
+import com.ctodrs.saqrcode.services.ai.LlmException
+import com.ctodrs.saqrcode.services.ai.Msg
+import com.ctodrs.saqrcode.services.ai.Providers
+import com.ctodrs.saqrcode.services.ai.ToolCall
+import com.ctodrs.saqrcode.services.ai.Turn
+import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
@@ -51,7 +52,6 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import java.io.File
 
 /** v0.17 «محرك الذاكرة والموجّه» · Saqr Memory Engine & Model Router (Phase 4). */
 class V017FeaturesTest {
@@ -389,7 +389,7 @@ class V017FeaturesTest {
     }
 
     private fun FalconRouterTierAtLeastMid(m: String) =
-        com.ctodrs.saqrcode.agent.FalconRouter.tierOf(m).rank >= com.ctodrs.saqrcode.agent.FalconRouter.Tier.MID.rank
+        com.ctodrs.saqrcode.core.agent.FalconRouter.tierOf(m).rank >= com.ctodrs.saqrcode.core.agent.FalconRouter.Tier.MID.rank
 
     @Test fun failoverChainPutsTheUserFallbackFirstThenOtherProviders() {
         val chosen = RouteTarget("anthropic", "claude-sonnet-4-5")
