@@ -5,7 +5,7 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.nio.file.Files
-import java.nio.file.Paths
+import java.nio.file.LinkOption
 import java.util.zip.GZIPInputStream
 
 /** Minimal tar(.gz) extractor: ustar, GNU long names, pax path/linkpath, files, dirs, symlinks, hard links. */
@@ -16,11 +16,10 @@ object TarExtractor {
 
     fun extract(input: InputStream, dest: File, onEntry: (String) -> Unit = {}) {
         dest.mkdirs()
-        val destCanon = dest.canonicalPath
         val header = ByteArray(512)
         var longName: String? = null
         var longLink: String? = null
-        val hardLinks = ArrayList<Pair<File, String>>()
+        val hardLinks = ArrayList<Pair<String, String>>()
         while (true) {
             if (!readFully(input, header)) break
             if (header.all { it == 0.toByte() }) break
@@ -47,21 +46,32 @@ object TarExtractor {
 
             name = name.removePrefix("./")
             if (name.isEmpty() || name == ".") { skip(input, size); skipPad(input, size); continue }
-            val out = File(dest, name)
-            if (!out.canonicalPath.startsWith(destCanon) && type != '2') throw IOException("Unsafe tar path: $name")
+            val out = ArchivePathGuard.entry(dest, name)
             onEntry(name)
             when (type) {
-                '5' -> out.mkdirs()
+                '5' -> {
+                    out.parentFile?.mkdirs()
+                    ArchivePathGuard.entry(dest, name)
+                    if (!out.isDirectory && !out.mkdirs()) throw IOException("Could not create tar directory: $name")
+                }
                 '2' -> {
                     out.parentFile?.mkdirs()
-                    out.delete()
-                    runCatching { Files.createSymbolicLink(Paths.get(out.path), Paths.get(link)) }
+                    ArchivePathGuard.entry(dest, name)
+                    val safeTarget = ArchivePathGuard.symbolicLinkTarget(dest, name, link)
+                    if (Files.exists(out.toPath(), LinkOption.NOFOLLOW_LINKS) && !out.delete()) {
+                        throw IOException("Could not replace tar symbolic link: $name")
+                    }
+                    Files.createSymbolicLink(out.toPath(), safeTarget)
                 }
-                '1' -> hardLinks += out to link
+                '1' -> hardLinks += name to link
                 '0', '\u0000', '7' -> {
                     out.parentFile?.mkdirs()
-                    if (Files.isSymbolicLink(out.toPath())) out.delete()
-                    out.outputStream().use { os ->
+                    val safeOut = ArchivePathGuard.entry(dest, name)
+                    if (Files.isSymbolicLink(safeOut.toPath()) && !safeOut.delete()) {
+                        throw IOException("Could not replace tar file: $name")
+                    }
+                    if (safeOut.isDirectory) throw IOException("Tar file collides with a directory: $name")
+                    safeOut.outputStream().use { os ->
                         var remaining = size
                         val buf = ByteArray(64 * 1024)
                         while (remaining > 0) {
@@ -71,16 +81,25 @@ object TarExtractor {
                         }
                     }
                     skipPad(input, size)
-                    applyMode(out, mode)
+                    applyMode(safeOut, mode)
                     continue
                 }
                 else -> {}
             }
             skip(input, size); skipPad(input, size)
         }
-        for ((out, target) in hardLinks) {
-            val src = File(dest, target.removePrefix("./"))
-            if (src.exists()) { out.parentFile?.mkdirs(); src.copyTo(out, overwrite = true); out.setExecutable(src.canExecute(), false) }
+        for ((outName, target) in hardLinks) {
+            val src = ArchivePathGuard.hardLinkTarget(dest, target.removePrefix("./"))
+            if (!src.isFile || Files.isSymbolicLink(src.toPath())) throw IOException("Invalid tar hard link target: $target")
+            val out = ArchivePathGuard.entry(dest, outName)
+            out.parentFile?.mkdirs()
+            val safeOut = ArchivePathGuard.entry(dest, outName)
+            if (Files.isSymbolicLink(safeOut.toPath()) && !safeOut.delete()) {
+                throw IOException("Could not replace tar hard link: $outName")
+            }
+            if (safeOut.isDirectory) throw IOException("Tar hard link collides with a directory: $outName")
+            src.copyTo(safeOut, overwrite = true)
+            safeOut.setExecutable(src.canExecute(), false)
         }
     }
 

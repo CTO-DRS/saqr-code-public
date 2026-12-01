@@ -16,6 +16,7 @@ val keystoreProps = Properties().apply {
 // tokens against it; real distributions must ship the private key. See NOTICE.md.
 val devLicenseKey = "0000000000000000000000000000000000000000000000000000000000000064"
 val licenseKeyHex = keystoreProps.getProperty("licenseKey") ?: devLicenseKey
+val releaseLicenseKey = keystoreProps.getProperty("licenseKey")?.trim().orEmpty()
 
 android {
     namespace = "com.ctodrs.saqrcode"
@@ -48,8 +49,12 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = if (keystoreProps.getProperty("storeFile") != null)
-                signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+            // Never let a release inherit the publicly known development license key or debug signing.
+            buildConfigField(
+                "String", "SAQR_LICENSE_KEY",
+                "\"${releaseLicenseKey.takeIf { it.matches(Regex("[0-9a-fA-F]{64}")) }.orEmpty()}\""
+            )
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -96,6 +101,29 @@ android {
     lint {
         abortOnError = false
         checkReleaseBuilds = false
+    }
+}
+
+tasks.configureEach {
+    if (name == "validateSigningRelease") {
+        doFirst {
+            val required = listOf(
+                "storeFile" to keystoreProps.getProperty("storeFile"),
+                "storePassword" to keystoreProps.getProperty("storePassword"),
+                "keyAlias" to keystoreProps.getProperty("keyAlias"),
+                "keyPassword" to keystoreProps.getProperty("keyPassword"),
+            )
+            val missing = required.filter { it.second.isNullOrBlank() }.map { it.first }
+            if (missing.isNotEmpty()) {
+                throw GradleException("Release signing is not configured; missing: ${missing.joinToString()}")
+            }
+            if (!rootProject.file(keystoreProps.getProperty("storeFile")!!).isFile) {
+                throw GradleException("Release signing storeFile does not exist")
+            }
+            if (!releaseLicenseKey.matches(Regex("[0-9a-fA-F]{64}"))) {
+                throw GradleException("Release licenseKey must be configured as 64 hexadecimal characters")
+            }
+        }
     }
 }
 

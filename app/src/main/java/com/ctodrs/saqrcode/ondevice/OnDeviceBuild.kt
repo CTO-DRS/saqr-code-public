@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
+import com.ctodrs.saqrcode.terminal.ArchivePathGuard
 import com.ctodrs.saqrcode.terminal.LinuxEnv
 import com.ctodrs.saqrcode.terminal.TarExtractor
 import org.json.JSONObject
@@ -525,14 +526,16 @@ class OnDeviceBuild(private val context: Context, val projectDir: File) {
     private fun unzip(zip: File, target: File) {
         java.util.zip.ZipInputStream(zip.inputStream().buffered()).use { z ->
             var e = z.nextEntry
-            val root = target.canonicalPath
             while (e != null) {
-                val f = File(target, e.name)
-                if (!f.canonicalPath.startsWith(root)) error("bad zip entry: " + e.name)
-                if (e.isDirectory) f.mkdirs()
+                val f = ArchivePathGuard.entry(target, e.name)
+                if (e.isDirectory) {
+                    if (!f.exists() && !f.mkdirs() && !f.isDirectory) error("bad zip directory: " + e.name)
+                }
                 else {
                     f.parentFile?.mkdirs()
-                    f.outputStream().use { z.copyTo(it) }
+                    val safeFile = ArchivePathGuard.entry(target, e.name)
+                    if (safeFile.isDirectory) error("zip file collides with a directory: " + e.name)
+                    safeFile.outputStream().use { z.copyTo(it) }
                 }
                 z.closeEntry()
                 e = z.nextEntry
