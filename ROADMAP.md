@@ -131,7 +131,7 @@ Audit basis: grep of every user-visible `message` use in ui/. Only null-message 
 Basis: the agent has one-snippet edit_file only; on weak connections and small models, failed matches and repeated calls are the main cost.
 1. **(0.1.63, shipped) `multi_edit_file`** (atomic, ordered) and indentation-tolerant unique matching in `edit_file`.
 2. **(0.1.64, shipped) `move_file` tool** with the same approval plan (delete plus create), so refactors stop needing delete + write.
-3. **(next) read_file with symbol outline** for large files so the agent reads the part it needs.
+3. **(0.1.88, shipped) read_file with symbol outline** for large files: a truncated read ends with a `line| declaration` map (Kotlin/Java, Python, JS/TS) so the agent picks the right range.
 
 ---
 
@@ -447,6 +447,8 @@ Feasibility notes: Shizuku itself is on Maven Central (dev.rikka.shizuku 13.1.5)
 **0.1.85 from first device screenshot:** cloud_test errored on a lone app.js project (no test setup) and the model ran `apk add` on a Debian machine. Fixed with a syntax-check fallback and a corrected tool description (Debian, apt with sudo, Java absent).
 
 **0.1.85 greeting bug:** "مرحبا" alone made the agent edit files. Fix: SmallTalk gate runs pure-greeting turns with zero tools, plus a conversation-first rule in the system prompt.
+
+**0.1.88 symbol outline (Wave M.3):** truncated read_file results now carry a regex-based symbol map with line numbers (core/agent/SymbolOutline.kt, V0187OutlineTest). No parser, no dependency.
 
 **0.1.87 full feature-first restructure (owner stream, integrated and CI-verified):** the owner restructured the whole app feature-first on the private repo: core/agent (AgentSession split into single-responsibility files), services/*, features/<f>/ui/{screens,sections,components,bars,dialogs,sheets,settings}, designsystem/, shared/, navigation/; feature-owned settings with routes; root ARCHITECTURE.md map. Includes his earlier repairs (release-signing gate, ArchivePathGuard, SecureStore hardening, ArchiveExtractionSecurityTest). Shipped with the AEA adoption docs (CONTRIBUTING.md gates, docs/DECISIONS ADR log). His intermediate ui/features reorg on the mirror is superseded by this layout. Next: reliability pass and diff review polish on the new structure.
 

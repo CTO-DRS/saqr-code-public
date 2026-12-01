@@ -58,7 +58,7 @@ object Tools {
             schema(JSONObject()
                 .put("path", p("string", "Folder relative to project root. Default '.'"))
                 .put("recursive", p("boolean", "List recursively (max 400 entries). Default true")), emptyList())),
-        ToolSpec(READ, "Read a text file. Optionally a 1-based inclusive line range.",
+        ToolSpec(READ, "Read a text file. Optionally a 1-based inclusive line range. When a big file is truncated, the result ends with a symbol outline (line| declaration) so you can pick the right range.",
             schema(JSONObject()
                 .put("path", p("string", "File path relative to project root"))
                 .put("start_line", p("integer", "First line (1-based)"))
@@ -216,7 +216,7 @@ object Tools {
         if (s >= e && lines.isNotEmpty() && !(s == 0 && e == 0)) return "Empty range (file has ${lines.size} lines)"
         val body = lines.subList(s, maxOf(s, e)).mapIndexed { i, l -> "${s + i + 1}| $l" }.joinToString("\n")
         val header = "$path (${lines.size} lines)\n"
-        return header + if (body.length > maxChars) body.take(maxChars) + "\n…[truncated; use start_line/end_line]" else body
+        return header + if (body.length > maxChars) body.take(maxChars) + "\n…[truncated; use start_line/end_line]" + SymbolOutline.render(path, lines) else body
     }
 
     /** Applies an exact replacement; returns new content or throws with a helpful message. */

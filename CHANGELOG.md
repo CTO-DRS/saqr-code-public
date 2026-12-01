@@ -1,5 +1,10 @@
 # Changelog · سجل التغييرات
 
+## [0.1.88] — 2026-12-01 — Symbol outline for big files · مخطط الرموز للملفات الكبيرة
+
+- read_file on a large Kotlin/Java, Python or JS/TS file now ends a truncated result with a symbol outline (line| declaration), so the agent jumps straight to the range it needs instead of guessing start_line/end_line. Pure Kotlin, regex-based, no dependency; covered by V0187OutlineTest.
+- قراءة ملف كبير بلغة Kotlin/Java أو Python أو JS/TS تنهي النتيجة المقتطعة الآن بمخطط رموز (سطر| تعريف)، فيقفز الوكيل مباشرة إلى المقطع المطلوب بدل تخمين نطاق الأسطر. تنفيذ كوتلن خالص بلا اعتماديات مع اختبار V0187OutlineTest.
+
 ## [0.1.87] — 2026-12-01 — Feature-first architecture and release hardening · إعادة هيكلة شاملة وتقوية الإصدار
 
 - The whole app is reorganized feature-first (owner change): packages are now core/agent (the agent engine), services/* (external integrations), features/<feature>/ui/{screens,sections,components,bars,dialogs,sheets,settings}, designsystem/ (theme, icons, base components), shared/ and navigation/. AgentSession is split into single-responsibility files, settings moved into their features, and a full architecture map lives in ARCHITECTURE.md at the repo root. No behavior change.
