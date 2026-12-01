@@ -216,7 +216,7 @@ object Tools {
         if (s >= e && lines.isNotEmpty() && !(s == 0 && e == 0)) return "Empty range (file has ${lines.size} lines)"
         val body = lines.subList(s, maxOf(s, e)).mapIndexed { i, l -> "${s + i + 1}| $l" }.joinToString("\n")
         val header = "$path (${lines.size} lines)\n"
-        return header + if (body.length > maxChars) body.take(maxChars) + "\n…[truncated; use start_line/end_line]" + SymbolOutline.render(path, lines) else body
+        return header + if (body.length > maxChars) body.take(maxChars) + "\n…[truncated; use start_line/end_line]" + SymbolOutline.render(f.name, lines) else body
     }
 
     /** Applies an exact replacement; returns new content or throws with a helpful message. */
