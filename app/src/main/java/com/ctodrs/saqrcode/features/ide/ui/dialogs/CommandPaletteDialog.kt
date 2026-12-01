@@ -53,6 +53,7 @@ import com.ctodrs.saqrcode.designsystem.theme.Saqr
 import com.ctodrs.saqrcode.designsystem.theme.Sp
 import com.ctodrs.saqrcode.features.ide.domain.PaletteItem
 import com.ctodrs.saqrcode.features.ide.domain.PaletteKind
+import com.ctodrs.saqrcode.features.ide.domain.PaletteLogic
 
 /** The command palette dialog: search box + ranked results from [com.ctodrs.saqrcode.features.ide.domain.PaletteLogic]. */
 private fun PaletteKind.icon(): ImageVector = when (this) {
