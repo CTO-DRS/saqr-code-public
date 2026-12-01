@@ -317,7 +317,7 @@ private fun SendButton(running: Boolean, enabled: Boolean, onSend: () -> Unit, o
         }
     } else {
         Box(
-            Modifier.minimumInteractiveComponentSize().size(42.dp).pressable(enabled, onSend).clip(CircleShape)
+            Modifier.minimumInteractiveComponentSize().size(42.dp).pressable(enabled, onClick = onSend).clip(CircleShape)
                 .background(if (enabled) Brush.verticalGradient(listOf(c.accent, Color(0xFF2BA596))) else SolidColor(c.surface3)),
             contentAlignment = Alignment.Center,
         ) { SIcon(Lucide.ArrowUp, size = 20.dp, tint = if (enabled) c.onAccent else c.text3, contentDescription = stringResource(R.string.send)) }

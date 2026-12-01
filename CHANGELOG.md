@@ -4,6 +4,8 @@
 
 - read_file on a large Kotlin/Java, Python or JS/TS file now ends a truncated result with a symbol outline (line| declaration), so the agent jumps straight to the range it needs instead of guessing start_line/end_line. Pure Kotlin, regex-based, no dependency; covered by V0187OutlineTest.
 - قراءة ملف كبير بلغة Kotlin/Java أو Python أو JS/TS تنهي النتيجة المقتطعة الآن بمخطط رموز (سطر| تعريف)، فيقفز الوكيل مباشرة إلى المقطع المطلوب بدل تخمين نطاق الأسطر. تنفيذ كوتلن خالص بلا اعتماديات مع اختبار V0187OutlineTest.
+- One button family in the design system: SaqrButton (Primary, Secondary, Text, Sheet, SheetPrimary) and SaqrIconButton (Glass, Ghost, Bar, Header, Tool), each Small or Medium, replace the five base buttons and the ten per-feature button wrappers. Same look and labels; every button now announces as a button to TalkBack.
+- عائلة أزرار واحدة في نظام التصميم: SaqrButton وSaqrIconButton بمتغيّرات وحجمين بدل الأزرار الأساسية الخمسة وعشرة أغلفة أزرار داخل الميزات. الشكل والتسميات كما هي، وكل زر يُعلن الآن كزر لقارئ الشاشة.
 
 ## [0.1.87] — 2026-12-01 — Feature-first architecture and release hardening · إعادة هيكلة شاملة وتقوية الإصدار
 

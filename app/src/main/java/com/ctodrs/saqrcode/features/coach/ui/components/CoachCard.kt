@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.core.agent.CoachSnapshot
 import com.ctodrs.saqrcode.core.agent.SaqrCoach
-import com.ctodrs.saqrcode.designsystem.components.GhostButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrCard
 import com.ctodrs.saqrcode.designsystem.components.SaqrSheet
 import com.ctodrs.saqrcode.designsystem.components.Tag

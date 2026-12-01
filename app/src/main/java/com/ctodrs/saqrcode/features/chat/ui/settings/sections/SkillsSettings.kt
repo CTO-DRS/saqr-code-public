@@ -57,7 +57,6 @@ import com.ctodrs.saqrcode.core.agent.skills.SkillSource
 import com.ctodrs.saqrcode.data.GalleryEntry
 import com.ctodrs.saqrcode.data.GalleryKit
 import com.ctodrs.saqrcode.data.SettingsStore
-import com.ctodrs.saqrcode.designsystem.components.GhostButton
 import com.ctodrs.saqrcode.designsystem.components.ListRow
 import com.ctodrs.saqrcode.designsystem.components.RowDivider
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
@@ -65,6 +64,8 @@ import com.ctodrs.saqrcode.designsystem.components.SaqrSheet
 import com.ctodrs.saqrcode.designsystem.components.SaqrSwitch
 import com.ctodrs.saqrcode.designsystem.components.Segmented
 import com.ctodrs.saqrcode.designsystem.components.Tag
+import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Radius
@@ -387,16 +388,16 @@ fun SkillsSheet(ui: SkillsUi, onDismiss: () -> Unit) {
                 SkillRow(s, arabic, galleryNewer(s) != null, onOpen = { detailId = s.skill.id }, onEnabled = { ui.onEnabled(s.skill.id, it) })
             }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Sp.sm)) {
-                GhostButton(stringResource(R.string.skills_import_file), { picker.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }, icon = Lucide.Upload)
-                GhostButton(stringResource(R.string.skills_export_all), {
+                SaqrButton(stringResource(R.string.skills_import_file), { picker.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }, icon = Lucide.Upload, variant = ButtonVariant.Text)
+                SaqrButton(stringResource(R.string.skills_export_all), {
                     val ex = SkillManager.exportBundle(ui.installed)
                     if (ex == null) toastOf(ctx, R.string.skills_nothing_to_export)
                     else {
                         android.widget.Toast.makeText(ctx, ctx.getString(R.string.skills_exported_n, ex.exported, ex.skippedPrivate), android.widget.Toast.LENGTH_SHORT).show()
                         shareText(ctx, "saqr-skills.saqrpack", ex.json)
                     }
-                }, icon = Lucide.ArrowUpFromLine)
-                GhostButton(stringResource(R.string.skills_new), { creating = true }, icon = Lucide.Plus)
+                }, icon = Lucide.ArrowUpFromLine, variant = ButtonVariant.Text)
+                SaqrButton(stringResource(R.string.skills_new), { creating = true }, icon = Lucide.Plus, variant = ButtonVariant.Text)
             }
         }
     }
@@ -540,12 +541,12 @@ private fun SkillDetails(
                     SaqrSwitch(s.private) { ui.onPrivate(k.id, it) }
                 }
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Sp.sm)) {
-                    if (newer != null) GhostButton(stringResource(R.string.skills_update), {
+                    if (newer != null) SaqrButton(stringResource(R.string.skills_update), {
                         installer.install(newer.packJson, SkillSource.GALLERY, newer.sha256)
-                    }, icon = Lucide.RefreshCw)
-                    GhostButton(stringResource(R.string.skills_share), { doExport("share", false) }, icon = Lucide.ArrowUpFromLine)
-                    GhostButton(stringResource(R.string.skills_save_file), { doExport("save", false) }, icon = Lucide.Save)
-                    GhostButton(stringResource(R.string.delete), { confirmDelete = true }, icon = Lucide.Trash2)
+                    }, icon = Lucide.RefreshCw, variant = ButtonVariant.Text)
+                    SaqrButton(stringResource(R.string.skills_share), { doExport("share", false) }, icon = Lucide.ArrowUpFromLine, variant = ButtonVariant.Text)
+                    SaqrButton(stringResource(R.string.skills_save_file), { doExport("save", false) }, icon = Lucide.Save, variant = ButtonVariant.Text)
+                    SaqrButton(stringResource(R.string.delete), { confirmDelete = true }, icon = Lucide.Trash2, variant = ButtonVariant.Text)
                 }
             }
         },

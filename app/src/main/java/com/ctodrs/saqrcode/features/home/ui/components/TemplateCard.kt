@@ -54,8 +54,6 @@ import com.ctodrs.saqrcode.data.SaqrPack
 import com.ctodrs.saqrcode.data.SaqrPackCodec
 import com.ctodrs.saqrcode.data.Template
 import com.ctodrs.saqrcode.designsystem.components.FalconMark
-import com.ctodrs.saqrcode.designsystem.components.GlassIconButton
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrCard
 import com.ctodrs.saqrcode.designsystem.components.SectionLabel
 import com.ctodrs.saqrcode.designsystem.components.latinDigits

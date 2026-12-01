@@ -32,9 +32,9 @@ import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.data.SaqrPack
 import com.ctodrs.saqrcode.data.Template
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrCard
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.components.pressable
 import com.ctodrs.saqrcode.designsystem.icons.FileTypeIcon
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
@@ -81,7 +81,7 @@ fun CreateProjectDialog(initial: Template, onDismiss: () -> Unit, onCreate: (Str
             }
         },
         confirmButton = {
-            PrimaryButton(stringResource(R.string.create), enabled = name.isNotBlank(), onClick = { onCreate(name, tpl).onFailure { error = errorLine(it) } })
+            SaqrButton(stringResource(R.string.create), enabled = name.isNotBlank(), onClick = { onCreate(name, tpl).onFailure { error = errorLine(it) } })
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = c.text2) } },
     )
@@ -114,7 +114,7 @@ fun CreatePackDialog(pack: SaqrPack, onDismiss: () -> Unit, onCreate: (String, S
             }
         },
         confirmButton = {
-            PrimaryButton(stringResource(R.string.create), enabled = name.isNotBlank(), onClick = { onCreate(name, pack).onFailure { error = errorLine(it) } })
+            SaqrButton(stringResource(R.string.create), enabled = name.isNotBlank(), onClick = { onCreate(name, pack).onFailure { error = errorLine(it) } })
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = c.text2) } },
     )

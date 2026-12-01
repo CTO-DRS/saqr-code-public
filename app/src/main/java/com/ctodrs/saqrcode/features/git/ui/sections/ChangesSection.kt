@@ -65,11 +65,10 @@ import com.ctodrs.saqrcode.SaqrApp
 import com.ctodrs.saqrcode.designsystem.components.Chip
 import com.ctodrs.saqrcode.designsystem.components.DiffChip
 import com.ctodrs.saqrcode.designsystem.components.EmptyState
-import com.ctodrs.saqrcode.designsystem.components.GhostButton
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
-import com.ctodrs.saqrcode.designsystem.components.SecondaryButton
 import com.ctodrs.saqrcode.designsystem.components.Segmented
 import com.ctodrs.saqrcode.designsystem.components.Spinner
+import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.components.latinDigits
 import com.ctodrs.saqrcode.designsystem.components.pressable
 import com.ctodrs.saqrcode.designsystem.icons.FileTypeIcon
@@ -129,7 +128,7 @@ internal fun ChangesList(state: GitUiState, a: GitActions) {
             }
             item("gi") {
                 Row(Modifier.fillMaxWidth().padding(top = Sp.sm), horizontalArrangement = Arrangement.End) {
-                    GhostButton(".gitignore", a.onEditGitignore, icon = Lucide.Filter, tint = c.text2)
+                    SaqrButton(".gitignore", a.onEditGitignore, icon = Lucide.Filter, tint = c.text2, variant = ButtonVariant.Text)
                 }
             }
         }
@@ -154,7 +153,7 @@ private fun ConflictBanner(s: GitStatus, a: GitActions) {
             Text(stringResource(R.string.git_conflicts_title, s.conflicts.size.toString()), style = Saqr.type.label.copy(fontWeight = FontWeight.SemiBold), color = c.text1)
             Text(stringResource(R.string.git_conflicts_body), style = Saqr.type.caption, color = c.text2)
         }
-        if (s.merging) GhostButton(stringResource(R.string.git_abort_merge), a.onAbortMerge, tint = c.danger)
+        if (s.merging) SaqrButton(stringResource(R.string.git_abort_merge), a.onAbortMerge, tint = c.danger, variant = ButtonVariant.Text)
     }
 }
 @Composable
@@ -167,7 +166,7 @@ private fun SectionHeader(title: String, n: Int, action: String, onAction: () ->
             Text(n.toString(), style = Saqr.type.monoMicro, color = c.text2)
         }
         Spacer(Modifier.weight(1f))
-        GhostButton(action, onAction)
+        SaqrButton(action, onAction, variant = ButtonVariant.Text)
     }
 }
 @Composable
@@ -267,10 +266,10 @@ private fun CommitBox(
                 if (identity.isNotBlank()) Text(identity, style = Saqr.type.monoMicro, color = c.text3, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (canPush) {
-                SecondaryButton(stringResource(R.string.git_commit_push), { onCommit(true) }, enabled = can, icon = Lucide.ArrowUpFromLine)
+                SaqrButton(stringResource(R.string.git_commit_push), { onCommit(true) }, enabled = can, icon = Lucide.ArrowUpFromLine, variant = ButtonVariant.Secondary)
                 Spacer(Modifier.width(Sp.sm))
             }
-            PrimaryButton(stringResource(R.string.git_commit_n, count.toString()), { onCommit(false) }, enabled = can, icon = Lucide.GitCommitHorizontal)
+            SaqrButton(stringResource(R.string.git_commit_n, count.toString()), { onCommit(false) }, enabled = can, icon = Lucide.GitCommitHorizontal)
         }
     }
 }

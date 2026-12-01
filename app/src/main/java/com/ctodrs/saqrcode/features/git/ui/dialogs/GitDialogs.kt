@@ -53,11 +53,12 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.designsystem.components.DiffChip
-import com.ctodrs.saqrcode.designsystem.components.GhostButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
 import com.ctodrs.saqrcode.designsystem.components.SaqrSwitch
 import com.ctodrs.saqrcode.designsystem.components.Segmented
 import com.ctodrs.saqrcode.designsystem.components.Spinner
+import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.FileTypeIcon
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
@@ -270,8 +271,8 @@ fun PrDetailDialog(pr: PrInfo, ctl: GitController, onDismiss: () -> Unit, onMerg
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(Sp.sm)) {
-                    GhostButton(stringResource(R.string.git_pr_view_changes), onViewDiff, icon = Lucide.FileDiff)
-                    GhostButton(stringResource(R.string.git_pr_open_github), onOpenLink, icon = Lucide.ExternalLink)
+                    SaqrButton(stringResource(R.string.git_pr_view_changes), onViewDiff, icon = Lucide.FileDiff, variant = ButtonVariant.Text)
+                    SaqrButton(stringResource(R.string.git_pr_open_github), onOpenLink, icon = Lucide.ExternalLink, variant = ButtonVariant.Text)
                 }
             }
         },
@@ -336,8 +337,8 @@ fun ConflictDialog(path: String, text: String, onDismiss: () -> Unit, onApply: (
         text = {
             Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Sp.md)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(Sp.sm)) {
-                    GhostButton(stringResource(R.string.conflict_all_mine), { for (i in choices.indices) choices[i] = com.ctodrs.saqrcode.services.git.ConflictResolver.Choice.OURS })
-                    GhostButton(stringResource(R.string.conflict_all_theirs), { for (i in choices.indices) choices[i] = com.ctodrs.saqrcode.services.git.ConflictResolver.Choice.THEIRS })
+                    SaqrButton(stringResource(R.string.conflict_all_mine), { for (i in choices.indices) choices[i] = com.ctodrs.saqrcode.services.git.ConflictResolver.Choice.OURS }, variant = ButtonVariant.Text)
+                    SaqrButton(stringResource(R.string.conflict_all_theirs), { for (i in choices.indices) choices[i] = com.ctodrs.saqrcode.services.git.ConflictResolver.Choice.THEIRS }, variant = ButtonVariant.Text)
                 }
                 hunks.forEachIndexed { i, h ->
                     val shape = RoundedCornerShape(Radius.md)

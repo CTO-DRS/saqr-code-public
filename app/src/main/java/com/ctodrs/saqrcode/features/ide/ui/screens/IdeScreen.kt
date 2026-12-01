@@ -62,7 +62,6 @@ import com.ctodrs.saqrcode.core.agent.StackDetector
 import com.ctodrs.saqrcode.core.agent.Tools
 import com.ctodrs.saqrcode.core.agent.Usage
 import com.ctodrs.saqrcode.core.agent.Vision
-import com.ctodrs.saqrcode.designsystem.components.PillIcon
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Radius

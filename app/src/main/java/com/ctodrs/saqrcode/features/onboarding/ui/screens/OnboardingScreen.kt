@@ -40,8 +40,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.designsystem.components.FalconMark
-import com.ctodrs.saqrcode.designsystem.components.GhostButton
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
+import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.FileTypeIcon
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.ProviderBadge
@@ -75,7 +75,7 @@ fun OnboardingScreen(onDone: (openSettings: Boolean) -> Unit, initialPage: Int =
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = Sp.sm, vertical = Sp.xs), verticalAlignment = Alignment.CenterVertically) {
                 Spacer(Modifier.weight(1f))
-                GhostButton(stringResource(R.string.skip), { onDone(false) }, tint = c.text2)
+                SaqrButton(stringResource(R.string.skip), { onDone(false) }, tint = c.text2, variant = ButtonVariant.Text)
             }
             HorizontalPager(pager, Modifier.weight(1f)) { i ->
                 val p = pages[i]
@@ -95,7 +95,7 @@ fun OnboardingScreen(onDone: (openSettings: Boolean) -> Unit, initialPage: Int =
                 }
             }
             val last = pager.currentPage == pages.lastIndex
-            PrimaryButton(
+            SaqrButton(
                 stringResource(if (last) R.string.onb_start else R.string.next),
                 onClick = { if (last) onDone(true) else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = Sp.xxl).heightIn(min = 54.dp),

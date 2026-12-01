@@ -36,13 +36,13 @@ fun BatteryDialog(onDismiss: () -> Unit) {
                 Text(stringResource(R.string.battery_body), style = Saqr.type.body, color = c.text1)
                 Text(stringResource(R.string.battery_oem), style = Saqr.type.bodySmall, color = c.text2)
                 Row(Modifier.fillMaxWidth().padding(top = Sp.xs), horizontalArrangement = Arrangement.spacedBy(Sp.sm)) {
-                    com.ctodrs.saqrcode.designsystem.components.SecondaryButton(stringResource(R.string.battery_settings), {
+                    com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton(stringResource(R.string.battery_settings), {
                         runCatching {
                             ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                                 android.net.Uri.parse("package:" + ctx.packageName)))
                         }
                         onDismiss()
-                    }, Modifier.weight(1f))
+                    }, Modifier.weight(1f), variant = com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant.Secondary)
                 }
             }
         },
