@@ -60,6 +60,7 @@ import com.ctodrs.saqrcode.features.chat.ui.components.ImageAction
 import com.ctodrs.saqrcode.features.chat.ui.components.PendingImagesStrip
 import com.ctodrs.saqrcode.features.chat.ui.sheets.PromptLibrarySheet
 
+import androidx.compose.ui.focus.onFocusChanged
 @Composable
 internal fun Composer(
     state: ChatUiState, input: String, onInput: (String) -> Unit, onSend: () -> Unit, onStop: () -> Unit,
@@ -74,15 +75,18 @@ internal fun Composer(
     if (library) PromptLibrarySheet(state.customCommands, { cmd -> library = false; onInput(PromptLibrary.insertion(cmd)) }, { library = false })
     val shape = RoundedCornerShape(Radius.xxl)
     var attach by remember { mutableStateOf(false) }
+    var focused by remember { mutableStateOf(false) }
+    val edge = if (focused) c.accent.copy(alpha = 0.55f) else c.borderStrong.copy(alpha = 0.7f)
     Column(
         Modifier.fillMaxWidth().navigationBarsPadding().padding(start = Sp.md, end = Sp.md, bottom = Sp.md, top = Sp.xs)
-            .clip(shape).background(c.surface1).border(1.dp, c.borderStrong.copy(alpha = 0.7f), shape)
+            .clip(shape).background(c.surface1).border(1.dp, edge, shape)
             .padding(start = Sp.md, end = Sp.md, top = Sp.md, bottom = Sp.sm),
     ) {
         if (state.pendingImages.isNotEmpty()) PendingImagesStrip(state.pendingImages, state.imageToCode, onRemoveImage)
         BasicTextField(
             input, onInput,
             Modifier.fillMaxWidth().heightIn(min = 30.dp, max = 168.dp).padding(horizontal = Sp.xs)
+                .onFocusChanged { focused = it.isFocused }
                 .chatKeys(state.running, (input.isNotBlank() || state.pendingImages.isNotEmpty()) && state.ready, onSend, onStop),
             textStyle = Saqr.type.body.copy(color = c.text1, textDirection = TextDirection.Content),
             cursorBrush = SolidColor(c.accent), maxLines = 7,

@@ -50,7 +50,6 @@ import com.ctodrs.saqrcode.core.agent.Diff
 import com.ctodrs.saqrcode.core.agent.FileChange
 import com.ctodrs.saqrcode.core.agent.Tools
 import com.ctodrs.saqrcode.designsystem.components.DiffChip
-import com.ctodrs.saqrcode.designsystem.components.Spinner
 import com.ctodrs.saqrcode.designsystem.components.Status
 import com.ctodrs.saqrcode.designsystem.components.StatusIcon
 import com.ctodrs.saqrcode.designsystem.components.shimmer
@@ -68,7 +67,7 @@ import com.ctodrs.saqrcode.features.chat.presentation.formatDuration
 fun WorkingRow(modifier: Modifier = Modifier) {
     val c = Saqr.colors
     Row(modifier.padding(vertical = Sp.xs), verticalAlignment = Alignment.CenterVertically) {
-        Spinner(14.dp, c.accent, 1.8.dp)
+        TypingDots()
         Spacer(Modifier.width(Sp.sm + 2.dp))
         Text(stringResource(R.string.thinking), style = Saqr.type.bodySmall.copy(fontWeight = FontWeight.Medium), color = c.text2, modifier = Modifier.shimmer())
     }

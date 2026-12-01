@@ -1306,4 +1306,17 @@
     <string name="privacy_policy_desc">What Saqr Code stores and what it never sends</string>
     <string name="settings_terminal_desc">Terminal font size</string>
     <string name="terminal_font">Terminal font size</string>
+    <string name="starter_build_title">Build an app</string>
+    <string name="starter_build_hint">A screen, a page or a small tool from scratch</string>
+    <string name="starter_build_prompt">"Build me "</string>
+    <string name="starter_fix_title">Fix a bug</string>
+    <string name="starter_fix_hint">Paste the error and I will trace it</string>
+    <string name="starter_fix_prompt">"Fix this error: "</string>
+    <string name="starter_explain_title">Explain the code</string>
+    <string name="starter_explain_hint">How a file or the whole project works</string>
+    <string name="starter_explain_prompt">"Explain how this project works, starting with "</string>
+    <string name="starter_tests_title">Write tests</string>
+    <string name="starter_tests_hint">Cover a function and run them</string>
+    <string name="starter_tests_prompt">"Write tests for "</string>
+    <string name="scroll_to_latest">Jump to the latest message</string>
 </resources>
