@@ -62,6 +62,20 @@ class V0169SettingsHubTest {
         assertNull(paneSettingsKey(Pane.PREVIEW))
     }
 
+    @Test fun paletteSettingsOpenTheirFeaturePage() {
+        val entries = com.ctodrs.saqrcode.features.ide.domain.PaletteLogic.settingsEntries
+        entries.filter { it.key.isNotBlank() }.forEach { assertTrue(it.title, it.key in SettingsKeys.all) }
+        assertEquals(SettingsKeys.LANGUAGE, entries.first { it.title == "اللغة" }.key)
+        assertEquals(SettingsKeys.AI_TOOLS, entries.first { it.title == "خوادم MCP" }.key)
+        assertEquals(SettingsKeys.TERMINAL, entries.first { it.title == "إعدادات الطرفية" }.key)
+    }
+
+    @Test fun languageIndexFollowsTheLocaleTag() {
+        assertEquals(0, com.ctodrs.saqrcode.features.settings.ui.screens.languageIndex(""))
+        assertEquals(1, com.ctodrs.saqrcode.features.settings.ui.screens.languageIndex("ar-SA"))
+        assertEquals(2, com.ctodrs.saqrcode.features.settings.ui.screens.languageIndex("en"))
+    }
+
     @Test fun settingsPageRoutesRoundTripAndStack() {
         val r = Routes.settingsPage(SettingsKeys.AI_TOOLS)
         assertEquals("settings:ai/tools", r)

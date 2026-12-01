@@ -96,10 +96,10 @@ import com.ctodrs.saqrcode.features.ide.ui.dialogs.DuelDialog
 import com.ctodrs.saqrcode.features.ide.ui.dialogs.RulesDialog
 import com.ctodrs.saqrcode.features.terminal.ui.screens.TerminalPane
 import com.ctodrs.saqrcode.services.ai.Providers
-import com.ctodrs.saqrcode.shared.components.BatteryDialog
-import com.ctodrs.saqrcode.shared.components.CommandPaletteDialog
-import com.ctodrs.saqrcode.shared.components.PaletteKind
-import com.ctodrs.saqrcode.shared.components.PaletteLogic
+import com.ctodrs.saqrcode.designsystem.components.BatteryDialog
+import com.ctodrs.saqrcode.features.ide.ui.dialogs.CommandPaletteDialog
+import com.ctodrs.saqrcode.features.ide.domain.PaletteKind
+import com.ctodrs.saqrcode.features.ide.domain.PaletteLogic
 import com.ctodrs.saqrcode.shared.settings.SettingsKeys
 import com.ctodrs.saqrcode.shared.util.toast
 import kotlinx.coroutines.Dispatchers
@@ -288,5 +288,6 @@ fun IdeScreen(
         ws, st, ideVoice,
         askRestore = { askRestore(it) }, sendWithImages = { text, withImages -> sendWithImages(text, withImages) },
         submit = { submit(it) }, beforeFirstBackgroundRun = { beforeFirstBackgroundRun() }, onSettings = onSettings,
+        onFeatureSettings = onFeatureSettings,
     )
 }

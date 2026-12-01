@@ -1,4 +1,4 @@
-package com.ctodrs.saqrcode.shared.util
+package com.ctodrs.saqrcode.features.developer.domain
 
 /**
  * Minimal on-device QR encoder: byte mode, error correction M, versions 1..9 (up to 180 bytes), best of 8 masks.

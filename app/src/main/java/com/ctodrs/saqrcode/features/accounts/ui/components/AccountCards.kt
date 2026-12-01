@@ -71,7 +71,7 @@ import com.ctodrs.saqrcode.features.accounts.ui.screens.AccountsUi
 import com.ctodrs.saqrcode.features.accounts.ui.screens.GITHUB_NEW_TOKEN_URL
 import com.ctodrs.saqrcode.services.git.GitHubApi
 import com.ctodrs.saqrcode.services.git.Redact
-import com.ctodrs.saqrcode.shared.components.errorLine
+import com.ctodrs.saqrcode.designsystem.components.errorLine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

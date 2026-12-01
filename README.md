@@ -484,7 +484,7 @@ services/       Integrations: ai (LlmClient, providers), mcp, web, git (JGit + f
                 device, ondevice (on-device builds), terminal (proot Linux), billing, payments, ci
 data/           SecureStore, SettingsStore, projects, accounts, templates, sync, backup
 designsystem/   "Falcon" theme (Color, Type, Dimens), icons, base components, layout
-shared/         App-wide shared components and pure utilities
+shared/         SettingsKeys (settings routes contract) and toast
 service/        Android components: foreground service, tile, widget, receivers, notifications
 ```
 Full map and layer rules: [ARCHITECTURE.md](ARCHITECTURE.md).

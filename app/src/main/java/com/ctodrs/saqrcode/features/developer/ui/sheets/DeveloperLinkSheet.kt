@@ -69,7 +69,7 @@ import com.ctodrs.saqrcode.features.developer.ui.components.DeveloperLinks
 import com.ctodrs.saqrcode.features.developer.ui.components.iconFor
 import com.ctodrs.saqrcode.features.developer.ui.components.labelFor
 import com.ctodrs.saqrcode.features.developer.ui.components.labelOf
-import com.ctodrs.saqrcode.shared.util.QrCode
+import com.ctodrs.saqrcode.features.developer.domain.QrCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

@@ -1,4 +1,4 @@
-package com.ctodrs.saqrcode.shared.components
+package com.ctodrs.saqrcode.designsystem.components
 
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
