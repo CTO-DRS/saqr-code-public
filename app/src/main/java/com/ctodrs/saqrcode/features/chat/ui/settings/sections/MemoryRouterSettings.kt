@@ -21,11 +21,11 @@ import com.ctodrs.saqrcode.data.SettingsStore
 import com.ctodrs.saqrcode.designsystem.components.Group
 import com.ctodrs.saqrcode.designsystem.components.LabeledIcon
 import com.ctodrs.saqrcode.designsystem.components.ListRow
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.RowDivider
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
 import com.ctodrs.saqrcode.designsystem.components.SaqrSwitch
 import com.ctodrs.saqrcode.designsystem.components.SectionLabel
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
 import com.ctodrs.saqrcode.designsystem.theme.Sp
@@ -107,7 +107,7 @@ private fun NumbersEditor(ui: MemoryRouterUi) {
         SaqrField(daily, { daily = it.filter { ch -> ch.isDigit() || ch == '.' }.take(8); saved = false }, label = stringResource(R.string.daily_spend_cap), mono = true, keyboard = dec)
         SaqrField(monthly, { monthly = it.filter { ch -> ch.isDigit() || ch == '.' }.take(8); saved = false }, label = stringResource(R.string.monthly_spend_cap), mono = true, keyboard = dec)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            PrimaryButton(stringResource(R.string.save), {
+            SaqrButton(stringResource(R.string.save), {
                 ui.onNumbers(
                     (k.toIntOrNull() ?: MemoryRecall.DEFAULT_K).coerceIn(MemoryRecall.MIN_K, MemoryRecall.MAX_K),
                     (daily.toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0),

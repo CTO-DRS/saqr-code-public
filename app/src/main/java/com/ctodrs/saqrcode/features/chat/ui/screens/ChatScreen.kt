@@ -37,8 +37,8 @@ import com.ctodrs.saqrcode.core.agent.QuickReplies
 import com.ctodrs.saqrcode.core.agent.SlashCommand
 import com.ctodrs.saqrcode.core.agent.SlashCommands
 import com.ctodrs.saqrcode.designsystem.components.EmptyState
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.Status
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
 import com.ctodrs.saqrcode.designsystem.theme.Sp
@@ -105,7 +105,7 @@ fun ChatContent(
                     EmptyState(
                         title = stringResource(if (state.ready) R.string.agent_empty_title else R.string.no_provider_title),
                         body = stringResource(if (state.ready) R.string.agent_empty else R.string.no_provider),
-                        action = if (state.ready) null else ({ PrimaryButton(stringResource(R.string.open_settings), onManageProviders, icon = Lucide.KeyRound) }),
+                        action = if (state.ready) null else ({ SaqrButton(stringResource(R.string.open_settings), onManageProviders, icon = Lucide.KeyRound) }),
                     )
                 }
             } else {

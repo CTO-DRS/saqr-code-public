@@ -136,3 +136,16 @@ val NightSaqr = SaqrColors(
     glass = Color(0xE60E1013),
     scrim = Color(0xFF000000),
 )
+
+/**
+ * Button colours that do not come from the theme pack: the warm shade the primary gradient blends toward, and the
+ * developer sheet palette (always drawn on its own dark indigo surface, so it is fixed in every theme).
+ */
+object ButtonPalette {
+    val primaryShade = Color(0xFFC98F2A)
+    val sheetPrimaryStart = Color(0xFF6366F1)
+    val sheetPrimaryEnd = Color(0xFF8B5CF6)
+    val sheetFill = Color(0x1AFFFFFF)
+    val sheetBorder = Color(0x33FFFFFF)
+    val sheetContent = Color.White
+}

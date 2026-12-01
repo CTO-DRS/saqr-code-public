@@ -54,10 +54,9 @@ import com.ctodrs.saqrcode.data.SaqrPack
 import com.ctodrs.saqrcode.data.SaqrPackCodec
 import com.ctodrs.saqrcode.data.Template
 import com.ctodrs.saqrcode.designsystem.components.FalconMark
-import com.ctodrs.saqrcode.designsystem.components.GlassIconButton
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrCard
 import com.ctodrs.saqrcode.designsystem.components.SectionLabel
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrIconButton
 import com.ctodrs.saqrcode.designsystem.components.latinDigits
 import com.ctodrs.saqrcode.designsystem.icons.FileTypeIcon
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
@@ -212,9 +211,9 @@ fun HomeContent(
                     Text(stringResource(R.string.app_name), style = Saqr.type.title2.copy(fontWeight = FontWeight.Bold), color = c.text1)
                     Text(stringResource(R.string.tagline), style = Saqr.type.caption, color = c.text2, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                GlassIconButton(Lucide.Star, stringResource(R.string.paywall_title), onPaywall)
+                SaqrIconButton(Lucide.Star, stringResource(R.string.paywall_title), onPaywall)
                 Spacer(Modifier.width(Sp.sm))
-                GlassIconButton(Lucide.Settings, stringResource(R.string.settings), onSettings)
+                SaqrIconButton(Lucide.Settings, stringResource(R.string.settings), onSettings)
             }
         }
         item { Hero(onNew = { onCreate(null) }) }

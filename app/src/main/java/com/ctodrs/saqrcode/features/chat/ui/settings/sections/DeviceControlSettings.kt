@@ -16,9 +16,9 @@ import androidx.compose.ui.res.stringResource
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.designsystem.components.Group
 import com.ctodrs.saqrcode.designsystem.components.ListRow
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.RowDivider
-import com.ctodrs.saqrcode.designsystem.components.SecondaryButton
+import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
 import com.ctodrs.saqrcode.designsystem.theme.Sp
@@ -74,12 +74,12 @@ internal fun DeviceControlSection() {
     }
     Group {
         Column(Modifier.padding(Sp.lg), verticalArrangement = Arrangement.spacedBy(Sp.sm)) {
-            if (shizuku == ShizukuState.NEEDS_PERMISSION) PrimaryButton(stringResource(R.string.device_grant), { ShizukuProbe.requestPermission() })
-            SecondaryButton(stringResource(R.string.device_recheck), {
+            if (shizuku == ShizukuState.NEEDS_PERMISSION) SaqrButton(stringResource(R.string.device_grant), { ShizukuProbe.requestPermission() })
+            SaqrButton(stringResource(R.string.device_recheck), {
                 shizuku = ShizukuProbe.state(ctx)
                 scope.launch { root = RootEngine().available() }
-            })
-            SecondaryButton(stringResource(R.string.device_check_crashes), {
+            }, variant = ButtonVariant.Secondary)
+            SaqrButton(stringResource(R.string.device_check_crashes), {
                 if (!busy) scope.launch {
                     busy = true
                     val ce = CommandEngine(listOf(ShizukuEngine(ctx), LocalShellEngine()), audit) { _, _ -> false }
@@ -88,8 +88,8 @@ internal fun DeviceControlSection() {
                     recent = audit.entries(8)
                     busy = false
                 }
-            })
-            SecondaryButton(stringResource(R.string.device_list_apps), {
+            }, variant = ButtonVariant.Secondary)
+            SaqrButton(stringResource(R.string.device_list_apps), {
                 if (!busy) scope.launch {
                     busy = true
                     val ce = CommandEngine(listOf(ShizukuEngine(ctx), LocalShellEngine()), audit) { _, _ -> false }
@@ -98,9 +98,9 @@ internal fun DeviceControlSection() {
                     recent = audit.entries(8)
                     busy = false
                 }
-            })
+            }, variant = ButtonVariant.Secondary)
             if (crashText.isNotEmpty()) Text(crashText, style = Saqr.type.caption, color = Saqr.colors.text2)
-            PrimaryButton(stringResource(R.string.device_run_diag), {
+            SaqrButton(stringResource(R.string.device_run_diag), {
                 if (!busy) scope.launch {
                     busy = true
                     val ce = CommandEngine(listOf(ShizukuEngine(ctx), LocalShellEngine()), audit) { _, _ -> false } // diagnostics are SAFE only: nothing to confirm

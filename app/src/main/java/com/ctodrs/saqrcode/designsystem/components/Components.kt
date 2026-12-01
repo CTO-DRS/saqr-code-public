@@ -32,11 +32,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -65,7 +63,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
-import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Motion
 import com.ctodrs.saqrcode.designsystem.theme.Radius
@@ -74,13 +71,22 @@ import com.ctodrs.saqrcode.designsystem.theme.Sp
 
 // ---------------------------------------------------------------- interaction
 
-/** Gentle press-down scale used by every tappable surface. */
-fun Modifier.pressable(enabled: Boolean = true, onClick: () -> Unit): Modifier = composed {
+/** Gentle press-down scale used by every tappable surface; [role] / [onClickLabel] feed TalkBack. */
+fun Modifier.pressable(
+    enabled: Boolean = true,
+    role: androidx.compose.ui.semantics.Role? = null,
+    onClickLabel: String? = null,
+    onClick: () -> Unit,
+): Modifier = composed {
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val haptics = com.ctodrs.saqrcode.designsystem.theme.rememberSaqrHaptics()
     val s by animateFloatAsState(if (pressed) 0.96f else 1f, tween(Motion.fast, easing = Motion.standard), label = "press")
-    this.scale(s).clickable(interactionSource = src, indication = androidx.compose.material3.ripple(), enabled = enabled, onClick = { haptics.perform(com.ctodrs.saqrcode.designsystem.theme.HapticKind.TICK); onClick() })
+    this.scale(s).clickable(
+        interactionSource = src, indication = androidx.compose.material3.ripple(), enabled = enabled,
+        onClickLabel = onClickLabel, role = role,
+        onClick = { haptics.perform(com.ctodrs.saqrcode.designsystem.theme.HapticKind.TICK); onClick() },
+    )
 }
 
 /** Moving highlight used while content is streaming / loading. */
@@ -122,19 +128,6 @@ fun SaqrCard(
     ) { content() }
 }
 
-/** Circular glass button used in floating bars. */
-@Composable
-fun GlassIconButton(icon: ImageVector, contentDescription: String?, onClick: () -> Unit, modifier: Modifier = Modifier,
-                    active: Boolean = false, size: Dp = 44.dp) {
-    val c = Saqr.colors
-    Box(
-        modifier.size(size).pressable(onClick = onClick).clip(CircleShape)
-            .background(if (active) c.accentSoft else c.glass)
-            .border(1.dp, if (active) c.accent.copy(alpha = 0.45f) else c.border, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) { SIcon(icon, size = 20.dp, tint = if (active) c.accentText else c.text1, contentDescription = contentDescription) }
-}
-
 /** Pill container with glass background for grouping. */
 @Composable
 fun GlassPill(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable RowScope.() -> Unit) {
@@ -147,65 +140,6 @@ fun GlassPill(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, cont
         verticalAlignment = Alignment.CenterVertically,
         content = content,
     )
-}
-
-@Composable
-fun PillIcon(icon: ImageVector, contentDescription: String?, onClick: () -> Unit, active: Boolean = false) {
-    val c = Saqr.colors
-    Box(
-        Modifier.minimumInteractiveComponentSize().size(36.dp).pressable(onClick = onClick).clip(CircleShape).background(if (active) c.accentSoft else Color.Transparent),
-        contentAlignment = Alignment.Center,
-    ) { SIcon(icon, size = 20.dp, tint = if (active) c.accentText else c.text1, contentDescription = contentDescription) }
-}
-
-// ---------------------------------------------------------------- buttons
-
-@Composable
-fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, enabled: Boolean = true) {
-    val c = Saqr.colors
-    val shape = RoundedCornerShape(Radius.md)
-    Row(
-        modifier.heightIn(min = 48.dp).pressable(enabled, onClick).clip(shape)
-            .background(
-                if (enabled) Brush.verticalGradient(listOf(c.accent.copy(alpha = 1f), lerpColor(c.accent, Color(0xFFC98F2A), 0.55f)))
-                else SolidColor(c.surface3),
-            )
-            .padding(horizontal = Sp.xl, vertical = Sp.md),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        if (icon != null) { SIcon(icon, size = 18.dp, tint = if (enabled) c.onAccent else c.text3); Spacer(Modifier.width(Sp.sm)) }
-        Text(text, style = Saqr.type.label.copy(fontWeight = FontWeight.SemiBold), color = if (enabled) c.onAccent else c.text3, maxLines = 1)
-    }
-}
-
-@Composable
-fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null,
-                    enabled: Boolean = true, tint: Color = Saqr.colors.text1) {
-    val c = Saqr.colors
-    val shape = RoundedCornerShape(Radius.md)
-    Row(
-        modifier.heightIn(min = 44.dp).pressable(enabled, onClick).clip(shape).background(c.surface2)
-            .border(1.dp, c.border, shape).padding(horizontal = Sp.lg, vertical = Sp.sm + 2.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
-    ) {
-        val t = if (enabled) tint else c.text3
-        if (icon != null) { SIcon(icon, size = 17.dp, tint = t); Spacer(Modifier.width(Sp.sm)) }
-        Text(text, style = Saqr.type.label, color = t, maxLines = 1)
-    }
-}
-
-@Composable
-fun GhostButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null,
-                tint: Color = Saqr.colors.accentText, enabled: Boolean = true) {
-    Row(
-        modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(Radius.sm)).pressable(enabled, onClick).padding(horizontal = Sp.md, vertical = Sp.sm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val t = if (enabled) tint else Saqr.colors.text3
-        if (icon != null) { SIcon(icon, size = 17.dp, tint = t); Spacer(Modifier.width(6.dp)) }
-        Text(text, style = Saqr.type.label, color = t, maxLines = 1)
-    }
 }
 
 // ---------------------------------------------------------------- small pieces
@@ -454,8 +388,5 @@ fun EmptyState(title: String, body: String, modifier: Modifier = Modifier, icon:
         if (action != null) { Spacer(Modifier.height(Sp.xl)); action() }
     }
 }
-
-@Composable
-fun CloseIcon(onClick: () -> Unit) = PillIcon(Lucide.X, null, onClick)
 
 fun lerpColor(a: Color, b: Color, t: Float) = androidx.compose.ui.graphics.lerp(a, b, t)

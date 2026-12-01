@@ -28,7 +28,8 @@ com.ctodrs.saqrcode
 ├── designsystem/
 │   ├── theme/         Color، Type، Dimens (Sp/Radius/Motion)، Theme، حزم الثيمات، اللمس
 │   ├── icons/         Lucide، أيقونات العلامات وأنواع الملفات
-│   ├── components/    مكوّنات أساسية قابلة لإعادة الاستخدام (SaqrCard، الأزرار، الحقول…)
+│   ├── components/    مكوّنات أساسية قابلة لإعادة الاستخدام (SaqrCard، الحقول، القوائم…)
+│   │   └── buttons/   عائلة الأزرار الوحيدة: SaqrButton و SaqrIconButton
 │   └── layout/        ContentWidth / Capped
 ├── shared/
 │   ├── components/    عناصر مشتركة خاصة بالتطبيق (CommandPalette، ErrorText)
@@ -74,7 +75,7 @@ com.ctodrs.saqrcode
 ## طبقة الواجهة: كل شيء في مكانه
 
 - **الشاشة رقيقة:** `ui/screens/<Name>Screen.kt` يربط الحالة ويجمع الأقسام؛ ما يكبر يُنقل إلى `ui/sections/`. مثال: `IdeScreen` = إطار + درج + أجزاء، وأقسامه `IdeAgentPane` و`IdeVoice` و`IdeOverlays` فوق حامل الحالة `IdeUiState`.
-- **ما يستخدمه قسمان أو أكثر يخرج من الميزة:** مكوّنات عامة إلى `designsystem/components` (الأزرار، `SaqrCard`، `ListRow`، `Group`، `SaqrSheet`، هيكل صفحات الإعدادات `SettingsPage`/`SettingsLinkGroup`)، وعناصر التطبيق المشتركة إلى `shared/components` (`PaywallDialog`، `BatteryDialog`، `CommandPalette`).
+- **ما يستخدمه قسمان أو أكثر يخرج من الميزة:** مكوّنات عامة إلى `designsystem/components` (الأزرار `SaqrButton`/`SaqrIconButton`، `SaqrCard`، `ListRow`، `Group`، `SaqrSheet`، هيكل صفحات الإعدادات `SettingsPage`/`SettingsLinkGroup`)، وعناصر التطبيق المشتركة إلى `shared/components` (`PaywallDialog`، `BatteryDialog`، `CommandPalette`).
 - **الإعدادات موزّعة على أصحابها:** كل ميزة تملك شاشات إعداداتها في `features/<x>/ui/settings/` ومسارها `settings:<key>` (المفاتيح في `shared/settings/SettingsKeys`):
   - `chat`: `ai` (لوحة الذكاء والوكيل) ← `ai/models` النماذج والاستخدام، `ai/agent` سلوك الوكيل، `ai/tools` MCP والمهارات، `ai/voice` الصوت، `ai/cloud` السحابة والجهاز.
   - `editor` المحرر، `build` البناء على الجهاز، `git` حساب GitHub ومزامنة المستودع، `billing` الاشتراك.
@@ -88,6 +89,7 @@ com.ctodrs.saqrcode
 2. **الواجهة رقيقة:** ملفات `ui/` تعرض الحالة وتستدعي الإجراءات فقط؛ القرار في `presentation/` أو `domain/` أو `core/`.
 3. **الميزات لا تعرف تفاصيل بعضها:** التواصل عبر `navigation/` أو عبر واجهات/نماذج عامة صغيرة (مثل `Workspace` و`Pane` في `features/ide/presentation`).
 4. **نظام التصميم أولًا:** الألوان والخطوط والمسافات من `designsystem/theme` (`Saqr.colors`، `Saqr.type`، `Sp`، `Radius`) — لا قيم سحرية جديدة.
+   - **الأزرار عائلة واحدة** في `designsystem/components/buttons`: `SaqrButton(text, onClick, …, variant, size)` بمتغيّرات `ButtonVariant` = `Primary` (تدرّج ذهبي) · `Secondary` (سطح مرفوع بحدّ) · `Text` (بلا حاوية) · `Sheet`/`SheetPrimary` (لوحة المطوّر الثابتة)، و`SaqrIconButton(icon, contentDescription, onClick, …)` بمتغيّرات `IconButtonVariant` = `Glass` · `Ghost` · `Bar` · `Header` · `Tool`؛ والحجم `ButtonSize.Small|Medium`. القياسات من `ButtonDimens` والألوان الثابتة من `ButtonPalette`. لا أغلفة أزرار داخل الميزات — أضف متغيّرًا هنا بدلًا من ذلك.
 5. **حقن الاعتماديات:** `SaqrApp` هو حاوية DI يدوية خفيفة (`settings`، `secure`، `projects`، `linux`، `builds`). لا Hilt.
 6. **ثوابت لا تتغير:** `applicationId`/`namespace` = `com.ctodrs.saqrcode`، أسماء مكوّنات الـManifest، مفاتيح التفضيلات، أسماء الملفات المحفوظة، وقيم `Routes` (محفوظة عبر `rememberSaveable`).
 7. **منطق نقي أولًا، العربية أولًا، والأفعال الخطرة تحتاج موافقة** — كما في الإصدارات السابقة.
@@ -112,7 +114,7 @@ com.ctodrs.saqrcode
 
 - **Single Gradle module**, feature-first packages; every package matches its folder.
 - `core/agent` = the agent engine (domain core). `AgentSession` is a thin facade that owns state + public API; behaviour lives in single-responsibility `AgentSession*.kt` files (internal extensions: Turns, Loop, ModelCalls, Routing, Context, ToolDispatch, ToolExecution, DeviceTools, GitTools, Planning, Review, Team, TeamRoles, Memory, Skills, RunState, Budgets, UserWaits, Persistence) plus the `McpConnections` collaborator; `ChatItem`, `ChatTypes`, `SystemPrompt` hold the chat model and prompt. `services/*` = external integrations and API clients. `data/` = persistence and repositories. `service/` = Android manifest components (names frozen).
-- `designsystem/` = theme tokens (Color, Type, Dimens), icons and base components. `shared/` = app-specific shared UI and pure utilities.
+- `designsystem/` = theme tokens (Color, Type, Dimens), icons and base components. Buttons are one family in `designsystem/components/buttons`: `SaqrButton` (`ButtonVariant` Primary · Secondary · Text · Sheet · SheetPrimary) and `SaqrIconButton` (`IconButtonVariant` Glass · Ghost · Bar · Header · Tool), each with `ButtonSize` Small | Medium, sized by `ButtonDimens` and coloured from `Saqr.colors` / `ButtonPalette`; features never define their own button wrappers. `shared/` = app-specific shared UI and pure utilities.
 - `features/<f>/{ui/screens, ui/sections, ui/components, ui/bars, ui/dialogs, ui/sheets, ui/settings, presentation, domain, data}`; one thin screen per file, big parts in `ui/sections`. Anything used by 2+ features lives in `designsystem/components` (generic) or `shared/components` (app-specific).
 - **Settings live with their feature:** each feature owns `ui/settings/{screens,sections}` reached by route `settings:<key>` (`shared/settings/SettingsKeys`): chat → `ai`, `ai/models|agent|tools|voice|cloud`; `editor`, `build`, `git`, `billing`; the global Settings screen keeps only app-wide items (`appearance`, `about`) plus shortcuts. The IDE top bar's settings button opens the current pane's settings. Preference keys are unchanged.
 - `navigation/` owns routing (`Routes`, `SaqrNavHost`); route strings are persisted and must not change.

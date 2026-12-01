@@ -54,10 +54,9 @@ import com.ctodrs.saqrcode.data.SaqrPack
 import com.ctodrs.saqrcode.data.SaqrPackCodec
 import com.ctodrs.saqrcode.data.Template
 import com.ctodrs.saqrcode.designsystem.components.FalconMark
-import com.ctodrs.saqrcode.designsystem.components.GlassIconButton
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrCard
 import com.ctodrs.saqrcode.designsystem.components.SectionLabel
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.components.latinDigits
 import com.ctodrs.saqrcode.designsystem.icons.FileTypeIcon
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
@@ -102,7 +101,7 @@ internal fun Hero(onNew: () -> Unit) {
             Spacer(Modifier.height(Sp.xs))
             Text(stringResource(R.string.hero_body), style = Saqr.type.bodySmall, color = c.text2)
             Spacer(Modifier.height(Sp.lg))
-            PrimaryButton(stringResource(R.string.new_project), onNew, icon = Lucide.Plus)
+            SaqrButton(stringResource(R.string.new_project), onNew, icon = Lucide.Plus)
         }
     }
 }

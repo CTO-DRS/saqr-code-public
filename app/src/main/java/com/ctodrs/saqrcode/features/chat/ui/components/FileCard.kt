@@ -22,7 +22,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.ctodrs.saqrcode.R
-import com.ctodrs.saqrcode.designsystem.components.GhostButton
+import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.FileTypeIcon
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.theme.Radius
@@ -49,13 +50,13 @@ fun FileCard(file: File, modifier: Modifier = Modifier) {
             }
         }
         Row(Modifier.padding(top = Sp.sm), horizontalArrangement = Arrangement.spacedBy(Sp.sm)) {
-            GhostButton(stringResource(R.string.open), {
+            SaqrButton(stringResource(R.string.open), {
                 launch(Intent(Intent.ACTION_VIEW).setDataAndType(uri(), Deliverables.mime(file)))
-            }, icon = Lucide.ExternalLink)
-            GhostButton(stringResource(R.string.skills_share), {
+            }, icon = Lucide.ExternalLink, variant = ButtonVariant.Text)
+            SaqrButton(stringResource(R.string.skills_share), {
                 launch(Intent.createChooser(Intent(Intent.ACTION_SEND).setType(Deliverables.mime(file)).putExtra(Intent.EXTRA_STREAM, uri())
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), file.name))
-            })
+            }, variant = ButtonVariant.Text)
         }
     }
 }

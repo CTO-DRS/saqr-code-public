@@ -34,10 +34,11 @@ import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.core.agent.CoachSnapshot
 import com.ctodrs.saqrcode.core.agent.SaqrCoach
-import com.ctodrs.saqrcode.designsystem.components.GhostButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrCard
 import com.ctodrs.saqrcode.designsystem.components.SaqrSheet
 import com.ctodrs.saqrcode.designsystem.components.Tag
+import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.components.pressable
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
@@ -172,5 +173,5 @@ fun CoachSheetContent(
     }
 
     Spacer(Modifier.height(Sp.sm))
-    GhostButton(stringResource(R.string.coach_hide), onHide, tint = c.text2)
+    SaqrButton(stringResource(R.string.coach_hide), onHide, tint = c.text2, variant = ButtonVariant.Text)
 }

@@ -36,8 +36,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
-import com.ctodrs.saqrcode.designsystem.components.GhostButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
+import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Radius
@@ -124,7 +125,7 @@ internal fun McpToolsBrowser(
                     loading -> Text("…", style = Saqr.type.caption, color = c.text3)
                     error != null -> Column {
                         Text(error!!, style = Saqr.type.caption, color = c.danger)
-                        GhostButton(stringResource(R.string.mcp_tools_retry), { load() }, icon = Lucide.RefreshCw)
+                        SaqrButton(stringResource(R.string.mcp_tools_retry), { load() }, icon = Lucide.RefreshCw, variant = ButtonVariant.Text)
                     }
                     tools.isEmpty() -> Text(stringResource(R.string.mcp_tools_empty), style = Saqr.type.caption, color = c.text3)
                     else -> tools.forEach { t ->
@@ -161,7 +162,7 @@ internal fun McpToolsBrowser(
                                 SaqrField(argsText, { argsText = it; runResult = null }, label = stringResource(R.string.mcp_args),
                                     placeholder = "{}", mono = true, singleLine = false)
                                 Row(horizontalArrangement = Arrangement.spacedBy(Sp.xs), verticalAlignment = Alignment.CenterVertically) {
-                                    GhostButton(stringResource(R.string.mcp_run), { run(t.name) }, icon = Lucide.Play, enabled = !running)
+                                    SaqrButton(stringResource(R.string.mcp_run), { run(t.name) }, icon = Lucide.Play, enabled = !running, variant = ButtonVariant.Text)
                                     if (running) Text("…", style = Saqr.type.caption, color = c.text3)
                                 }
                                 runResult?.let {
@@ -269,14 +270,14 @@ private fun McpOAuthSection(
             placeholder = "https://…/token", mono = true,
             keyboard = KeyboardOptions(keyboardType = KeyboardType.Uri))
         Row(horizontalArrangement = Arrangement.spacedBy(Sp.xs), verticalAlignment = Alignment.CenterVertically) {
-            GhostButton(
+            SaqrButton(
                 stringResource(if (cfg == null) R.string.mcp_oauth_connect else R.string.mcp_oauth_reconnect),
                 { signIn() },
                 icon = Lucide.KeyRound,
-                enabled = !working,
+                enabled = !working, variant = ButtonVariant.Text,
             )
             if (cfg != null) {
-                GhostButton(stringResource(R.string.mcp_oauth_disconnect), onRemove, icon = Lucide.Trash2)
+                SaqrButton(stringResource(R.string.mcp_oauth_disconnect), onRemove, icon = Lucide.Trash2, variant = ButtonVariant.Text)
             }
         }
         if (working) Text("…", style = Saqr.type.caption, color = c.text3)

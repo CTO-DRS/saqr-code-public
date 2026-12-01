@@ -65,11 +65,10 @@ import com.ctodrs.saqrcode.SaqrApp
 import com.ctodrs.saqrcode.designsystem.components.Chip
 import com.ctodrs.saqrcode.designsystem.components.DiffChip
 import com.ctodrs.saqrcode.designsystem.components.EmptyState
-import com.ctodrs.saqrcode.designsystem.components.GhostButton
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
-import com.ctodrs.saqrcode.designsystem.components.SecondaryButton
 import com.ctodrs.saqrcode.designsystem.components.Segmented
 import com.ctodrs.saqrcode.designsystem.components.Spinner
+import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.components.latinDigits
 import com.ctodrs.saqrcode.designsystem.components.pressable
 import com.ctodrs.saqrcode.designsystem.icons.FileTypeIcon
@@ -116,7 +115,7 @@ internal fun BranchesList(state: GitUiState, a: GitActions) {
         item("lh") {
             Row(Modifier.fillMaxWidth().padding(top = Sp.sm), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.git_local_branches), style = Saqr.type.label.copy(fontWeight = FontWeight.SemiBold), color = c.text2, modifier = Modifier.weight(1f))
-                GhostButton(stringResource(R.string.git_new_branch), { newBranch = true }, icon = Lucide.Plus, enabled = state.status.hasCommits)
+                SaqrButton(stringResource(R.string.git_new_branch), { newBranch = true }, icon = Lucide.Plus, enabled = state.status.hasCommits, variant = ButtonVariant.Text)
             }
         }
         items(local, key = { it.name }) { b -> BranchRow(b, a) { confirmDelete = it } }
@@ -128,7 +127,7 @@ internal fun BranchesList(state: GitUiState, a: GitActions) {
         item("remotes") {
             Row(Modifier.fillMaxWidth().padding(top = Sp.lg), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.git_remotes), style = Saqr.type.label.copy(fontWeight = FontWeight.SemiBold), color = c.text2, modifier = Modifier.weight(1f))
-                GhostButton(stringResource(R.string.git_add_remote), { addRemote = true }, icon = Lucide.Plus)
+                SaqrButton(stringResource(R.string.git_add_remote), { addRemote = true }, icon = Lucide.Plus, variant = ButtonVariant.Text)
             }
         }
         items(state.remotes, key = { "r:" + it.name }) { r ->
@@ -148,11 +147,11 @@ internal fun BranchesList(state: GitUiState, a: GitActions) {
         }
         item("gh") {
             Column(Modifier.fillMaxWidth().padding(top = Sp.lg), verticalArrangement = Arrangement.spacedBy(Sp.sm)) {
-                if (state.remotes.isEmpty()) SecondaryButton(stringResource(R.string.git_publish_github), a.onPublish, Modifier.fillMaxWidth(), icon = Lucide.Github)
+                if (state.remotes.isEmpty()) SaqrButton(stringResource(R.string.git_publish_github), a.onPublish, Modifier.fillMaxWidth(), icon = Lucide.Github, variant = ButtonVariant.Secondary)
                 else if (state.remotes.any { it.url.contains("github.com") })
-                    SecondaryButton(stringResource(R.string.git_open_pr), a.onPullRequest, Modifier.fillMaxWidth(), icon = Lucide.GitPullRequest,
-                        enabled = state.status.hasCommits)
-                if (state.githubLogin == null) GhostButton(stringResource(R.string.git_link_github), a.onAccounts, icon = Lucide.Github)
+                    SaqrButton(stringResource(R.string.git_open_pr), a.onPullRequest, Modifier.fillMaxWidth(), icon = Lucide.GitPullRequest,
+                        enabled = state.status.hasCommits, variant = ButtonVariant.Secondary)
+                if (state.githubLogin == null) SaqrButton(stringResource(R.string.git_link_github), a.onAccounts, icon = Lucide.Github, variant = ButtonVariant.Text)
             }
         }
     }

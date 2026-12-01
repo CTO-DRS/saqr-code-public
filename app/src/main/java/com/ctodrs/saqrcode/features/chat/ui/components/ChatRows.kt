@@ -64,11 +64,12 @@ import com.ctodrs.saqrcode.core.agent.TeamCost
 import com.ctodrs.saqrcode.core.agent.Tools
 import com.ctodrs.saqrcode.core.agent.TurnCaption
 import com.ctodrs.saqrcode.designsystem.components.DiffChip
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
-import com.ctodrs.saqrcode.designsystem.components.SecondaryButton
 import com.ctodrs.saqrcode.designsystem.components.Spinner
 import com.ctodrs.saqrcode.designsystem.components.Status
 import com.ctodrs.saqrcode.designsystem.components.StatusIcon
+import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonSize
+import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.components.shimmer
 import com.ctodrs.saqrcode.designsystem.icons.FileTypeIcon
 import com.ctodrs.saqrcode.designsystem.icons.FolderIcon
@@ -143,16 +144,12 @@ fun ChatRow(
 @Composable
 private fun ReadAloud(speaking: Boolean, onClick: () -> Unit) {
     val c = Saqr.colors
-    Row(Modifier.fillMaxWidth().padding(top = 2.dp)) {
-        Row(
-            Modifier.heightIn(min = 32.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick).padding(horizontal = Sp.sm),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            SIcon(if (speaking) Lucide.Square else Lucide.Volume2, size = 14.dp, tint = if (speaking) c.accentText else c.text3)
-            Spacer(Modifier.width(5.dp))
-            Text(stringResource(if (speaking) R.string.stop_reading else R.string.read_aloud), style = Saqr.type.caption.copy(fontWeight = FontWeight.Medium),
-                color = if (speaking) c.accentText else c.text3, maxLines = 1)
-        }
+    Row(Modifier.fillMaxWidth().padding(top = Sp.xxs)) {
+        SaqrButton(
+            stringResource(if (speaking) R.string.stop_reading else R.string.read_aloud), onClick,
+            icon = if (speaking) Lucide.Square else Lucide.Volume2, variant = ButtonVariant.Text, size = ButtonSize.Small,
+            tint = if (speaking) c.accentText else c.text3,
+        )
     }
 }
 /** A turn cut off by a restart / phone shutdown, with a Resume button. */
@@ -170,7 +167,7 @@ private fun InterruptedCard(onResume: (() -> Unit)?) {
         Text(stringResource(R.string.interrupted_body), style = Saqr.type.bodySmall, color = c.text1)
         if (onResume != null) {
             Spacer(Modifier.height(Sp.md))
-            PrimaryButton(stringResource(R.string.resume_task), onResume, icon = Lucide.RotateCcw)
+            SaqrButton(stringResource(R.string.resume_task), onResume, icon = Lucide.RotateCcw)
         }
     }
 }
@@ -207,16 +204,8 @@ private fun UserBubble(text: String) {
 /** Small "↺ Restore to here" action under a user message that has a checkpoint. */
 @Composable
 private fun RestoreHere(onClick: () -> Unit) {
-    val c = Saqr.colors
-    Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.End) {
-        Row(
-            Modifier.heightIn(min = 32.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick).padding(horizontal = Sp.sm),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            SIcon(Lucide.RotateCcw, size = 13.dp, tint = c.accentText)
-            Spacer(Modifier.width(5.dp))
-            Text(stringResource(R.string.restore_to_here), style = Saqr.type.caption.copy(fontWeight = FontWeight.Medium), color = c.accentText, maxLines = 1)
-        }
+    Row(Modifier.fillMaxWidth().padding(top = Sp.xxs), horizontalArrangement = Arrangement.End) {
+        SaqrButton(stringResource(R.string.restore_to_here), onClick, icon = Lucide.RotateCcw, variant = ButtonVariant.Text, size = ButtonSize.Small)
     }
 }
 @Composable
@@ -396,8 +385,8 @@ private fun ApprovalCard(item: ChatItem.Approval, onDecide: (ChatItem.Approval, 
         item.changes.forEach { PendingChangeRow(it) }
         Spacer(Modifier.height(Sp.sm))
         Row(horizontalArrangement = Arrangement.spacedBy(Sp.sm)) {
-            PrimaryButton(stringResource(R.string.approve), { onDecide(item, true) }, Modifier.weight(1f), icon = Lucide.Check)
-            SecondaryButton(stringResource(R.string.reject), { onDecide(item, false) }, Modifier.weight(1f), icon = Lucide.X)
+            SaqrButton(stringResource(R.string.approve), { onDecide(item, true) }, Modifier.weight(1f), icon = Lucide.Check)
+            SaqrButton(stringResource(R.string.reject), { onDecide(item, false) }, Modifier.weight(1f), icon = Lucide.X, variant = ButtonVariant.Secondary)
         }
     }
 }

@@ -62,7 +62,8 @@ import com.ctodrs.saqrcode.core.agent.StackDetector
 import com.ctodrs.saqrcode.core.agent.Tools
 import com.ctodrs.saqrcode.core.agent.Usage
 import com.ctodrs.saqrcode.core.agent.Vision
-import com.ctodrs.saqrcode.designsystem.components.PillIcon
+import com.ctodrs.saqrcode.designsystem.components.buttons.IconButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrIconButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Radius
@@ -106,7 +107,7 @@ internal fun ChatOverflow(onCheckpoints: () -> Unit, onUsage: () -> Unit, onNewC
     val c = Saqr.colors
     var open by remember { mutableStateOf(false) }
     Box {
-        PillIcon(Lucide.EllipsisVertical, stringResource(R.string.more), { open = true })
+        SaqrIconButton(Lucide.EllipsisVertical, stringResource(R.string.more), { open = true }, variant = IconButtonVariant.Ghost)
         androidx.compose.material3.DropdownMenu(open, { open = false }, Modifier.background(c.surface2)) {
             androidx.compose.material3.DropdownMenuItem(
                 text = { Text(stringResource(R.string.sessions), style = Saqr.type.label, color = c.text1) },

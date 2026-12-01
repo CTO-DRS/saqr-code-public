@@ -38,10 +38,10 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.SaqrApp
-import com.ctodrs.saqrcode.designsystem.components.GhostButton
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
 import com.ctodrs.saqrcode.designsystem.components.SaqrSwitch
+import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Radius
@@ -126,7 +126,7 @@ internal fun StorageCard(components: List<com.ctodrs.saqrcode.services.ondevice.
                 Text(BuildCache.formatBytes(e.sizeBytes), style = Saqr.type.monoSmall, color = c.text2)
                 Spacer(Modifier.width(Sp.sm))
                 if (e.sizeBytes > 0) {
-                    GhostButton(stringResource(R.string.build_storage_reclaim), { onReclaim(e) }, icon = Lucide.Trash2)
+                    SaqrButton(stringResource(R.string.build_storage_reclaim), { onReclaim(e) }, icon = Lucide.Trash2, variant = ButtonVariant.Text)
                 }
             }
         }
@@ -204,17 +204,17 @@ internal fun CloudCard(
         }
         when {
             busy -> Row(horizontalArrangement = Arrangement.spacedBy(Sp.xs), verticalAlignment = Alignment.CenterVertically) {
-                GhostButton(stringResource(R.string.build_cloud_working), {}, icon = Lucide.CloudUpload, enabled = false)
-                GhostButton(stringResource(R.string.build_cloud_stop), onStop, icon = Lucide.Square)
+                SaqrButton(stringResource(R.string.build_cloud_working), {}, icon = Lucide.CloudUpload, enabled = false, variant = ButtonVariant.Text)
+                SaqrButton(stringResource(R.string.build_cloud_stop), onStop, icon = Lucide.Square, variant = ButtonVariant.Text)
             }
             phase == CloudBuild.Phase.READY && apk != null -> Row(horizontalArrangement = Arrangement.spacedBy(Sp.xs), verticalAlignment = Alignment.CenterVertically) {
-                PrimaryButton(stringResource(R.string.build_cloud_install), onInstall, icon = Lucide.Rocket)
-                GhostButton(stringResource(R.string.build_cloud_again), onStart, icon = Lucide.CloudUpload)
+                SaqrButton(stringResource(R.string.build_cloud_install), onInstall, icon = Lucide.Rocket)
+                SaqrButton(stringResource(R.string.build_cloud_again), onStart, icon = Lucide.CloudUpload, variant = ButtonVariant.Text)
             }
             else -> Row(horizontalArrangement = Arrangement.spacedBy(Sp.xs), verticalAlignment = Alignment.CenterVertically) {
-                PrimaryButton(stringResource(R.string.build_cloud_start), onStart, icon = Lucide.CloudUpload)
+                SaqrButton(stringResource(R.string.build_cloud_start), onStart, icon = Lucide.CloudUpload)
                 if (runUrl != null) {
-                    GhostButton(stringResource(R.string.build_cloud_open), onOpen, icon = Lucide.ExternalLink)
+                    SaqrButton(stringResource(R.string.build_cloud_open), onOpen, icon = Lucide.ExternalLink, variant = ButtonVariant.Text)
                 }
             }
         }
@@ -274,20 +274,20 @@ internal fun FieldKitCard(records: List<com.ctodrs.saqrcode.services.ondevice.Fi
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Sp.xs)) {
-            GhostButton(stringResource(R.string.field_copy_md), {
+            SaqrButton(stringResource(R.string.field_copy_md), {
                 val cm = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                 cm.setPrimaryClip(android.content.ClipData.newPlainText(
                     "saqr-field", com.ctodrs.saqrcode.services.ondevice.FieldKit.markdown(records)))
                 android.widget.Toast.makeText(ctx, R.string.field_copied, android.widget.Toast.LENGTH_SHORT).show()
-            }, icon = Lucide.Copy)
-            GhostButton(stringResource(R.string.field_share), {
+            }, icon = Lucide.Copy, variant = ButtonVariant.Text)
+            SaqrButton(stringResource(R.string.field_share), {
                 val i = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                     type = "text/plain"
                     putExtra(android.content.Intent.EXTRA_SUBJECT, "Saqr Code — field numbers")
                     putExtra(android.content.Intent.EXTRA_TEXT, com.ctodrs.saqrcode.services.ondevice.FieldKit.csv(records))
                 }
                 runCatching { ctx.startActivity(android.content.Intent.createChooser(i, null)) }
-            }, icon = Lucide.Upload)
+            }, icon = Lucide.Upload, variant = ButtonVariant.Text)
         }
     }
 }

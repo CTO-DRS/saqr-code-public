@@ -49,9 +49,9 @@ import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.SaqrApp
 import com.ctodrs.saqrcode.designsystem.components.EmptyState
-import com.ctodrs.saqrcode.designsystem.components.GhostButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
-import com.ctodrs.saqrcode.designsystem.components.SecondaryButton
+import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.components.pressable
 import com.ctodrs.saqrcode.designsystem.icons.FileTypeIcon
 import com.ctodrs.saqrcode.designsystem.icons.FolderIcon
@@ -206,8 +206,8 @@ fun FilesPaneContent(
 
         if (showTree) {
             Row(Modifier.fillMaxWidth().padding(horizontal = Sp.sm), verticalAlignment = Alignment.CenterVertically) {
-                GhostButton(stringResource(R.string.new_file), onNewFile, icon = Lucide.FilePlus)
-                GhostButton(stringResource(R.string.new_folder), onNewFolder, icon = Lucide.FolderPlus)
+                SaqrButton(stringResource(R.string.new_file), onNewFile, icon = Lucide.FilePlus, variant = ButtonVariant.Text)
+                SaqrButton(stringResource(R.string.new_folder), onNewFolder, icon = Lucide.FolderPlus, variant = ButtonVariant.Text)
                 Spacer(Modifier.weight(1f))
                 Box(Modifier.minimumInteractiveComponentSize().size(38.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onRefresh), contentAlignment = Alignment.Center) {
                     SIcon(Lucide.RefreshCw, size = 17.dp)
@@ -247,7 +247,7 @@ fun FilesPaneContent(
             val cur = tabs.getOrNull(activeTab)
             if (cur == null) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 EmptyState(stringResource(R.string.no_open_file_title), stringResource(R.string.open_file_hint), icon = Lucide.FileCode,
-                    action = { SecondaryButton(stringResource(R.string.browse_files), { onShowTree(true) }, icon = Lucide.FolderOpen) })
+                    action = { SaqrButton(stringResource(R.string.browse_files), { onShowTree(true) }, icon = Lucide.FolderOpen, variant = ButtonVariant.Secondary) })
             } else CodeEditor(cur, editorSettings.editorFontSize, editorSettings.editorWrap)
         }
     }

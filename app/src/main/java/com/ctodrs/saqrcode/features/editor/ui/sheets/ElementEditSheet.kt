@@ -69,9 +69,9 @@ import com.ctodrs.saqrcode.core.agent.PickerSecurity
 import com.ctodrs.saqrcode.core.agent.SourceLocator
 import com.ctodrs.saqrcode.core.agent.SourceMatch
 import com.ctodrs.saqrcode.designsystem.components.EmptyState
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
 import com.ctodrs.saqrcode.designsystem.components.SaqrSheet
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.FileTypeIcon
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
@@ -158,7 +158,7 @@ fun ElementEditContent(
         QuickChips { onText((text.trimEnd() + " " + it).trimStart()) }
         if (!attachShot) Note(Lucide.Info, stringResource(R.string.pick_no_vision), c.text3)
         if (busy) Note(Lucide.TriangleAlert, stringResource(R.string.pick_busy), c.warning)
-        PrimaryButton(stringResource(R.string.pick_send), onSubmit, Modifier.fillMaxWidth(), icon = Lucide.ArrowUp, enabled = text.isNotBlank() && !busy)
+        SaqrButton(stringResource(R.string.pick_send), onSubmit, Modifier.fillMaxWidth(), icon = Lucide.ArrowUp, enabled = text.isNotBlank() && !busy)
         Spacer(Modifier.height(Sp.xs))
     }
 }
