@@ -1,5 +1,10 @@
 # Changelog · سجل التغييرات
 
+## [0.2.5] — 2026-12-03 — Dropped connections during a tool call now retry · انقطاع الاتصال أثناء استدعاء أداة يُعاد تلقائيا
+
+- If the model connection drops while it is writing a tool call (no finish signal arrived), the step is now treated as a transient error and retried or failed over, instead of running a half-received tool call. Covered by V0190StreamCutTest.
+- إذا انقطع اتصال النموذج أثناء كتابته لاستدعاء أداة (دون إشارة انتهاء)، تُعامل الخطوة كخطأ عابر وتُعاد المحاولة أو يُبدَّل النموذج، بدل تنفيذ استدعاء ناقص. مغطى باختبار V0190StreamCutTest.
+
 ## [0.2.4] — 2026-12-03 — CrowLLM free provider with model failover · مزود CrowLLM المجاني مع تبديل النماذج
 
 - New provider CrowLLM (OpenAI-compatible, https://crowllm.com/v1, bring your own free key). Because the service is flaky, a request walks an ordered list of free coding models (deepseek-v4-flash-0731, qwen3.8-flash-next, glm-5.3-flash, qwen3-14b) on 429, 401, 5xx, timeouts and empty replies, but never after text has started streaming. Community-run backends: do not send secrets or private code.
