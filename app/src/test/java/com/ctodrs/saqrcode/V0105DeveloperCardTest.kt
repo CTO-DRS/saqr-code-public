@@ -52,15 +52,11 @@ class V0105DeveloperCardTest {
     @Test fun `sheet buttons fire open and copy`() {
         var open = 0; var copy = 0; var sl = 0; var sq = 0
         rule.setContent { SaqrTheme("dark") { DeveloperLinkSheetContent(DeveloperLinks.all[1], { open++ }, { copy++ }, { sl++ }, { sq++ }) } }
-        rule.onButton("مشاركة الرابط").assertHeightIsAtLeast(48.dp).performClick()
-        rule.onButton("مشاركة صورة الرمز").assertHeightIsAtLeast(48.dp).performClick()
+        rule.onNodeWithContentDescription("مشاركة الرابط").assertHeightIsAtLeast(48.dp).performClick()
+        rule.onNodeWithContentDescription("مشاركة صورة الرمز").assertHeightIsAtLeast(48.dp).performClick()
         assertEquals(1, sl); assertEquals(1, sq)
-        rule.onButton("فتح").assertHeightIsAtLeast(48.dp).performClick()
-        rule.onButton("نسخ الرابط").assertHeightIsAtLeast(48.dp).performClick()
+        rule.onNodeWithContentDescription("فتح").assertHeightIsAtLeast(48.dp).performClick()
+        rule.onNodeWithContentDescription("نسخ الرابط").assertHeightIsAtLeast(48.dp).performClick()
         assertEquals(1, open); assertEquals(1, copy)
     }
 }
-
-/** A labelled SaqrButton: the clickable node whose merged text is [label]. */
-private fun androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>.onButton(label: String) =
-    onNode(androidx.compose.ui.test.hasText(label) and androidx.compose.ui.test.hasClickAction())

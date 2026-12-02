@@ -25,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -156,7 +155,7 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier, streaming: Boolean
     val type = Saqr.type
     // while tokens stream in, re-parse at most every StreamThrottle.INTERVAL_MS instead of on every token
     var live by remember { mutableStateOf(text) }
-    var lastAt by remember { mutableLongStateOf(0L) }
+    var lastAt by remember { mutableStateOf(0L) }
     LaunchedEffect(text, streaming) {
         val wait = if (streaming) StreamThrottle.waitMs(System.currentTimeMillis(), lastAt) else 0L
         if (wait > 0) kotlinx.coroutines.delay(wait)

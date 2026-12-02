@@ -54,9 +54,10 @@ import com.ctodrs.saqrcode.data.SaqrPack
 import com.ctodrs.saqrcode.data.SaqrPackCodec
 import com.ctodrs.saqrcode.data.Template
 import com.ctodrs.saqrcode.designsystem.components.FalconMark
+import com.ctodrs.saqrcode.designsystem.components.GlassIconButton
+import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrCard
 import com.ctodrs.saqrcode.designsystem.components.SectionLabel
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrIconButton
 import com.ctodrs.saqrcode.designsystem.components.latinDigits
 import com.ctodrs.saqrcode.designsystem.icons.FileTypeIcon
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
@@ -79,7 +80,7 @@ import com.ctodrs.saqrcode.features.home.ui.dialogs.CreateProjectDialog
 import com.ctodrs.saqrcode.features.home.ui.sections.Hero
 import com.ctodrs.saqrcode.features.home.ui.sections.SetupBanner
 import com.ctodrs.saqrcode.features.home.ui.sections.UpgradeBanner
-import com.ctodrs.saqrcode.designsystem.components.PaywallDialog
+import com.ctodrs.saqrcode.shared.components.PaywallDialog
 
 @Composable
 fun HomeScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onPaywall: () -> Unit = {}) {
@@ -200,7 +201,7 @@ fun HomeContent(
     val c = Saqr.colors
     LazyColumn(
         Modifier.fillMaxSize().background(c.bg),
-        contentPadding = PaddingValues(start = Sp.lg, end = Sp.lg, bottom = Sp.xxxl + LocalShellBarSpace.current),
+        contentPadding = PaddingValues(start = Sp.lg, end = Sp.lg, bottom = Sp.xxxl),
         verticalArrangement = Arrangement.spacedBy(Sp.md),
     ) {
         item {
@@ -211,9 +212,9 @@ fun HomeContent(
                     Text(stringResource(R.string.app_name), style = Saqr.type.title2.copy(fontWeight = FontWeight.Bold), color = c.text1)
                     Text(stringResource(R.string.tagline), style = Saqr.type.caption, color = c.text2, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                SaqrIconButton(Lucide.Star, stringResource(R.string.paywall_title), onPaywall)
+                GlassIconButton(Lucide.Star, stringResource(R.string.paywall_title), onPaywall)
                 Spacer(Modifier.width(Sp.sm))
-                SaqrIconButton(Lucide.Settings, stringResource(R.string.settings), onSettings)
+                GlassIconButton(Lucide.Settings, stringResource(R.string.settings), onSettings)
             }
         }
         item { Hero(onNew = { onCreate(null) }) }

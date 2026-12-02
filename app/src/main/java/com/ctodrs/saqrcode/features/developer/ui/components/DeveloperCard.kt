@@ -54,8 +54,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.ctodrs.saqrcode.R
-import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.components.pressable
 import com.ctodrs.saqrcode.designsystem.icons.Brands
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
@@ -66,7 +64,8 @@ import com.ctodrs.saqrcode.features.developer.data.DeveloperShare
 import com.ctodrs.saqrcode.features.developer.domain.DeveloperBanners
 import com.ctodrs.saqrcode.features.developer.domain.UpdateCheck
 import com.ctodrs.saqrcode.features.developer.ui.sheets.DeveloperLinkSheet
-import com.ctodrs.saqrcode.features.developer.domain.QrCode
+import com.ctodrs.saqrcode.features.developer.ui.sheets.SheetButton
+import com.ctodrs.saqrcode.shared.util.QrCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -181,10 +180,10 @@ fun DeveloperCard(
         val allHeader = stringResource(R.string.dev_share_all_header)
         val names = DeveloperLinks.all.map { labelFor(it.id) }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            SaqrButton(stringResource(R.string.dev_share_app), onClick = { DeveloperShare.shareApp(ctx, appMsg) }, modifier = Modifier.weight(1f), icon = Lucide.Share2, variant = ButtonVariant.SheetPrimary)
-            SaqrButton(stringResource(R.string.dev_share_all), onClick = {
+            SheetButton(stringResource(R.string.dev_share_app), Lucide.Share2, true, Modifier.weight(1f)) { DeveloperShare.shareApp(ctx, appMsg) }
+            SheetButton(stringResource(R.string.dev_share_all), Lucide.Users, false, Modifier.weight(1f)) {
                 DeveloperShare.shareLink(ctx, DeveloperShare.allAccountsText(allHeader, DeveloperLinks.all.mapIndexed { i, l -> names[i] to l.url }))
-            }, modifier = Modifier.weight(1f), icon = Lucide.Users, variant = ButtonVariant.Sheet)
+            }
         }
         Spacer(Modifier.height(12.dp))
         var update by remember { mutableStateOf(initialUpdate) }
@@ -203,13 +202,16 @@ fun DeveloperCard(
                 if (statusText != null) Text(statusText, style = TextStyle(fontSize = 12.sp, textDirection = TextDirection.Content), color = if (update is UpdateCheck.State.Available) Color(0xFF86EFAC) else if (update == UpdateCheck.State.Failed) Color(0xFFFCA5A5) else Color(0xFFA5B4FC))
             }
             val avail = update as? UpdateCheck.State.Available
-            SaqrButton(if (avail != null) stringResource(R.string.dev_get_update) else stringResource(R.string.dev_check_update), onClick = {
+            SheetButton(
+                if (avail != null) stringResource(R.string.dev_get_update) else stringResource(R.string.dev_check_update),
+                if (avail != null) Lucide.CloudDownload else Lucide.RefreshCw, avail != null, Modifier.width(168.dp),
+            ) {
                 if (avail != null) open(avail.url)
                 else if (update != UpdateCheck.State.Checking) {
                     update = UpdateCheck.State.Checking
                     scope.launch { update = runCatching { UpdateCheck.parse(fetchReleases(), ver) }.getOrDefault(UpdateCheck.State.Failed) }
                 }
-            }, modifier = Modifier.width(168.dp), icon = if (avail != null) Lucide.CloudDownload else Lucide.RefreshCw, variant = if (avail != null) ButtonVariant.SheetPrimary else ButtonVariant.Sheet)
+            }
         }
         Spacer(Modifier.height(10.dp))
         Text(stringResource(R.string.dev_footer, versionName), style = TextStyle(fontSize = 11.sp, textDirection = TextDirection.Content), color = Color(0xFF64748B))

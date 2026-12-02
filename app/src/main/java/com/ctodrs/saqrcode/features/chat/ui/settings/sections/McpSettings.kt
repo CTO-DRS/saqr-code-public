@@ -18,8 +18,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.designsystem.components.LabeledIcon
+import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
 import com.ctodrs.saqrcode.designsystem.theme.Sp
@@ -51,7 +51,7 @@ object McpStdioSettings {
             SaqrField(value = command, onChange = { command = it }, label = stringResource(R.string.mcp_stdio_command), mono = true)
             SaqrField(value = env, onChange = { env = it }, label = stringResource(R.string.mcp_stdio_env), mono = true, singleLine = false)
             err?.let { Text(it, style = Saqr.type.caption, color = Saqr.colors.danger) }
-            SaqrButton(stringResource(R.string.add), {
+            PrimaryButton(stringResource(R.string.add), {
                 err = ui.onMcpStdioAdd(name, command, env)
                 if (err == null) { name = ""; command = ""; env = "" }
             })
@@ -85,7 +85,7 @@ object McpSettings {
                 placeholder = "Bearer … (optional)", mono = true, visual = PasswordVisualTransformation(),
                 keyboard = KeyboardOptions(keyboardType = KeyboardType.Password))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SaqrButton(stringResource(R.string.mcp_add_btn), {
+                PrimaryButton(stringResource(R.string.mcp_add_btn), {
                     val err = ui.onMcpAdd(name, url, auth)
                     if (err == null) {
                         name = ""; url = ""; auth = ""; status = addedText

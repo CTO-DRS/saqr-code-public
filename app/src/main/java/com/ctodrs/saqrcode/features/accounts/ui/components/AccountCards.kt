@@ -54,14 +54,15 @@ import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.SaqrApp
 import com.ctodrs.saqrcode.data.AccountStore
 import com.ctodrs.saqrcode.data.GitHubAccount
+import com.ctodrs.saqrcode.designsystem.components.GhostButton
+import com.ctodrs.saqrcode.designsystem.components.GlassIconButton
 import com.ctodrs.saqrcode.designsystem.components.Group
 import com.ctodrs.saqrcode.designsystem.components.LabeledIcon
+import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
 import com.ctodrs.saqrcode.designsystem.components.SectionLabel
 import com.ctodrs.saqrcode.designsystem.components.Segmented
 import com.ctodrs.saqrcode.designsystem.components.Tag
-import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Radius
@@ -71,7 +72,7 @@ import com.ctodrs.saqrcode.features.accounts.ui.screens.AccountsUi
 import com.ctodrs.saqrcode.features.accounts.ui.screens.GITHUB_NEW_TOKEN_URL
 import com.ctodrs.saqrcode.services.git.GitHubApi
 import com.ctodrs.saqrcode.services.git.Redact
-import com.ctodrs.saqrcode.designsystem.components.errorLine
+import com.ctodrs.saqrcode.shared.components.errorLine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -105,12 +106,12 @@ internal fun GitHubCard(ui: AccountsUi) {
                 Text(stringResource(R.string.gh_scopes, it), style = Saqr.type.monoSmall, color = c.text3)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(Sp.xs), verticalAlignment = Alignment.CenterVertically) {
-                SaqrButton(stringResource(R.string.gh_profile), { ui.onOpenUrl("https://github.com/${acct.login}") }, icon = Lucide.ExternalLink, variant = ButtonVariant.Text)
-                SaqrButton(stringResource(R.string.gh_sign_out), ui.onSignOut, icon = Lucide.LogOut, tint = c.danger, variant = ButtonVariant.Text)
+                GhostButton(stringResource(R.string.gh_profile), { ui.onOpenUrl("https://github.com/${acct.login}") }, icon = Lucide.ExternalLink)
+                GhostButton(stringResource(R.string.gh_sign_out), ui.onSignOut, icon = Lucide.LogOut, tint = c.danger)
             }
         } else if (deviceMode) {
             DeviceFlowCard(ui)
-            SaqrButton(stringResource(R.string.df_use_token), { deviceMode = false; error = null }, icon = Lucide.KeyRound, variant = ButtonVariant.Text)
+            GhostButton(stringResource(R.string.df_use_token), { deviceMode = false; error = null }, icon = Lucide.KeyRound)
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 LabeledIcon(Lucide.Github, stringResource(R.string.github_account), Modifier.weight(1f))
@@ -129,19 +130,19 @@ internal fun GitHubCard(ui: AccountsUi) {
                     }
                 }
             }
-            SaqrButton(stringResource(R.string.gh_create_token), { ui.onOpenUrl(GITHUB_NEW_TOKEN_URL) }, icon = Lucide.ExternalLink, variant = ButtonVariant.Text)
+            GhostButton(stringResource(R.string.gh_create_token), { ui.onOpenUrl(GITHUB_NEW_TOKEN_URL) }, icon = Lucide.ExternalLink)
             SaqrField(token, { token = it; error = null }, label = stringResource(R.string.github_token), placeholder = "github_pat_…",
                 visual = PasswordVisualTransformation(), keyboard = KeyboardOptions(keyboardType = KeyboardType.Password),
                 mono = true, isError = error != null, supporting = error)
-            SaqrButton(stringResource(if (busy) R.string.gh_verifying else R.string.gh_verify), {
-                if (busy || token.isBlank()) return@SaqrButton
+            PrimaryButton(stringResource(if (busy) R.string.gh_verifying else R.string.gh_verify), {
+                if (busy || token.isBlank()) return@PrimaryButton
                 busy = true; error = null
                 scope.launch {
                     ui.verifyGithub(token).onSuccess { token = "" }.onFailure { error = errorLine(it) }
                     busy = false
                 }
             }, icon = Lucide.KeyRound, enabled = !busy && token.isNotBlank())
-            SaqrButton(stringResource(R.string.df_use_code), { deviceMode = true; error = null }, icon = Lucide.Smartphone, variant = ButtonVariant.Text)
+            GhostButton(stringResource(R.string.df_use_code), { deviceMode = true; error = null }, icon = Lucide.Smartphone)
         }
     }
 }
@@ -165,12 +166,12 @@ private fun DeviceFlowCard(ui: AccountsUi) {
         Text(stringResource(R.string.df_desc), style = Saqr.type.caption, color = c.text2)
         SaqrField(clientId, { clientId = it; error = null }, label = stringResource(R.string.df_client_id), placeholder = "Iv1.… / Ov23li…", mono = true,
             keyboard = KeyboardOptions(keyboardType = KeyboardType.Uri))
-        SaqrButton(stringResource(R.string.save), { ui.onClientId(clientId) }, icon = Lucide.Save, variant = ButtonVariant.Text)
+        GhostButton(stringResource(R.string.save), { ui.onClientId(clientId) }, icon = Lucide.Save)
 
         val got = code
         if (got == null) {
-            SaqrButton(stringResource(R.string.df_start), {
-                if (busy || clientId.isBlank()) return@SaqrButton
+            PrimaryButton(stringResource(R.string.df_start), {
+                if (busy || clientId.isBlank()) return@PrimaryButton
                 ui.onClientId(clientId)
                 busy = true; error = null
                 job = scope.launch(Dispatchers.IO) {
@@ -213,10 +214,10 @@ private fun DeviceFlowCard(ui: AccountsUi) {
                 color = c.accentText,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(Sp.xs), verticalAlignment = Alignment.CenterVertically) {
-                SaqrButton(stringResource(R.string.df_open_browser), { ui.onOpenUrl(got.verificationUri) }, icon = Lucide.ExternalLink)
-                SaqrButton(stringResource(R.string.cancel), {
+                PrimaryButton(stringResource(R.string.df_open_browser), { ui.onOpenUrl(got.verificationUri) }, icon = Lucide.ExternalLink)
+                GhostButton(stringResource(R.string.cancel), {
                     job?.cancel(); code = null; busy = false
-                }, icon = Lucide.X, variant = ButtonVariant.Text)
+                }, icon = Lucide.X)
             }
             if (busy) Text(stringResource(R.string.df_waiting), style = Saqr.type.caption, color = c.text3)
         }
@@ -247,7 +248,7 @@ internal fun IdentityCard(ui: AccountsUi) {
             placeholder = ui.github?.noreplyEmail ?: "you@example.com", mono = true,
             keyboard = KeyboardOptions(keyboardType = KeyboardType.Email))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SaqrButton(stringResource(R.string.save), { ui.onSaveIdentity(name, email); saved = true }, icon = Lucide.Save)
+            PrimaryButton(stringResource(R.string.save), { ui.onSaveIdentity(name, email); saved = true }, icon = Lucide.Save)
             if (saved) {
                 Spacer(Modifier.width(Sp.md)); SIcon(Lucide.CircleCheck, size = 16.dp, tint = c.success)
                 Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.saved), style = Saqr.type.caption, color = c.success)
@@ -302,7 +303,7 @@ internal fun OtherHostsCard(ui: AccountsUi) {
             placeholder = "glpat-… / token…", visual = PasswordVisualTransformation(),
             keyboard = KeyboardOptions(keyboardType = KeyboardType.Password), mono = true,
             isError = error != null, supporting = error)
-        SaqrButton(stringResource(R.string.other_hosts_add), {
+        PrimaryButton(stringResource(R.string.other_hosts_add), {
             val err = ui.onAddHost(host.trim(), user.trim(), token.trim())
             if (err == null) {
                 host = ""; user = ""; token = ""; error = null

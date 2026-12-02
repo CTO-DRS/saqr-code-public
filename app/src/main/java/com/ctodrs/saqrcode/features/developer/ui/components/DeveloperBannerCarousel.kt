@@ -63,7 +63,7 @@ import com.ctodrs.saqrcode.designsystem.theme.Sp
 import com.ctodrs.saqrcode.features.developer.data.DeveloperShare
 import com.ctodrs.saqrcode.features.developer.domain.DeveloperBanners
 import com.ctodrs.saqrcode.features.developer.domain.UpdateCheck
-import com.ctodrs.saqrcode.features.developer.domain.QrCode
+import com.ctodrs.saqrcode.shared.util.QrCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

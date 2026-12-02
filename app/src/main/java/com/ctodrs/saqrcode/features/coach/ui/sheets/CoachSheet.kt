@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -35,11 +34,10 @@ import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.core.agent.CoachSnapshot
 import com.ctodrs.saqrcode.core.agent.SaqrCoach
+import com.ctodrs.saqrcode.designsystem.components.GhostButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrCard
 import com.ctodrs.saqrcode.designsystem.components.SaqrSheet
 import com.ctodrs.saqrcode.designsystem.components.Tag
-import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.components.pressable
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
@@ -94,7 +92,7 @@ fun CoachSheetContent(
     val total = SaqrCoach.STEPS.size
     val cur = SaqrCoach.current(snap)
     val clipboard = LocalClipboardManager.current
-    var copied by remember { mutableIntStateOf(-1) }
+    var copied by remember { mutableStateOf(-1) }
 
     Row(Modifier.padding(bottom = Sp.sm), verticalAlignment = Alignment.CenterVertically) {
         SIcon(Lucide.ListChecks, size = 20.dp, tint = c.accentText)
@@ -174,5 +172,5 @@ fun CoachSheetContent(
     }
 
     Spacer(Modifier.height(Sp.sm))
-    SaqrButton(stringResource(R.string.coach_hide), onHide, tint = c.text2, variant = ButtonVariant.Text)
+    GhostButton(stringResource(R.string.coach_hide), onHide, tint = c.text2)
 }

@@ -136,7 +136,6 @@ object Notifs {
     private const val ID_DIGEST = 4103
 
     /** v0.1.22: the Sentinel morning digest. */
-    @SuppressLint("MissingPermission") // checked by canPost()
     fun digest(ctx: Context, title: String, body: String, lang: String) {
         if (!canPost(ctx)) return
         ensureChannels(ctx, lang)
@@ -148,22 +147,6 @@ object Notifs {
             .setContentIntent(openIntent(ctx, null, req = 7))
             .build()
         runCatching { NotificationManagerCompat.from(ctx).notify(ID_DIGEST, n) }
-    }
-
-    /** v0.1.93: a scheduled task fired and its prompt was sent; tapping opens that project's chat. */
-    @SuppressLint("MissingPermission") // checked by canPost()
-    fun scheduled(ctx: Context, project: String, prompt: String, lang: String) {
-        if (!canPost(ctx)) return
-        ensureChannels(ctx, lang)
-        val body = prompt.trim().take(300)
-        val n = NotificationCompat.Builder(ctx, CH_DONE)
-            .setSmallIcon(R.drawable.ic_stat_saqr).setColor(GOLD)
-            .setContentTitle(NotifText.scheduledTitle(project, lang)).setContentText(body.lineSequence().firstOrNull().orEmpty())
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            .setAutoCancel(true)
-            .setContentIntent(openIntent(ctx, project, req = 8))
-            .build()
-        runCatching { NotificationManagerCompat.from(ctx).notify(4200 + (project.hashCode() and 0xFF), n) }
     }
 
     fun cancelResumeOffer(ctx: Context) = NotificationManagerCompat.from(ctx).cancel(ID_RESUME)

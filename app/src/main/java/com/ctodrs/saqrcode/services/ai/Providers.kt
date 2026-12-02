@@ -53,6 +53,12 @@ object Providers {
             keyUrl = "https://platform.deepseek.com/api_keys",
         ),
         ProviderDef(
+            CrowLlm.ID, "CrowLLM (free, not private)", ProviderKind.OPENAI_COMPAT,
+            CrowLlm.BASE_URL, CrowLlm.CHAIN.first(), CrowLlm.CHAIN + listOf(
+                "mistral-large-4-1t-a52b:free", "jais-3-mova-36b-a4b:free"),
+            keyUrl = "https://crowllm.com", contextWindow = 64_000,
+        ),
+        ProviderDef(
             "saqr-free", "Saqr Free AI", ProviderKind.OPENAI_COMPAT,
             "https://saqr-cloud.nexus-link.workers.dev/ai/v1", "auto",
             emptyList(), baseUrlEditable = true,

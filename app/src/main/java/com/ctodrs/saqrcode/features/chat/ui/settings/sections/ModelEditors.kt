@@ -28,11 +28,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
+import com.ctodrs.saqrcode.designsystem.components.GhostButton
 import com.ctodrs.saqrcode.designsystem.components.LabeledIcon
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
 import com.ctodrs.saqrcode.designsystem.components.Segmented
-import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
@@ -89,7 +88,7 @@ private fun ModelPickerField(value: String, onChange: (String) -> Unit, suggesti
             }
         }
         Spacer(Modifier.width(Sp.sm))
-        SaqrButton(stringResource(R.string.save), onSave, icon = Lucide.Save, variant = ButtonVariant.Text)
+        GhostButton(stringResource(R.string.save), onSave, icon = Lucide.Save)
     }
 }
 /** Per-model "supports images" switch: Auto (name heuristic) / On / Off. */

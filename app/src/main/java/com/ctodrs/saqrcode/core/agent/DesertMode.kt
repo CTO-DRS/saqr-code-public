@@ -43,7 +43,7 @@ object DesertMode {
      * device itself, so they keep working offline like every local tool.
      */
     fun cloudTool(name: String): Feature? = when (name) {
-        Tools.WEB_SEARCH, Tools.WEB_FETCH, Tools.BROWSER -> Feature.WEB_TOOLS
+        Tools.WEB_SEARCH, Tools.WEB_FETCH -> Feature.WEB_TOOLS
         Tools.GIT_PULL, Tools.GIT_PUSH, Tools.RELEASE_TAG -> Feature.GIT_REMOTE
         Tools.CLOUD_RUN, Tools.CLOUD_TEST, Tools.CLOUD_SYNC, Tools.CLOUD_DESKTOP -> Feature.CLOUD_WORKSPACE
         else -> null

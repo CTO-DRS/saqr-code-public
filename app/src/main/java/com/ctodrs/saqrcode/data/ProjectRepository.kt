@@ -9,7 +9,7 @@ class ProjectRepository(context: Context) {
     val root: File = File(context.filesDir, "projects").apply { mkdirs() }
 
     fun list(): List<Project> = (root.listFiles() ?: emptyArray())
-        .filter { it.isDirectory && !it.name.startsWith(".") } // v0.1.96: dot-folders (Saqr Chat) are not projects
+        .filter { it.isDirectory }
         .map { Project(it.name, it, lastModifiedDeep(it)) }
         .sortedByDescending { it.modified }
 

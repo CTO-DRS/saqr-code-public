@@ -65,10 +65,11 @@ import com.ctodrs.saqrcode.SaqrApp
 import com.ctodrs.saqrcode.designsystem.components.Chip
 import com.ctodrs.saqrcode.designsystem.components.DiffChip
 import com.ctodrs.saqrcode.designsystem.components.EmptyState
+import com.ctodrs.saqrcode.designsystem.components.GhostButton
+import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
+import com.ctodrs.saqrcode.designsystem.components.SecondaryButton
 import com.ctodrs.saqrcode.designsystem.components.Segmented
 import com.ctodrs.saqrcode.designsystem.components.Spinner
-import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.components.latinDigits
 import com.ctodrs.saqrcode.designsystem.components.pressable
 import com.ctodrs.saqrcode.designsystem.icons.FileTypeIcon
@@ -196,8 +197,8 @@ fun GitScreenContent(state: GitUiState, tab: Int, onTab: (Int) -> Unit, a: GitAc
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             EmptyState(stringResource(R.string.git_no_repo_title), stringResource(R.string.git_no_repo_body), icon = Lucide.GitBranch, action = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Sp.sm)) {
-                    SaqrButton(stringResource(R.string.git_init), a.onInit, icon = Lucide.Plus)
-                    if (state.githubLogin == null) SaqrButton(stringResource(R.string.git_link_github), a.onAccounts, icon = Lucide.Github, variant = ButtonVariant.Text)
+                    PrimaryButton(stringResource(R.string.git_init), a.onInit, icon = Lucide.Plus)
+                    if (state.githubLogin == null) GhostButton(stringResource(R.string.git_link_github), a.onAccounts, icon = Lucide.Github)
                 }
             })
         }

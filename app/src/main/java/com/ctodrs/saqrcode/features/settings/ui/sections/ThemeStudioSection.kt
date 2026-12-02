@@ -34,10 +34,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
+import com.ctodrs.saqrcode.designsystem.components.GhostButton
 import com.ctodrs.saqrcode.designsystem.components.LabeledIcon
+import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
-import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Radius
@@ -128,7 +128,7 @@ internal fun ThemeStudioCard(ui: AppSettingsUi) {
         }
         SaqrField(mood, { mood = it; err = null }, label = stringResource(R.string.studio_mood), placeholder = "غروب على الكورنيش")
         Row(horizontalArrangement = Arrangement.spacedBy(Sp.xs), verticalAlignment = Alignment.CenterVertically) {
-            SaqrButton(
+            PrimaryButton(
                 stringResource(if (busy) R.string.studio_generating else R.string.studio_generate),
                 {
                     busy = true; err = null
@@ -141,7 +141,7 @@ internal fun ThemeStudioCard(ui: AppSettingsUi) {
                 },
                 icon = Lucide.Sparkles, enabled = !busy && mood.isNotBlank(),
             )
-            SaqrButton(stringResource(R.string.studio_from_image), { imgPicker.launch("image/*") }, icon = Lucide.Image, enabled = !busy, variant = ButtonVariant.Text)
+            GhostButton(stringResource(R.string.studio_from_image), { imgPicker.launch("image/*") }, icon = Lucide.Image, enabled = !busy)
         }
         genPack?.let { p ->
             PreviewRow(p,
@@ -150,10 +150,10 @@ internal fun ThemeStudioCard(ui: AppSettingsUi) {
                 onCopy = { ui.onCopyPack(p) })
         }
         SaqrField(importJson, { importJson = it }, label = stringResource(R.string.studio_import), placeholder = "{\"name\":…}", mono = true)
-        SaqrButton(stringResource(R.string.studio_import_apply), {
+        GhostButton(stringResource(R.string.studio_import_apply), {
             val p = com.ctodrs.saqrcode.designsystem.theme.ThemePack.fromJson(importJson)
             if (p != null) { apply(p); toast(ctx, R.string.studio_applied); err = null } else err = R.string.studio_bad_json
-        }, icon = Lucide.Upload, variant = ButtonVariant.Text)
+        }, icon = Lucide.Upload)
         err?.let { Text(stringResource(it), style = Saqr.type.caption, color = c.danger) }
     }
 }
@@ -194,9 +194,9 @@ private fun PreviewRow(p: com.ctodrs.saqrcode.designsystem.theme.ThemePack, onAp
             ColorDot(p.colors.bg); Spacer(Modifier.width(4.dp)); ColorDot(p.colors.surface1); Spacer(Modifier.width(4.dp)); ColorDot(p.colors.accent)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Sp.xs)) {
-            SaqrButton(stringResource(R.string.studio_apply), onApply, icon = Lucide.Check)
-            SaqrButton(stringResource(R.string.studio_save), onSave, icon = Lucide.Save, variant = ButtonVariant.Text)
-            SaqrButton(stringResource(R.string.studio_copy), onCopy, icon = Lucide.Copy, variant = ButtonVariant.Text)
+            PrimaryButton(stringResource(R.string.studio_apply), onApply, icon = Lucide.Check)
+            GhostButton(stringResource(R.string.studio_save), onSave, icon = Lucide.Save)
+            GhostButton(stringResource(R.string.studio_copy), onCopy, icon = Lucide.Copy)
         }
     }
 }

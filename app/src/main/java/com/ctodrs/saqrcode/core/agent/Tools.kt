@@ -26,10 +26,6 @@ object Tools {
     const val PROJECT_SEARCH = "project_search"
     const val PLAN = "update_plan"
     const val ASK = "ask_user"
-    const val SCHEDULE = "schedule_task"
-    const val BROWSER = "browser"
-    const val DOCUMENT = "make_document"
-    const val APP = "app_control"
     const val MEMORY_SAVE = "memory_save"
     const val MEMORY_FORGET = "memory_forget"
     const val GIT_STATUS = "git_status"
@@ -159,45 +155,6 @@ object Tools {
                         .put("status", JSONObject().put("type", "string").put("enum", JSONArray(listOf("pending", "in_progress", "done")))))
                     .put("required", JSONArray(listOf("title", "status"))))), listOf("items"))),
         AskUserTool.spec,
-        ToolSpec(BROWSER, "A real web browser on the phone (JavaScript runs, so it works on sites web_fetch cannot read). Actions: open (url), read (current page again), click (index), type (index, text, submit), scroll (direction up|down), back, close. Every result is the page text plus numbered interactive elements; use those numbers for click/type. Prefer web_search/web_fetch for plain docs. Never type passwords or payment details, and never buy, post or send anything without the user's explicit request.",
-            schema(JSONObject()
-                .put("action", JSONObject().put("type", "string").put("enum", JSONArray(listOf("open", "read", "click", "type", "scroll", "back", "close"))))
-                .put("url", p("string", "open: http(s) address"))
-                .put("index", p("integer", "click/type: element number from the last result"))
-                .put("text", p("string", "type: text to enter"))
-                .put("submit", p("boolean", "type: press Enter / submit the form after typing"))
-                .put("direction", p("string", "scroll: up or down (default down)"))
-                .put("max_chars", p("integer", "page text cap (default 6000)")), listOf("action"))),
-        ToolSpec(DOCUMENT, "Turn Markdown into a finished, styled deliverable in the project: a self-contained HTML page (path ends .html) or an A4 PDF (path ends .pdf). Right-to-left is automatic for Arabic. Use it when the user asks for a report, a document, a README page, a spec or a landing page they can open or share. It refuses to overwrite an existing file unless overwrite=true.",
-            schema(JSONObject()
-                .put("path", p("string", "Output path in the project, ending .html or .pdf (e.g. docs/report.pdf)"))
-                .put("title", p("string", "Document title (shown as the heading)"))
-                .put("content", p("string", "The body in Markdown: headings, lists, tables, code blocks, links"))
-                .put("overwrite", p("boolean", "Replace the file if it exists (default false)")), listOf("path", "title", "content"))),
-        ToolSpec(APP, "Control Saqr Code itself for the user: action=get lists every setting you may change with its value, the screens and the projects; action=set changes one (key, value), e.g. theme=light, language=ar, editor_font_size=16, team_mode=true, or theme_pack = a JSON theme you design ({name, dark, bg, surface1, surface2, text1, text2, accent} as #RRGGBB, readable contrast); action=open shows a screen (accounts to connect GitHub or sign in, models for AI keys, appearance, cloud, settings, project:<name> …); action=open_url opens a link in the user's own browser; action=share opens the share sheet with text; action=copy puts text on the clipboard; action=system opens an Android page (notifications, battery, accessibility, app_info, wifi, developer); action=new_project creates a project (name, template, open=true to jump in). action=handoff delegates coding work to a project's own session (project, request, optional requirements/constraints): it runs in the background, its progress and approvals show in the SAQR AI chat, and an identical request is not run twice. action=improve_app asks for a change to Saqr Code itself (request). Guard rails such as confirm_risky_commands may be turned on, never off. Approvals, safety switches, API keys, tokens and billing are the user's: open their screen and tell them what to tap. Say what you changed.",
-            schema(JSONObject()
-                .put("action", JSONObject().put("type", "string").put("enum", JSONArray(listOf("get", "set", "open", "open_url", "share", "copy", "system", "new_project", "handoff", "improve_app"))))
-                .put("url", p("string", "open_url: http(s) link"))
-                .put("text", p("string", "share/copy: the text"))
-                .put("name", p("string", "new_project: project name"))
-                .put("template", p("string", "new_project: empty|web|python|node|compose|ime|lite_web"))
-                .put("open", p("boolean", "new_project: open it after creating"))
-                .put("key", p("string", "set: setting key from action=get"))
-                .put("value", p("string", "set: new value (true/false, a number, an option, or theme JSON)"))
-                .put("screen", p("string", "open: screen name from action=get, or project:<name>; system: Android page"))
-                // v0.2.1 SAQR AI phase 3: handoff = a delegation to a project session (improve_app takes request too)
-                .put("project", p("string", "handoff: the target project's name"))
-                .put("request", p("string", "handoff/improve_app: the self-contained task (goal) for that project"))
-                .put("requirements", JSONObject().put("type", "array").put("items", JSONObject().put("type", "string")).put("description", "handoff: what the result must include"))
-                .put("constraints", JSONObject().put("type", "array").put("items", JSONObject().put("type", "string")).put("description", "handoff: limits to respect (files not to touch, style, no new libraries…)")), listOf("action"))),
-        ToolSpec(SCHEDULE, "Schedule a prompt to run later in THIS project's chat, as if the user sent it: once (when = 'YYYY-MM-DD HH:MM' local, or 'in 30m' / 'in 2h'), every day (daily_at = 'HH:MM'), or every N minutes (every_minutes >= 15). Use only when the user asks for something later or recurring (a nightly test run, a morning dependency check, a reminder). Write the prompt so it stands alone. Also: action=list shows this project's tasks, action=cancel with id stops one.",
-            schema(JSONObject()
-                .put("action", JSONObject().put("type", "string").put("enum", JSONArray(listOf("create", "list", "cancel"))).put("description", "Default create"))
-                .put("prompt", p("string", "create: the full instruction to run at that time"))
-                .put("when", p("string", "create once: 'YYYY-MM-DD HH:MM' (device local time) or 'in 45m' / 'in 3h'"))
-                .put("daily_at", p("string", "create daily: 'HH:MM' 24h local time"))
-                .put("every_minutes", p("integer", "create repeating: minutes between runs, at least 15"))
-                .put("id", p("string", "cancel: the task id from list")), emptyList())),
         ToolSpec(MEMORY_SAVE, "Save a durable memory about the user or this project (kept across sessions, auto-recalled): a decision (stack, architecture, naming), a user preference (language, style, workflow) or a project fact (entry points, conventions, how to run). Use one concise key + one short value; saving the same key again updates it. Never store secrets (passwords, tokens, API keys) — they are refused.",
             schema(JSONObject()
                 .put("key", p("string", "Short stable name for the memory, e.g. 'state management' or 'لغة الواجهة'"))
@@ -364,10 +321,6 @@ object Tools {
         DEVICE_RUN -> args.optString("command")
         PHONE_DO -> args.optString("action")
         SCREEN_READ -> "screen"
-        BROWSER -> args.optString("action") + " " + (args.optString("url").ifBlank { args.optInt("index", -1).takeIf { it >= 0 }?.let { "#$it" } ?: "" }).take(60)
-        DOCUMENT -> args.optString("path")
-        APP -> args.optString("action") + " " + args.optString("key").ifBlank { args.optString("screen") } + (args.optString("value").takeIf { it.isNotBlank() && it.length < 30 }?.let { " = $it" } ?: "")
-        SCHEDULE -> args.optString("action", "create") + " " + (args.optString("daily_at").ifBlank { args.optString("when") }.ifBlank { args.optString("id") })
         else -> args.optString("path")
     }
 }

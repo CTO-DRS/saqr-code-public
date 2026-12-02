@@ -41,11 +41,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.data.ProviderConfig
+import com.ctodrs.saqrcode.designsystem.components.GhostButton
 import com.ctodrs.saqrcode.designsystem.components.ListRow
+import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
 import com.ctodrs.saqrcode.designsystem.components.Tag
-import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.ProviderBadge
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
@@ -53,8 +53,8 @@ import com.ctodrs.saqrcode.designsystem.theme.Saqr
 import com.ctodrs.saqrcode.designsystem.theme.Sp
 import com.ctodrs.saqrcode.features.chat.presentation.AgentSettingsUi
 import com.ctodrs.saqrcode.services.ai.ProviderDef
-import com.ctodrs.saqrcode.designsystem.components.errorExplanationRes
-import com.ctodrs.saqrcode.designsystem.components.errorLine
+import com.ctodrs.saqrcode.shared.components.errorExplanationRes
+import com.ctodrs.saqrcode.shared.components.errorLine
 import kotlinx.coroutines.launch
 
 @Composable
@@ -108,8 +108,8 @@ internal fun ProviderItem(def: ProviderDef, cfg: ProviderConfig, active: Boolean
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(Sp.xs), verticalAlignment = Alignment.CenterVertically) {
-                    SaqrButton(stringResource(R.string.save), { ui.onSaveProvider(def.id, baseUrl, model, key.ifBlank { null }); key = ""; status = savedText }, icon = Lucide.Save)
-                    SaqrButton(stringResource(R.string.fetch_models), {
+                    PrimaryButton(stringResource(R.string.save), { ui.onSaveProvider(def.id, baseUrl, model, key.ifBlank { null }); key = ""; status = savedText }, icon = Lucide.Save)
+                    GhostButton(stringResource(R.string.fetch_models), {
                         status = "…"
                         scope.launch {
                             status = ui.fetchModels(def, baseUrl, model, key.ifBlank { null })
@@ -119,9 +119,9 @@ internal fun ProviderItem(def: ProviderDef, cfg: ProviderConfig, active: Boolean
                                     why ?: errorLine(e)
                                 })
                         }
-                    }, icon = Lucide.RefreshCw, variant = ButtonVariant.Text)
-                    if (!active) SaqrButton(stringResource(R.string.use_this), { ui.onActivate(def.id) }, icon = Lucide.Check, variant = ButtonVariant.Text)
-                    if (cfg.hasKey) SaqrButton(stringResource(R.string.remove_key), { ui.onClearKey(def.id); key = ""; status = keyRemovedText }, icon = Lucide.Trash2, tint = c.danger, variant = ButtonVariant.Text)
+                    }, icon = Lucide.RefreshCw)
+                    if (!active) GhostButton(stringResource(R.string.use_this), { ui.onActivate(def.id) }, icon = Lucide.Check)
+                    if (cfg.hasKey) GhostButton(stringResource(R.string.remove_key), { ui.onClearKey(def.id); key = ""; status = keyRemovedText }, icon = Lucide.Trash2, tint = c.danger)
                 }
                 status?.let { Text(it, style = Saqr.type.caption, color = c.text2, maxLines = 3, overflow = TextOverflow.Ellipsis) }
             }

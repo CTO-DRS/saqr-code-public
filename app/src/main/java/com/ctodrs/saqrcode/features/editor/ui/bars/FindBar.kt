@@ -70,11 +70,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ctodrs.saqrcode.R
-import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonSize
-import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
-import com.ctodrs.saqrcode.designsystem.components.buttons.IconButtonVariant
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrIconButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
@@ -84,6 +79,7 @@ import com.ctodrs.saqrcode.features.editor.domain.FindReplace
 import com.ctodrs.saqrcode.features.editor.domain.HighlightTransformation
 import com.ctodrs.saqrcode.features.editor.domain.IncrementalHighlighter
 import com.ctodrs.saqrcode.features.editor.domain.SyntaxHighlighter
+import com.ctodrs.saqrcode.features.editor.ui.components.ToolIcon
 import com.ctodrs.saqrcode.features.ide.presentation.OpenFile
 
 /** Find-bar state kept per open file. */
@@ -138,7 +134,7 @@ internal fun FindBar(
     val count = result.matches.size
     Column(Modifier.fillMaxWidth().background(c.surface2).padding(horizontal = Sp.sm, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            SaqrIconButton(if (find.showReplace) Lucide.ChevronDown else Lucide.ChevronRight, stringResource(R.string.find_toggle_replace), onClick = { find.showReplace = !find.showReplace }, variant = IconButtonVariant.Tool)
+            ToolIcon(if (find.showReplace) Lucide.ChevronDown else Lucide.ChevronRight, stringResource(R.string.find_toggle_replace)) { find.showReplace = !find.showReplace }
             FindField(find.query, { find.query = it; find.current = 0; find.replacedCount = -1 }, stringResource(R.string.find_hint),
                 Modifier.weight(1f).focusRequester(focus), error = result.error != null, onEnter = next)
             ToggleChip("Aa", stringResource(R.string.find_case), find.caseSensitive) { find.caseSensitive = !find.caseSensitive }
@@ -154,14 +150,23 @@ internal fun FindBar(
             }
             Text(status, style = Saqr.type.micro, color = if (result.error != null || (count == 0 && find.query.isNotEmpty())) c.danger else c.text3,
                 modifier = Modifier.weight(1f).padding(start = Sp.sm))
-            SaqrIconButton(Lucide.ArrowUp, stringResource(R.string.find_prev), onClick = prev, variant = IconButtonVariant.Tool, enabled = count > 0)
-            SaqrIconButton(Lucide.ArrowDown, stringResource(R.string.find_next), onClick = next, variant = IconButtonVariant.Tool, enabled = count > 0)
-            SaqrIconButton(Lucide.X, stringResource(R.string.find_close), onClick = { find.open = false }, variant = IconButtonVariant.Tool)
+            ToolIcon(Lucide.ArrowUp, stringResource(R.string.find_prev), enabled = count > 0, onClick = prev)
+            ToolIcon(Lucide.ArrowDown, stringResource(R.string.find_next), enabled = count > 0, onClick = next)
+            ToolIcon(Lucide.X, stringResource(R.string.find_close)) { find.open = false }
         }
         if (find.showReplace) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             FindField(find.replacement, { find.replacement = it }, stringResource(R.string.replace_hint), Modifier.weight(1f), onEnter = replaceOne)
-            SaqrButton(stringResource(R.string.replace_one), onClick = replaceOne, enabled = curIdx >= 0, variant = ButtonVariant.Secondary, size = ButtonSize.Small)
-            SaqrButton(stringResource(R.string.replace_all), onClick = replaceAll, enabled = count > 0, variant = ButtonVariant.Secondary, size = ButtonSize.Small)
+            SmallTextButton(stringResource(R.string.replace_one), enabled = curIdx >= 0, onClick = replaceOne)
+            SmallTextButton(stringResource(R.string.replace_all), enabled = count > 0, onClick = replaceAll)
         }
     }
+}
+@Composable
+private fun SmallTextButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+    val c = Saqr.colors
+    Box(
+        Modifier.heightIn(min = 30.dp).clip(RoundedCornerShape(8.dp)).background(c.surface3).clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = Sp.sm),
+        contentAlignment = Alignment.Center,
+    ) { Text(text, style = Saqr.type.micro, color = if (enabled) c.text1 else c.text3) }
 }

@@ -65,9 +65,8 @@ class V016FeaturesTest {
     // ------------------------------------------------------------------ roles registry
 
     @Test fun twelveRolesWithValidToolSubsets() {
-        // v0.2.2 (SAQR AI phase 4): + analyst after research, + designer after developer
-        assertEquals(14, AgentRoles.all.size)
-        assertEquals(listOf("chief", "planner", "research", "analyst", "architect", "developer", "designer", "debugger", "security", "tester", "reviewer",
+        assertEquals(12, AgentRoles.all.size)
+        assertEquals(listOf("chief", "planner", "research", "architect", "developer", "debugger", "security", "tester", "reviewer",
             "optimizer", "documentation", "deployment"), AgentRoles.all.map { it.id })
         for (r in AgentRoles.all) {
             assertTrue(r.nameAr.isNotBlank() && r.nameEn.isNotBlank() && r.prompt.isNotBlank())

@@ -22,7 +22,6 @@ internal fun AgentSession.startTurn(resume: Boolean = false) {
     step = 0
     beginTask(resume)
     hooks.onTurnStart(projectName)
-    task?.let { hooks.onTask(projectName, it.id, it.goal, resume && it.startedAt < runStartedAt) } // SAQR AI phase 1
     saveNow(blocking = true) // "active" is on disk before any network call
     var outcome = RunOutcome(RunOutcome.Kind.DONE)
     job = scope.launch {
@@ -37,10 +36,7 @@ internal fun AgentSession.startTurn(resume: Boolean = false) {
             items += ChatItem.Notice(msg, isError = true, count = ErrorExplainer.classify(e).ordinal); outcome = RunOutcome(RunOutcome.Kind.ERROR, msg)
         }
         finally {
-            runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
-                // v0.1.65: no sandbox outlives a turn — SAQR AI phase 5: unless the user holds the shared machine
-                hooks.cloudHub?.endTurn(projectName, projectName) ?: cloud?.close()
-            } }
+            runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { cloud?.close() } } // v0.1.65: no sandbox outlives a turn
             endTask(outcome)
             items.filterIsInstance<ChatItem.Approval>().filter { it.decision == null }.forEach { it.deferred.cancel(); it.decision = false }
             items.filterIsInstance<ChatItem.AskUser>().filter { it.status == ChatItem.AskUser.Status.PENDING && !it.restored }.forEach {

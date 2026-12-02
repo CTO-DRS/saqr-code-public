@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.SaqrApp
+import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrCard
 import com.ctodrs.saqrcode.designsystem.components.Spinner
 import com.ctodrs.saqrcode.designsystem.components.pressable
@@ -87,6 +88,12 @@ import com.termux.terminal.TerminalEmulator
 import kotlinx.coroutines.launch
 
 internal val EXTRA_KEYS = listOf("ESC", "TAB", "CTRL", "ALT", "↑", "↓", "←", "→", "^C", "^D", "^Z", "^L", "HOME", "END", "PGUP", "PGDN", "|", "-", "/", "~", "$")
+@Composable
+internal fun ChromeIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    Box(Modifier.minimumInteractiveComponentSize().size(30.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+        SIcon(icon, size = 14.dp, tint = Color(0xFF8A919B), contentDescription = label)
+    }
+}
 @Composable
 internal fun ExtraKey(label: String, active: Boolean, onClick: () -> Unit) {
     val c = Saqr.colors

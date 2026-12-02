@@ -1,9 +1,5 @@
 package com.ctodrs.saqrcode.core.agent
 
-import com.ctodrs.saqrcode.core.agent.orchestra.AgentState
-import com.ctodrs.saqrcode.core.agent.orchestra.AgentStates
-import com.ctodrs.saqrcode.core.agent.orchestra.PlanStep
-import com.ctodrs.saqrcode.core.agent.orchestra.SaqrEvent
 import java.io.File
 import java.util.Locale
 import org.json.JSONArray
@@ -100,30 +96,7 @@ interface RunHooks {
     fun onWaiting(project: String, wait: RunWait) {}
     fun onResumed(project: String) {}
     fun onTurnEnd(project: String, outcome: RunOutcome) {}
-    /**
-     * SAQR AI phase 3: a bracketed note sent with the user's message to [project]'s model (the
-     * parent chat gets the router's hint and finished delegations). Null = none.
-     */
-    fun parentNote(project: String, text: String): String? = null
-    /** v0.1.92: where scheduled tasks are kept (null = scheduling unavailable, e.g. in tests). */
-    val schedules: ScheduleStore? get() = null
-    /** v0.1.92: book (or cancel, when it never fires again) the alarm for a scheduled task. */
-    fun armSchedule(task: ScheduledTask) {}
-    /** v0.1.92: one action in the agent's real browser; null = no browser here (tests). */
-    suspend fun browse(args: org.json.JSONObject): String? = null
-    /** v0.1.92: print an HTML page to a PDF file; null = no renderer here (tests). */
-    suspend fun printPdf(html: String, out: java.io.File): String? = null
-    /** v0.1.94: the app's own settings and screens for `app_control`; null = not available (tests). */
-    val appTarget: AppControl.Target? get() = null
-    /** SAQR AI phase 1: the turn's task (its TaskState id and goal); [resumed] = restored after an interruption. */
-    fun onTask(project: String, taskId: String, goal: String, resumed: Boolean) {}
-    /** SAQR AI phase 1: a team role ("" = Saqr itself) took a subtask. */
-    fun onAgent(project: String, agent: String, subtaskId: String, title: String) {}
-    /** SAQR AI phase 1: the team's task graph changed. */
-    fun onGraph(project: String, graph: TaskGraph) {}
 
-    /** SAQR AI phase 5: the shared cloud computer (null = the session's own workspace, as before). */
-    val cloudHub: com.ctodrs.saqrcode.core.agent.cloud.CloudHub? get() = null
     companion object { val NONE = object : RunHooks {} }
 }
 
@@ -134,28 +107,8 @@ data class RunInfo(
     val step: Int = 0,
     val activity: RunActivity = RunActivity.THINKING,
     val wait: RunWait? = null,
-    // ---- SAQR AI phase 1 (all defaulted: older callers and tests keep working)
-    /** The TaskState id of this turn ("" until the session names it; [key] stands in). */
-    val taskId: String = "",
-    /** The task's goal, capped. */
-    val goal: String = "",
-    /** The agent doing the work: a role id, or "" for Saqr itself (classic run). */
-    val agent: String = "",
-    /** The subtask the agent holds (team mode), capped. */
-    val stepTitle: String = "",
-    /** Phase 3: the delegation this run serves (null = started directly by the user). */
-    val delegationId: String? = null,
-    /** 0..100 from the task graph; -1 = no graph. */
-    val progress: Int = -1,
-    /** Restored after the app was killed, until its first step. */
-    val recovering: Boolean = false,
 ) {
     val waiting get() = wait != null
-    /** Waiting for the user's yes (an approval card, a question, a risky command). */
-    val awaitingApproval get() = wait != null
-    val state: AgentState get() = AgentStates.of(activity, wait, recovering)
-    /** The id events use: the task id, else a stable per-turn key. */
-    val key: String get() = taskId.ifEmpty { "$project@$startedAt" }
 }
 
 sealed class RunEffect {
@@ -170,8 +123,6 @@ sealed class RunEffect {
     data class PostAttention(val project: String, val wait: RunWait) : RunEffect()
     data class ClearAttention(val project: String) : RunEffect()
     data class PostFinished(val project: String, val outcome: RunOutcome) : RunEffect()
-    /** SAQR AI phase 1: publish to the unified event log (no side effect on the run itself). */
-    data class Emit(val event: SaqrEvent) : RunEffect()
 }
 
 /**
@@ -207,90 +158,35 @@ class AgentRuns {
         return effects + listOfNotNull(if (fresh) null else RunEffect.ClearAttention(project)) + RunEffect.UpdateOngoing
     }
 
-    /** SAQR AI phase 1: the session named the turn's task; announces TaskStarted. */
-    fun task(project: String, taskId: String, goal: String, resumed: Boolean, now: Long): List<RunEffect> {
-        val r = runs[project] ?: return emptyList()
-        val n = r.copy(taskId = taskId, goal = goal.take(GOAL_CAP), recovering = resumed)
-        runs[project] = n
-        return listOf(RunEffect.Emit(SaqrEvent.TaskStarted(project, n.key, n.goal, resumed, now, n.delegationId)), RunEffect.UpdateOngoing)
-    }
-
-    /** SAQR AI phase 3: the turn serves delegation [delegationId] (set right after [start], before [task]). */
-    fun bind(project: String, delegationId: String): List<RunEffect> {
-        val r = runs[project] ?: return emptyList()
-        runs[project] = r.copy(delegationId = delegationId)
-        return listOf(RunEffect.UpdateOngoing)
-    }
-
-    /** SAQR AI phase 1: a role took a subtask; announces AgentAssigned. */
-    fun agent(project: String, agent: String, subtaskId: String, title: String, now: Long): List<RunEffect> {
-        val r = runs[project] ?: return emptyList()
-        val n = r.copy(agent = agent, stepTitle = title.take(GOAL_CAP), recovering = false)
-        runs[project] = n
-        return listOf(RunEffect.Emit(SaqrEvent.AgentAssigned(project, n.key, agent, subtaskId, n.stepTitle, now, n.delegationId)), RunEffect.UpdateOngoing)
-    }
-
-    /** SAQR AI phase 1: the task graph changed; announces PlanUpdated with the derived agent states. */
-    fun graph(project: String, g: TaskGraph, now: Long): List<RunEffect> {
-        val r = runs[project] ?: return emptyList()
-        val done = g.tasks.filter { it.status == SubtaskStatus.DONE }.map { it.id }.toSet()
-        val steps = g.tasks.map { t -> PlanStep(t.id, t.title.take(GOAL_CAP), t.role.id, AgentStates.of(t.status, t.dependsOn.all { it in done }), t.dependsOn) }
-        val n = r.copy(progress = g.progress())
-        runs[project] = n
-        return listOf(RunEffect.Emit(SaqrEvent.PlanUpdated(project, n.key, steps, n.progress, now, n.delegationId)), RunEffect.UpdateOngoing)
-    }
-
-    fun activity(project: String, step: Int, a: RunActivity, now: Long = System.currentTimeMillis()): List<RunEffect> {
+    fun activity(project: String, step: Int, a: RunActivity): List<RunEffect> {
         val r = runs[project] ?: return emptyList()
         val renew = step != r.step
-        val n = r.copy(step = step, activity = a, wait = null, recovering = false)
-        val effects = transition { runs[project] = n }
+        val effects = transition { runs[project] = r.copy(step = step, activity = a, wait = null) }
         return effects + listOfNotNull(if (renew && r.wait == null) RunEffect.RenewLocks else null,
-            if (r.wait != null) RunEffect.ClearAttention(project) else null,
-            if (r.wait != null) RunEffect.Emit(SaqrEvent.TaskResumed(project, n.key, now, n.delegationId)) else null,
-            RunEffect.Emit(SaqrEvent.StepUpdated(project, n.key, n.agent, step, stepLabel(a), n.state, now, n.delegationId))) + RunEffect.UpdateOngoing
+            if (r.wait != null) RunEffect.ClearAttention(project) else null) + RunEffect.UpdateOngoing
     }
 
-    fun waiting(project: String, w: RunWait, now: Long = System.currentTimeMillis()): List<RunEffect> {
+    fun waiting(project: String, w: RunWait): List<RunEffect> {
         val r = runs[project] ?: return emptyList()
-        val n = r.copy(wait = w)
-        val effects = transition { runs[project] = n }
-        return effects + RunEffect.PostAttention(project, w) +
-            RunEffect.Emit(SaqrEvent.ApprovalRequired(project, n.key, w.kind.name.lowercase(Locale.ROOT), w.detail.take(GOAL_CAP), now, n.delegationId)) +
-            RunEffect.UpdateOngoing
+        val effects = transition { runs[project] = r.copy(wait = w) }
+        return effects + RunEffect.PostAttention(project, w) + RunEffect.UpdateOngoing
     }
 
-    fun resumed(project: String, now: Long = System.currentTimeMillis()): List<RunEffect> {
+    fun resumed(project: String): List<RunEffect> {
         val r = runs[project] ?: return emptyList()
         if (r.wait == null) return emptyList()
-        val n = r.copy(wait = null)
-        val effects = transition { runs[project] = n }
-        return effects + RunEffect.ClearAttention(project) + RunEffect.Emit(SaqrEvent.TaskResumed(project, n.key, now, n.delegationId)) + RunEffect.UpdateOngoing
+        val effects = transition { runs[project] = r.copy(wait = null) }
+        return effects + RunEffect.ClearAttention(project) + RunEffect.UpdateOngoing
     }
 
-    fun finish(project: String, outcome: RunOutcome, now: Long = System.currentTimeMillis()): List<RunEffect> {
-        val r = runs[project] ?: return emptyList()
+    fun finish(project: String, outcome: RunOutcome): List<RunEffect> {
+        if (project !in runs) return emptyList()
         val effects = transition { runs.remove(project) }
         val out = ArrayList(effects)
         out += RunEffect.ClearAttention(project)
         if (outcome.kind != RunOutcome.Kind.STOPPED) out += RunEffect.PostFinished(project, outcome)
-        out += RunEffect.Emit(endEvent(r, outcome, now))
         out += if (serviceNeeded) RunEffect.UpdateOngoing else RunEffect.StopService
         return out
-    }
-
-    companion object {
-        const val GOAL_CAP = 160
-
-        /** A short, language-neutral step label for the event log (the UI renders its own localized text from RunInfo). */
-        fun stepLabel(a: RunActivity): String = if (a.target.isEmpty()) a.kind.name.lowercase(Locale.ROOT)
-            else a.kind.name.lowercase(Locale.ROOT) + ": " + a.target.take(80)
-
-        fun endEvent(r: RunInfo, o: RunOutcome, now: Long): SaqrEvent = when (AgentStates.of(o.kind)) {
-            AgentState.COMPLETED -> SaqrEvent.TaskCompleted(r.project, r.key, o.summary.take(GOAL_CAP), now, r.delegationId)
-            AgentState.FAILED -> SaqrEvent.TaskFailed(r.project, r.key, o.summary.take(GOAL_CAP), now, r.delegationId)
-            else -> SaqrEvent.TaskPaused(r.project, r.key, o.kind.name.lowercase(Locale.ROOT), now, r.delegationId)
-        }
     }
 
     /** Opens the service-wide notification: the run it shows (most recent active, else most recent). */
@@ -458,8 +354,6 @@ object NotifText {
         }
     }
 
-    /** v0.1.93: a scheduled task just started in [project]. */
-    fun scheduledTitle(project: String, lang: String) = if (isArabic(lang)) "بدأت مهمة مجدولة · $project" else "Scheduled task started · $project"
     fun resumeTitle(lang: String) = if (isArabic(lang)) "استئناف المهمة؟" else "Resume task?"
 
     fun resumeBody(projects: Collection<String>, lang: String): String =

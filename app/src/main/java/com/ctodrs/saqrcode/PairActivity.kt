@@ -16,18 +16,6 @@ class PairActivity : Activity() {
         val app = application as SaqrApp
         val code = intent?.data?.toString()?.let { FreeAi.parsePairCode(it) }
         if (code == null) { toast(R.string.pair_failed); finish(); return }
-        // A link can come from any page or app: pair only after the owner says yes, so a stray
-        // link can never swap this install's cloud account behind their back.
-        android.app.AlertDialog.Builder(this)
-            .setTitle(R.string.pair_confirm_title)
-            .setMessage(R.string.pair_confirm_body)
-            .setPositiveButton(R.string.pair_confirm_ok) { _, _ -> pair(app, code) }
-            .setNegativeButton(R.string.cancel) { _, _ -> finish() }
-            .setOnCancelListener { finish() }
-            .show()
-    }
-
-    private fun pair(app: SaqrApp, code: String) {
         Thread {
             val token = runCatching { kotlinx.coroutines.runBlocking { FreeAi.pair(app.settings.cloudProxyUrl, code, app.settings.freeAiInstallId) } }.getOrNull()
             runOnUiThread {

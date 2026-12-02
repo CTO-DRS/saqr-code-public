@@ -38,7 +38,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.designsystem.components.FalconMark
+import com.ctodrs.saqrcode.designsystem.components.GlassIconButton
 import com.ctodrs.saqrcode.designsystem.components.GlassPill
+import com.ctodrs.saqrcode.designsystem.components.PillIcon
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Radius

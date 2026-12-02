@@ -27,9 +27,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
+import com.ctodrs.saqrcode.designsystem.components.GhostButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
-import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Radius
@@ -68,9 +67,9 @@ internal fun SlashCommandsEditor(ui: AgentSettingsUi) {
             "template" -> R.string.slash_err_template
             else -> R.string.slash_err_name
         }), style = Saqr.type.caption, color = c.danger) }
-        SaqrButton(stringResource(R.string.slash_add), {
+        GhostButton(stringResource(R.string.slash_add), {
             val err = ui.onAddCommand(name, template)
             if (err == null) { name = ""; template = "" } else error = err
-        }, icon = Lucide.Plus, variant = ButtonVariant.Text)
+        }, icon = Lucide.Plus)
     }
 }

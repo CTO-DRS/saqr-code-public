@@ -18,14 +18,15 @@ Saqr Code's own source is © 2026 ctodrs. It bundles or downloads the following:
 ### Licensing model (v0.11) · نموذج الترخيص
 
 - Paid plans are enforced with two channels: **Google Play Billing** (the strong, tamper-proof
-  channel — Play's own purchase state is the proof) and **offline license tokens** (`SQ2.…`,
-  an Ed25519 signature over a small JSON payload, since v0.1.89) for the Moyasar/manual path.
-- The APK carries only the Ed25519 **public key** (`BuildConfig.SAQR_LICENSE_PUBKEY`): it can verify
-  tokens but never mint them, so it is safe in public source. The private signing seed stays with the
-  developer (`scripts/license_tool.py`, or merchant tools on the merchant's own device). The older
-  `SQ1.` HMAC tokens are retired because their shared key had to ship inside the APK; a license
-  already activated with SQ1 stays active. Anyone who patches the open-source app can still bypass a
-  client-side check — Play Billing remains the enforcement channel.
+  channel — Play's own purchase state is the proof) and **offline license tokens** (`SQ1.…`,
+  HMAC-SHA256 over a small JSON payload) for the Moyasar/manual path.
+- The offline token key ships in the APK as `BuildConfig.SAQR_LICENSE_KEY`. The **public fallback
+  key is intentionally non-secret** (dev builds); production builds take the real key from
+  `keystore.properties` → `licenseKey`, which stays in the private repository. Offline tokens are
+  convenience licensing, not cryptographic enforcement — the app's source is open, and anyone who
+  patches the app can bypass any client-side check. That is accepted: Play Billing is the
+  enforcement channel, tokens exist so merchants can sell through Moyasar (mada / Apple Pay /
+  STC Pay) without a backend.
 - The Moyasar **secret key** is only ever entered by the merchant on their own device
   (Settings → Billing → merchant tools, stored in SecureStore) and never ships in the app.
   End users only ever see the public hosted payment page URL.

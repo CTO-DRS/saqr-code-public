@@ -70,8 +70,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ctodrs.saqrcode.R
-import com.ctodrs.saqrcode.designsystem.components.buttons.IconButtonVariant
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrIconButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
@@ -172,12 +170,12 @@ fun CodeEditor(f: OpenFile, fontSize: Int = 13, wrap: Boolean = false) {
             // toolbar
             Row(Modifier.fillMaxWidth().background(c.surface1).padding(horizontal = Sp.sm, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 Spacer(Modifier.weight(1f))
-                SaqrIconButton(glyph = "A−", contentDescription = stringResource(R.string.editor_font_down), onClick = { settingsEditorFont(fontSize - 1) }, variant = IconButtonVariant.Tool, enabled = fontSize > 12)
-                SaqrIconButton(glyph = "A+", contentDescription = stringResource(R.string.editor_font_up), onClick = { settingsEditorFont(fontSize + 1) }, variant = IconButtonVariant.Tool, enabled = fontSize < 20)
-                SaqrIconButton(Lucide.ArrowUpDown, stringResource(R.string.editor_wrap), onClick = { settingsEditorWrap(!wrap) }, variant = IconButtonVariant.Tool, active = wrap)
-                SaqrIconButton(Lucide.Undo2, stringResource(R.string.editor_undo), onClick = { f.undo() }, variant = IconButtonVariant.Tool, enabled = f.history.canUndo)
-                SaqrIconButton(Lucide.Redo2, stringResource(R.string.editor_redo), onClick = { f.redo() }, variant = IconButtonVariant.Tool, enabled = f.history.canRedo)
-                SaqrIconButton(Lucide.Search, stringResource(R.string.editor_find), onClick = { if (find.open) find.open = false else openFind(false) }, variant = IconButtonVariant.Tool, active = find.open)
+                TextToolIcon("A−", stringResource(R.string.editor_font_down), enabled = fontSize > 12) { settingsEditorFont(fontSize - 1) }
+                TextToolIcon("A+", stringResource(R.string.editor_font_up), enabled = fontSize < 20) { settingsEditorFont(fontSize + 1) }
+                ToolIcon(Lucide.ArrowUpDown, stringResource(R.string.editor_wrap), active = wrap) { settingsEditorWrap(!wrap) }
+                ToolIcon(Lucide.Undo2, stringResource(R.string.editor_undo), enabled = f.history.canUndo) { f.undo() }
+                ToolIcon(Lucide.Redo2, stringResource(R.string.editor_redo), enabled = f.history.canRedo) { f.redo() }
+                ToolIcon(Lucide.Search, stringResource(R.string.editor_find), active = find.open) { if (find.open) find.open = false else openFind(false) }
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
             if (find.open) FindBar(find, result, curIdx, findFocus, ::next, ::prev, ::replaceOne, ::replaceAll)
@@ -230,6 +228,24 @@ fun CodeEditor(f: OpenFile, fontSize: Int = 13, wrap: Boolean = false) {
             }
         }
     }
+}
+@Composable
+internal fun ToolIcon(icon: ImageVector, label: String, enabled: Boolean = true, active: Boolean = false, onClick: () -> Unit) {
+    val c = Saqr.colors
+    Box(
+        Modifier.size(34.dp).clip(RoundedCornerShape(8.dp)).background(if (active) c.accentSoft else c.surface1)
+            .clickable(enabled = enabled, onClick = onClick).semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) { SIcon(icon, size = 16.dp, tint = when { active -> c.accentText; enabled -> c.text2; else -> c.text3.copy(alpha = 0.45f) }) }
+}
+@Composable
+private fun TextToolIcon(text: String, label: String, enabled: Boolean = true, onClick: () -> Unit) {
+    val c = Saqr.colors
+    Box(
+        Modifier.size(width = 34.dp, height = 34.dp).clip(RoundedCornerShape(8.dp)).background(c.surface1)
+            .clickable(enabled = enabled, onClick = onClick).semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) { Text(text, style = Saqr.type.micro, color = if (enabled) c.text2 else c.text3.copy(alpha = 0.45f)) }
 }
 /** Persists the editor font size (v0.12); safe no-op when the app store is unavailable. */
 private fun settingsEditorFont(size: Int) {

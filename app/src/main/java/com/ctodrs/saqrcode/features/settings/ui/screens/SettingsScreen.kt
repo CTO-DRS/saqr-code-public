@@ -173,13 +173,10 @@ fun SettingsHomeContent(ui: AppSettingsUi, onBack: () -> Unit, onOpen: (String) 
         }
         SettingsLinkGroup(stringResource(R.string.settings_group_app), listOf(
             SettingsLink(Lucide.Palette, stringResource(R.string.appearance), stringResource(R.string.settings_appearance_desc), { onOpen(SettingsKeys.APPEARANCE) }),
-            SettingsLink(Lucide.Languages, stringResource(R.string.language), stringResource(R.string.settings_language_desc), { onOpen(SettingsKeys.LANGUAGE) }),
-            SettingsLink(Lucide.ShieldCheck, stringResource(R.string.privacy_section), stringResource(R.string.settings_privacy_desc), { onOpen(SettingsKeys.PRIVACY) }),
         ))
         SettingsLinkGroup(stringResource(R.string.settings_group_features), listOf(
             SettingsLink(Lucide.Sparkles, stringResource(R.string.settings_ai_title), stringResource(R.string.settings_ai_desc), { onOpen(SettingsKeys.AI) }),
             SettingsLink(Lucide.CodeXml, stringResource(R.string.editor_section), stringResource(R.string.settings_editor_desc), { onOpen(SettingsKeys.EDITOR) }),
-            SettingsLink(Lucide.SquareTerminal, stringResource(R.string.tab_terminal), stringResource(R.string.settings_terminal_desc), { onOpen(SettingsKeys.TERMINAL) }),
             SettingsLink(Lucide.Hammer, stringResource(R.string.build_section), stringResource(R.string.settings_build_desc), { onOpen(SettingsKeys.BUILD) }),
             SettingsLink(Lucide.GitBranch, stringResource(R.string.settings_git_title), stringResource(R.string.settings_git_desc), { onOpen(SettingsKeys.GIT) }),
             SettingsLink(Lucide.User, stringResource(R.string.accounts), stringResource(R.string.accounts_desc), onAccounts),

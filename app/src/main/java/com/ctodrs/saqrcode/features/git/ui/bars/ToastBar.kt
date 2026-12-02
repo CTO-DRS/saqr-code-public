@@ -65,10 +65,11 @@ import com.ctodrs.saqrcode.SaqrApp
 import com.ctodrs.saqrcode.designsystem.components.Chip
 import com.ctodrs.saqrcode.designsystem.components.DiffChip
 import com.ctodrs.saqrcode.designsystem.components.EmptyState
+import com.ctodrs.saqrcode.designsystem.components.GhostButton
+import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
+import com.ctodrs.saqrcode.designsystem.components.SecondaryButton
 import com.ctodrs.saqrcode.designsystem.components.Segmented
 import com.ctodrs.saqrcode.designsystem.components.Spinner
-import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.components.latinDigits
 import com.ctodrs.saqrcode.designsystem.components.pressable
 import com.ctodrs.saqrcode.designsystem.icons.FileTypeIcon
@@ -115,7 +116,7 @@ internal fun ToastBar(t: GitToast, a: GitActions) {
         Spacer(Modifier.width(Sp.sm))
         Text(t.text, style = Saqr.type.caption.copy(textDirection = TextDirection.Content), color = c.text1, maxLines = 4,
             overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        if (t.link != null) SaqrButton(stringResource(R.string.open), { a.onOpenLink(t.link) }, icon = Lucide.ExternalLink, variant = ButtonVariant.Text)
+        if (t.link != null) GhostButton(stringResource(R.string.open), { a.onOpenLink(t.link) }, icon = Lucide.ExternalLink)
         Box(Modifier.minimumInteractiveComponentSize().size(30.dp).clip(CircleShape).clickable(role = Role.Button, onClick = a.onDismissToast), contentAlignment = Alignment.Center) {
             SIcon(Lucide.X, size = 14.dp, tint = c.text3, contentDescription = stringResource(R.string.close))
         }

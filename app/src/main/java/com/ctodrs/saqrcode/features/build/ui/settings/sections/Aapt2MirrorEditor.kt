@@ -18,11 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.ctodrs.saqrcode.R
+import com.ctodrs.saqrcode.designsystem.components.GhostButton
 import com.ctodrs.saqrcode.designsystem.components.LabeledIcon
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
 import com.ctodrs.saqrcode.designsystem.components.Segmented
-import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
 import com.ctodrs.saqrcode.designsystem.theme.Sp
@@ -64,7 +63,7 @@ internal fun Aapt2MirrorEditor(ui: BuildSettingsUi) {
                     placeholder = "https://…/aapt2", mono = true,
                     keyboard = KeyboardOptions(keyboardType = KeyboardType.Uri))
                 Spacer(Modifier.width(Sp.sm))
-                SaqrButton(stringResource(R.string.save), { ui.onAapt2Mirror(customUrl); status = savedText }, icon = Lucide.Save, variant = ButtonVariant.Text)
+                GhostButton(stringResource(R.string.save), { ui.onAapt2Mirror(customUrl); status = savedText }, icon = Lucide.Save)
             }
         }
         status?.let { Text(it, style = Saqr.type.caption, color = c.text2) }

@@ -44,7 +44,7 @@ import com.ctodrs.saqrcode.core.agent.AskKind
 import com.ctodrs.saqrcode.core.agent.AskQuestion
 import com.ctodrs.saqrcode.core.agent.AskUserTool
 import com.ctodrs.saqrcode.core.agent.ChatItem
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
+import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.pressable
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
@@ -83,7 +83,7 @@ private fun AskUserForm(item: ChatItem.AskUser, onAnswer: (ChatItem.AskUser, Boo
             QuestionBlock(q, item.answers[q.id] ?: AskAnswer()) { item.update(q, it) }
         }
         Spacer(Modifier.height(Sp.lg))
-        SaqrButton(req.submitLabel ?: stringResource(R.string.ask_submit), { onAnswer(item, false) },
+        PrimaryButton(req.submitLabel ?: stringResource(R.string.ask_submit), { onAnswer(item, false) },
             Modifier.fillMaxWidth(), icon = Lucide.Check, enabled = item.canSubmit)
         Spacer(Modifier.height(Sp.xs))
         Text(

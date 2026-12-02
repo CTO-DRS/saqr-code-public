@@ -38,10 +38,10 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.SaqrApp
+import com.ctodrs.saqrcode.designsystem.components.GhostButton
+import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
 import com.ctodrs.saqrcode.designsystem.components.SaqrSwitch
-import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Radius
@@ -109,7 +109,7 @@ fun BuildPane(ws: Workspace, onPaywall: () -> Unit = {}) {
     var signOn by remember { mutableStateOf(false) }
     // v0.11: signed release builds are a paid-tier feature
     var releaseGate by remember { mutableStateOf(false) }
-    com.ctodrs.saqrcode.designsystem.components.PaywallDialog(
+    com.ctodrs.saqrcode.shared.components.PaywallDialog(
         show = releaseGate, onDismiss = { releaseGate = false }, onOpenPaywall = onPaywall,
     )
     var ksPath by remember { mutableStateOf(settings.releaseKeystorePath) }
@@ -133,19 +133,19 @@ fun BuildPane(ws: Workspace, onPaywall: () -> Unit = {}) {
         Row(horizontalArrangement = Arrangement.spacedBy(Sp.xs)) {
             when (phase) {
                 OnDeviceBuild.Phase.NOT_SETUP, OnDeviceBuild.Phase.FAILED ->
-                    SaqrButton(stringResource(R.string.build_prepare), { scope.launch { build.bootstrap() } }, icon = Lucide.CloudDownload)
+                    PrimaryButton(stringResource(R.string.build_prepare), { scope.launch { build.bootstrap() } }, icon = Lucide.CloudDownload)
                 OnDeviceBuild.Phase.BOOTSTRAPPING ->
-                    SaqrButton(stringResource(R.string.build_preparing), {}, icon = Lucide.CloudDownload, enabled = false, variant = ButtonVariant.Text)
+                    GhostButton(stringResource(R.string.build_preparing), {}, icon = Lucide.CloudDownload, enabled = false)
                 OnDeviceBuild.Phase.READY ->
-                    SaqrButton(stringResource(R.string.build_run), { scope.launch { build.build(signing()) } }, icon = Lucide.Hammer)
+                    PrimaryButton(stringResource(R.string.build_run), { scope.launch { build.build(signing()) } }, icon = Lucide.Hammer)
                 OnDeviceBuild.Phase.BUILDING ->
-                    SaqrButton(stringResource(R.string.build_running), {}, icon = Lucide.Hammer, enabled = false, variant = ButtonVariant.Text)
+                    GhostButton(stringResource(R.string.build_running), {}, icon = Lucide.Hammer, enabled = false)
                 OnDeviceBuild.Phase.BUILT -> {
-                    SaqrButton(stringResource(R.string.build_install), {
+                    PrimaryButton(stringResource(R.string.build_install), {
                         val i = build.installIntent()
                         runCatching { ctx.startActivity(i) }
                     }, icon = Lucide.Rocket)
-                    SaqrButton(stringResource(R.string.build_again), { scope.launch { build.build(signing()) } }, icon = Lucide.Hammer, variant = ButtonVariant.Text)
+                    GhostButton(stringResource(R.string.build_again), { scope.launch { build.build(signing()) } }, icon = Lucide.Hammer)
                 }
             }
         }
@@ -202,9 +202,9 @@ fun BuildPane(ws: Workspace, onPaywall: () -> Unit = {}) {
                 style = Saqr.type.caption.copy(textDirection = TextDirection.Ltr), color = c.success,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(Sp.xs), verticalAlignment = Alignment.CenterVertically) {
-                SaqrButton(stringResource(R.string.build_crash_check), {
+                GhostButton(stringResource(R.string.build_crash_check), {
                     scope.launch { crashes = build.crashReport() }
-                }, icon = Lucide.Bug, variant = ButtonVariant.Text)
+                }, icon = Lucide.Bug)
                 crashes?.let { list ->
                     if (list.isEmpty()) {
                         Text(stringResource(R.string.build_crash_none), style = Saqr.type.caption, color = c.success)
@@ -215,9 +215,9 @@ fun BuildPane(ws: Workspace, onPaywall: () -> Unit = {}) {
             }
             // ---- v0.10: verify the built APK's signature in-app before Install
             Row(horizontalArrangement = Arrangement.spacedBy(Sp.xs), verticalAlignment = Alignment.CenterVertically) {
-                SaqrButton(stringResource(R.string.build_verify), {
+                GhostButton(stringResource(R.string.build_verify), {
                     verify = com.ctodrs.saqrcode.services.ondevice.ApkVerify.verify(apk!!)
-                }, icon = Lucide.ShieldCheck, variant = ButtonVariant.Text)
+                }, icon = Lucide.ShieldCheck)
                 verify?.let {
                     if (it.ok) {
                         Text(stringResource(R.string.build_verify_ok, it.scheme ?: "v2"), style = Saqr.type.caption, color = c.success)

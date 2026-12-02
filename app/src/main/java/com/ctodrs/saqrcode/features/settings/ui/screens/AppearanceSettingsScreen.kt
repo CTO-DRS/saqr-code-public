@@ -18,7 +18,7 @@ import com.ctodrs.saqrcode.designsystem.theme.Sp
 import com.ctodrs.saqrcode.features.settings.presentation.AppSettingsUi
 import com.ctodrs.saqrcode.features.settings.ui.sections.ThemeStudioCard
 
-/** Appearance (route `settings:appearance`): theme and the theme studio. Language has its own page. */
+/** Appearance (route `settings:appearance`): theme, the theme studio and the app language. */
 @Composable
 fun AppearanceSettingsScreen(onBack: () -> Unit) {
     AppearanceSettingsContent(rememberAppSettingsUi(onCoach = {}, coachProgressLabel = ""), onBack)
@@ -43,6 +43,11 @@ fun AppearanceSettingsContent(ui: AppSettingsUi, onBack: () -> Unit) {
                 }, themes.indexOf(ui.themeMode).coerceAtLeast(0), { ui.onTheme(themes[it]) })
                 Spacer(Modifier.height(Sp.xs))
                 ThemeStudioCard(ui)
+                Spacer(Modifier.height(Sp.xs))
+                LabeledIcon(Lucide.Languages, stringResource(R.string.language))
+                val langs = listOf("", "ar", "en")
+                val cur = when { ui.langTag.startsWith("ar") -> 1; ui.langTag.startsWith("en") -> 2; else -> 0 }
+                Segmented(listOf(stringResource(R.string.lang_system), stringResource(R.string.lang_ar), stringResource(R.string.lang_en)), cur, { ui.onLang(langs[it]) })
             }
         }
     }

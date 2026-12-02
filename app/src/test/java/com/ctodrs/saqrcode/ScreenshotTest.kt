@@ -262,7 +262,7 @@ class ScreenshotTest {
             )
         }
         IdeFrame(topBar = {
-            IdeTopBar(Pane.AGENT, {}, {}, overflow = { com.ctodrs.saqrcode.designsystem.components.buttons.SaqrIconButton(com.ctodrs.saqrcode.designsystem.icons.Lucide.EllipsisVertical, null, {}, variant = com.ctodrs.saqrcode.designsystem.components.buttons.IconButtonVariant.Ghost) },
+            IdeTopBar(Pane.AGENT, {}, {}, overflow = { com.ctodrs.saqrcode.designsystem.components.PillIcon(com.ctodrs.saqrcode.designsystem.icons.Lucide.EllipsisVertical, null, {}) },
                 center = { PlanPillContent(emptyList(), false, {}, "landing") })
         }) { top ->
             ChatContent(

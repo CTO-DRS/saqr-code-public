@@ -23,8 +23,6 @@ class SaqrApp : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
-        // v0.1.92: lets make_document draw a whole page (not just the visible part) into a PDF.
-        runCatching { android.webkit.WebView.enableSlowWholeDocumentDraw() }
         secure = SecureStore(this)
         settings = SettingsStore(this, secure)
         projects = ProjectRepository(this)
@@ -35,8 +33,6 @@ class SaqrApp : Application() {
             com.ctodrs.saqrcode.core.agent.DesertMode.Mode.from(settings.desert)
         com.ctodrs.saqrcode.data.CrashLog.install(this, BuildConfig.VERSION_NAME)
         registerConnectivityWatcher()
-        // v0.1.92: scheduled agent tasks survive app updates (alarms are re-booked on every start).
-        appScope.launch { runCatching { com.ctodrs.saqrcode.service.ScheduleReceiver.rearmAll(this@SaqrApp) } }
         // v0.1.67: zero-setup Free AI. Switch an unconfigured install to it, then fetch its token in the background.
         if (settings.adoptFreeAiIfNothingReady() || settings.activeProvider == com.ctodrs.saqrcode.services.ai.FreeAi.PROVIDER_ID) {
             appScope.launch {

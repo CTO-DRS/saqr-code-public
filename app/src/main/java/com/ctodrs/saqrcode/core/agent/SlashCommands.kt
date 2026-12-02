@@ -47,7 +47,6 @@ object SlashCommands {
     const val DEBUG = "debug"
     const val COMPARE = "compare"
     const val LEARN = "learn"
-    const val SCHEDULES = "schedules"
 
     private const val MAX_SELECTION = 6000
 
@@ -76,8 +75,6 @@ object SlashCommands {
             listOf("امن"), builtin = true),
         SlashCommand(DEBUG, "Help me debug: {task}. Reproduce or locate the problem first (read the code, run the tests or the app's build, check logs), state the most likely cause with evidence, then fix it with a minimal edit and verify.{args}",
             listOf("تتبع"), builtin = true),
-        SlashCommand(SCHEDULES, "Call schedule_task with action=list and show my scheduled tasks in this project as a short list (when each runs next and what it does), then tell me how to cancel one. Do not create or change anything unless I ask.{args}",
-            listOf("مجدولة", "جدولة"), builtin = true),
         SlashCommand(CLEAR, "", action = SlashCommand.Action.CLEAR, builtin = true),
         SlashCommand(MODEL, "", action = SlashCommand.Action.MODEL, builtin = true),
         SlashCommand(COMPARE, "", listOf("قارن"), action = SlashCommand.Action.COMPARE, builtin = true),

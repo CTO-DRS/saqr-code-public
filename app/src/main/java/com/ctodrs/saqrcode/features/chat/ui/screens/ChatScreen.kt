@@ -37,8 +37,8 @@ import com.ctodrs.saqrcode.core.agent.QuickReplies
 import com.ctodrs.saqrcode.core.agent.SlashCommand
 import com.ctodrs.saqrcode.core.agent.SlashCommands
 import com.ctodrs.saqrcode.designsystem.components.EmptyState
+import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.Status
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
 import com.ctodrs.saqrcode.designsystem.theme.Sp
@@ -57,12 +57,6 @@ import com.ctodrs.saqrcode.features.chat.ui.components.ReplyChips
 import com.ctodrs.saqrcode.features.chat.ui.components.StepMeter
 import com.ctodrs.saqrcode.features.chat.ui.components.WorkingRow
 
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
-import com.ctodrs.saqrcode.features.chat.ui.components.AssistantHeader
-import com.ctodrs.saqrcode.features.chat.ui.components.ChatWelcome
-import com.ctodrs.saqrcode.features.chat.ui.components.ScrollToBottomButton
 @Composable
 fun ChatContent(
     state: ChatUiState,
@@ -91,8 +85,6 @@ fun ChatContent(
     onRegenerate: (() -> Unit)? = null,
     onEditResend: ((ChatItem.User, String) -> Unit)? = null,
     onSwitchBranch: ((ChatItem.User, Int) -> Unit)? = null,
-    /** SAQR AI phase 1: the live agent card (who works, its state and step), shown above the meter. */
-    agentStatus: (@Composable () -> Unit)? = null,
 ) {
     val c = Saqr.colors
     var modelMenu by remember { mutableStateOf(false) }
@@ -110,11 +102,10 @@ fun ChatContent(
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (shown.isEmpty()) {
                 Box(Modifier.fillMaxSize().padding(top = topInset), contentAlignment = Alignment.Center) {
-                    if (state.ready) ChatWelcome(onPick = onInput)
-                    else EmptyState(
-                        title = stringResource(R.string.no_provider_title),
-                        body = stringResource(R.string.no_provider),
-                        action = { SaqrButton(stringResource(R.string.open_settings), onManageProviders, icon = Lucide.KeyRound) },
+                    EmptyState(
+                        title = stringResource(if (state.ready) R.string.agent_empty_title else R.string.no_provider_title),
+                        body = stringResource(if (state.ready) R.string.agent_empty else R.string.no_provider),
+                        action = if (state.ready) null else ({ PrimaryButton(stringResource(R.string.open_settings), onManageProviders, icon = Lucide.KeyRound) }),
                     )
                 }
             } else {
@@ -123,11 +114,7 @@ fun ChatContent(
                     contentPadding = PaddingValues(start = Sp.lg, end = Sp.lg, top = topInset + Sp.sm + 52.dp, bottom = Sp.lg),
                 ) {
                     itemsIndexed(shown, key = { _, it -> it.key }) { i, item ->
-                        // a reply opens with the falcon + name, so a long turn reads as one speaker
-                        val opensReply = item !is ChatItem.User && item !is ChatItem.Notice &&
-                            shown.getOrNull(i - 1).let { it == null || it is ChatItem.User }
-                        Column(Modifier.padding(vertical = spacingFor(item))) {
-                            if (opensReply) AssistantHeader(Modifier.padding(top = Sp.xs))
+                        Box(Modifier.padding(vertical = spacingFor(item))) {
                             // "Read aloud" sits under the reply that ends a turn
                             val endsTurn = item is ChatItem.Assistant && !item.streaming &&
                                 shown.getOrNull(i + 1).let { it == null || it is ChatItem.User || it is ChatItem.Notice } &&
@@ -159,15 +146,7 @@ fun ChatContent(
             // soft fade above the composer
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(16.dp)
                 .background(Brush.verticalGradient(listOf(Color.Transparent, c.bg))))
-            val scope = rememberCoroutineScope()
-            val atEnd by remember(listState) { derivedStateOf { !listState.canScrollForward } }
-            ScrollToBottomButton(
-                visible = shown.isNotEmpty() && !atEnd,
-                onClick = { scope.launch { listState.animateScrollToItem((listState.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)) } },
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = Sp.md),
-            )
         }
-        agentStatus?.invoke()
         if (shown.isNotEmpty() || state.sessionTokens > 0) StepMeter(state, onMeter)
         if (state.voice.listening) ListeningBar(state.voice)
         if (state.budgetLevel == Budget.Level.WARN || state.budgetLevel == Budget.Level.OVER ||

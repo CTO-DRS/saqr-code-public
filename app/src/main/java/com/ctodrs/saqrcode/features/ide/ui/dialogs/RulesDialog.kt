@@ -62,6 +62,7 @@ import com.ctodrs.saqrcode.core.agent.StackDetector
 import com.ctodrs.saqrcode.core.agent.Tools
 import com.ctodrs.saqrcode.core.agent.Usage
 import com.ctodrs.saqrcode.core.agent.Vision
+import com.ctodrs.saqrcode.designsystem.components.PillIcon
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Radius
@@ -89,10 +90,10 @@ import com.ctodrs.saqrcode.features.ide.ui.bars.PaneTitle
 import com.ctodrs.saqrcode.features.ide.ui.components.IdeDrawer
 import com.ctodrs.saqrcode.features.terminal.ui.screens.TerminalPane
 import com.ctodrs.saqrcode.services.ai.Providers
-import com.ctodrs.saqrcode.designsystem.components.BatteryDialog
-import com.ctodrs.saqrcode.features.ide.ui.dialogs.CommandPaletteDialog
-import com.ctodrs.saqrcode.features.ide.domain.PaletteKind
-import com.ctodrs.saqrcode.features.ide.domain.PaletteLogic
+import com.ctodrs.saqrcode.shared.components.BatteryDialog
+import com.ctodrs.saqrcode.shared.components.CommandPaletteDialog
+import com.ctodrs.saqrcode.shared.components.PaletteKind
+import com.ctodrs.saqrcode.shared.components.PaletteLogic
 import com.ctodrs.saqrcode.shared.settings.SettingsKeys
 import com.ctodrs.saqrcode.shared.util.toast
 import kotlinx.coroutines.Dispatchers

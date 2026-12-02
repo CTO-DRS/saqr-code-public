@@ -18,11 +18,8 @@ internal const val DEST_ACCOUNTS = "accounts"
 internal const val DEST_COACH = "coach"
 
 internal val SETTINGS_SECTIONS: List<SettingsSection> = listOf(
-    SettingsSection("appearance", SettingsKeys.APPEARANCE, R.string.appearance, listOf(R.string.theme)),
-    SettingsSection("language_section", SettingsKeys.LANGUAGE, R.string.language, listOf(R.string.lang_ar, R.string.lang_en)),
-    SettingsSection("privacy_section", SettingsKeys.PRIVACY, R.string.privacy_section, listOf(R.string.crash_title, R.string.secrets_plain_title, R.string.privacy_policy)),
+    SettingsSection("appearance", SettingsKeys.APPEARANCE, R.string.appearance, listOf(R.string.theme, R.string.language)),
     SettingsSection("editor_section", SettingsKeys.EDITOR, R.string.editor_section, listOf(R.string.editor_font, R.string.editor_wrap)),
-    SettingsSection("terminal_section", SettingsKeys.TERMINAL, R.string.tab_terminal, listOf(R.string.terminal_font)),
     SettingsSection("providers", SettingsKeys.AI_MODELS, R.string.providers, listOf(R.string.keys_secure_note)),
     SettingsSection("cloud_section", SettingsKeys.AI_CLOUD, R.string.cat_cloud, listOf(R.string.cloud_workspace, R.string.cloud_token)),
     SettingsSection("device_section", SettingsKeys.AI_CLOUD, R.string.cat_device, listOf(R.string.device_engine_shizuku, R.string.device_engine_root)),
@@ -42,7 +39,7 @@ internal val SETTINGS_SECTIONS: List<SettingsSection> = listOf(
     SettingsSection("billing_section", SettingsKeys.BILLING, R.string.billing_section, emptyList()),
     SettingsSection("coach_title", DEST_COACH, R.string.coach_title, listOf(R.string.coach_row_title)),
     SettingsSection("guide_section", SettingsKeys.ABOUT, R.string.guide_section, GUIDE_STRINGS.flatMap { listOf(it.first, it.second) }),
-    SettingsSection("about", SettingsKeys.ABOUT, R.string.about, emptyList()),
+    SettingsSection("about", SettingsKeys.ABOUT, R.string.about, listOf(R.string.crash_title)),
     SettingsSection("about_developer", SettingsKeys.ABOUT, R.string.about_developer, emptyList()),
 )
 

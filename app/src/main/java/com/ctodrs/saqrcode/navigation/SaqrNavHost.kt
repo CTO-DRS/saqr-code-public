@@ -10,7 +10,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,7 +30,6 @@ import com.ctodrs.saqrcode.features.chat.ui.settings.screens.VoiceSettingsScreen
 import com.ctodrs.saqrcode.features.editor.ui.settings.screens.EditorSettingsScreen
 import com.ctodrs.saqrcode.features.git.ui.settings.screens.GitSettingsScreen
 import com.ctodrs.saqrcode.features.home.ui.screens.HomeScreen
-import com.ctodrs.saqrcode.features.home.ui.screens.MainShell
 import com.ctodrs.saqrcode.features.ide.presentation.Pane
 import com.ctodrs.saqrcode.features.ide.presentation.Workspace
 import com.ctodrs.saqrcode.features.ide.ui.screens.IdeScreen
@@ -41,9 +39,6 @@ import com.ctodrs.saqrcode.features.settings.ui.screens.AppearanceSettingsScreen
 import com.ctodrs.saqrcode.features.settings.ui.screens.SettingsScreen
 import com.ctodrs.saqrcode.service.Notifs
 import com.ctodrs.saqrcode.services.billing.PlayBilling
-import com.ctodrs.saqrcode.features.settings.ui.screens.LanguageSettingsScreen
-import com.ctodrs.saqrcode.features.settings.ui.screens.PrivacySettingsScreen
-import com.ctodrs.saqrcode.features.terminal.ui.settings.screens.TerminalSettingsScreen
 import com.ctodrs.saqrcode.shared.settings.SettingsKeys
 
 /**
@@ -94,25 +89,6 @@ fun SaqrNavHost(
             onOpenRequestHandled()
         }
     }
-    // v0.1.94: the agent's app_control tool asks for a screen; consume and clear each request.
-    val navRequest by AppNav.requests.collectAsState()
-    LaunchedEffect(navRequest) {
-        val r = navRequest ?: return@LaunchedEffect
-        AppNav.requests.value = null
-        if (!settings.onboarded) settings.onboarded = true
-        when {
-            r == Routes.HOME -> screen = Routes.HOME
-            r.startsWith("tab:") -> {
-                AppNav.tab = when (r.removePrefix("tab:")) { "code" -> AppNav.TAB_CODE; "projects" -> AppNav.TAB_PROJECTS; "computer" -> AppNav.TAB_COMPUTER; else -> AppNav.TAB_CHAT }
-                screen = Routes.HOME
-            }
-            r == Routes.SETTINGS -> { if (screen != Routes.SETTINGS) returnTo = screen; screen = Routes.SETTINGS }
-            r == Routes.ACCOUNTS -> openAccounts(screen)
-            r == Routes.PAYWALL -> openPaywall(screen)
-            Routes.isProject(r) -> Workspace.get(Routes.projectName(r))?.let { ws -> ws.tab = Pane.AGENT; screen = r }
-            else -> openSettingsPage(r)
-        }
-    }
     BackHandler(enabled = screen != Routes.HOME && screen != Routes.ONBOARDING) {
         if (Routes.isSettingsPage(screen)) closeSettingsPage()
         else screen = Routes.back(screen, if (screen == Routes.PAYWALL) paywallReturn else returnTo, accountsReturn)
@@ -150,14 +126,11 @@ fun SaqrNavHost(
                 onPaywall = { openPaywall(s) },
                 onFeatureSettings = { openSettingsPage(it) },
             )
-            // v0.1.96: home is the three-room shell (Saqr Chat · Saqr Code · Saqr Projects)
-            else -> MainShell(
-                onOpenProject = { screen = Routes.project(it) },
+            else -> Capped { HomeScreen(
+                onOpen = { screen = Routes.project(it) },
                 onSettings = { returnTo = Routes.HOME; screen = Routes.SETTINGS },
                 onPaywall = { openPaywall(Routes.HOME) },
-                onAccounts = { openAccounts(Routes.HOME) },
-                onFeatureSettings = { openSettingsPage(it) },
-            )
+            ) }
         }
     }
 }
@@ -172,13 +145,10 @@ private fun FeatureSettingsPage(key: String, onBack: () -> Unit, onOpen: (String
         SettingsKeys.AI_VOICE -> VoiceSettingsScreen(onBack)
         SettingsKeys.AI_CLOUD -> CloudDeviceSettingsScreen(onBack)
         SettingsKeys.EDITOR -> EditorSettingsScreen(onBack)
-        SettingsKeys.TERMINAL -> TerminalSettingsScreen(onBack)
         SettingsKeys.BUILD -> BuildSettingsScreen(onBack)
         SettingsKeys.GIT -> GitSettingsScreen(onBack, onAccounts)
         SettingsKeys.BILLING -> BillingSettingsScreen(onBack, onPaywall)
         SettingsKeys.APPEARANCE -> AppearanceSettingsScreen(onBack)
-        SettingsKeys.LANGUAGE -> LanguageSettingsScreen(onBack)
-        SettingsKeys.PRIVACY -> PrivacySettingsScreen(onBack)
         SettingsKeys.ABOUT -> AboutSettingsScreen(onBack)
         else -> AiSettingsScreen(onBack, onOpen)
     }

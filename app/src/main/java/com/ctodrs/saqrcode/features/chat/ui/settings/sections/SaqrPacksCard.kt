@@ -29,9 +29,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
+import com.ctodrs.saqrcode.designsystem.components.GhostButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
-import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Radius
@@ -76,19 +75,19 @@ internal fun SaqrPacksCard(ui: AgentSettingsUi) {
                 }
             }
         }
-        SaqrButton(stringResource(R.string.pack_flask_button), {
+        GhostButton(stringResource(R.string.pack_flask_button), {
             ui.onInstallFlask(); err = null
             toast(ctx, R.string.pack_flask_toast)
-        }, icon = Lucide.Package, variant = ButtonVariant.Text)
+        }, icon = Lucide.Package)
         SaqrField(importJson, { importJson = it; err = null }, label = stringResource(R.string.pack_import), placeholder = "{\"saqrpack\":1,…}", mono = true)
-        SaqrButton(stringResource(R.string.pack_install), {
+        GhostButton(stringResource(R.string.pack_install), {
             installer.install(importJson, com.ctodrs.saqrcode.core.agent.skills.SkillSource.PASTE, onRefused = { err = R.string.pack_bad_json }) { ok ->
                 if (ok) {
                     importJson = ""; err = null
                     toast(ctx, R.string.pack_installed)
                 }
             }
-        }, icon = Lucide.Upload, variant = ButtonVariant.Text)
+        }, icon = Lucide.Upload)
         err?.let { Text(stringResource(it), style = Saqr.type.caption, color = c.danger) }
     }
 }

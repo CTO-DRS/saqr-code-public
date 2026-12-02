@@ -52,7 +52,7 @@ class AgentSession(
     var running by mutableStateOf(false); internal set
     /** v0.1.83: follow-ups typed while a turn runs; they start one by one after a clean finish. */
     internal val promptQueue = PromptQueue()
-    var queuedCount by mutableIntStateOf(0); internal set
+    var queuedCount by mutableStateOf(0); internal set
     fun enqueue(text: String): Boolean = (running && promptQueue.add(text)).also { queuedCount = promptQueue.size }
     /** Model round-trips used by the current/last turn (bounded by [MAX_STEPS]). */
     var step by mutableIntStateOf(0); internal set
@@ -280,9 +280,7 @@ class AgentSession(
         }
         items.filterIsInstance<ChatItem.Notice>().filter { it.kind == ChatItem.Notice.Kind.INTERRUPTED }.forEach { items.remove(it) }
         interrupted = false
-        // SAQR AI phase 3: the parent chat also hears the router and finished delegations
-        val extra = runCatching { hooks.parentNote(projectName, text) }.getOrNull()
-        val note = listOfNotNull(pendingNote, extra).joinToString("\n\n").ifEmpty { null }?.let { "[$it]\n\n" }.orEmpty()
+        val note = pendingNote?.let { "[$it]\n\n" }.orEmpty()
         pendingNote = null
         val shown = display.trim().ifEmpty { text.trim() }
         val user = ChatItem.User(shown, images, prompt = note + text.trim())

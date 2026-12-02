@@ -11,9 +11,9 @@ import com.ctodrs.saqrcode.designsystem.theme.PackColors
 import com.ctodrs.saqrcode.designsystem.theme.ThemePack
 import com.ctodrs.saqrcode.designsystem.theme.ThemeStudio
 import com.ctodrs.saqrcode.features.home.presentation.branchOf
-import com.ctodrs.saqrcode.features.ide.domain.PaletteItem
-import com.ctodrs.saqrcode.features.ide.domain.PaletteKind
-import com.ctodrs.saqrcode.features.ide.domain.PaletteLogic
+import com.ctodrs.saqrcode.shared.components.PaletteItem
+import com.ctodrs.saqrcode.shared.components.PaletteKind
+import com.ctodrs.saqrcode.shared.components.PaletteLogic
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

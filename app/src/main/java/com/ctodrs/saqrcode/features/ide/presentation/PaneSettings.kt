@@ -6,7 +6,6 @@ import com.ctodrs.saqrcode.shared.settings.SettingsKeys
 fun paneSettingsKey(pane: Int): String? = when (pane) {
     Pane.AGENT -> SettingsKeys.AI
     Pane.FILES -> SettingsKeys.EDITOR
-    Pane.TERMINAL -> SettingsKeys.TERMINAL
     Pane.GIT -> SettingsKeys.GIT
     Pane.BUILD -> SettingsKeys.BUILD
     else -> null

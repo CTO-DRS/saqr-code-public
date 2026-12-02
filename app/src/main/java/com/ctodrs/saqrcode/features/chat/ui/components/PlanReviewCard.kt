@@ -32,10 +32,8 @@ import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.core.agent.ChatItem
 import com.ctodrs.saqrcode.core.agent.Planner
-import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
-import com.ctodrs.saqrcode.designsystem.components.buttons.IconButtonVariant
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrIconButton
+import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
+import com.ctodrs.saqrcode.designsystem.components.SecondaryButton
 import com.ctodrs.saqrcode.designsystem.components.pressable
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
@@ -79,9 +77,9 @@ fun PlanReviewCard(item: ChatItem.PlanReview, onDecide: (ChatItem.PlanReview, Bo
                         textStyle = Saqr.type.bodySmall.copy(color = c.text1, textDirection = TextDirection.Content),
                         cursorBrush = SolidColor(c.accent), maxLines = 3,
                     )
-                    SaqrIconButton(Lucide.ArrowUp, stringResource(R.string.plan_move_up), onClick = { val m = Planner.move(item.tasks.toList(), i, -1); item.tasks.clear(); item.tasks.addAll(m) }, variant = IconButtonVariant.Bar, enabled = i > 0)
-                    SaqrIconButton(Lucide.ArrowDown, stringResource(R.string.plan_move_down), onClick = { val m = Planner.move(item.tasks.toList(), i, 1); item.tasks.clear(); item.tasks.addAll(m) }, variant = IconButtonVariant.Bar, enabled = i < item.tasks.lastIndex)
-                    SaqrIconButton(Lucide.Trash2, stringResource(R.string.plan_remove_step), onClick = { item.tasks.removeAt(i) }, variant = IconButtonVariant.Bar)
+                    PlanIconButton(Lucide.ArrowUp, stringResource(R.string.plan_move_up), i > 0) { val m = Planner.move(item.tasks.toList(), i, -1); item.tasks.clear(); item.tasks.addAll(m) }
+                    PlanIconButton(Lucide.ArrowDown, stringResource(R.string.plan_move_down), i < item.tasks.lastIndex) { val m = Planner.move(item.tasks.toList(), i, 1); item.tasks.clear(); item.tasks.addAll(m) }
+                    PlanIconButton(Lucide.Trash2, stringResource(R.string.plan_remove_step), true) { item.tasks.removeAt(i) }
                 } else {
                     Text(t, style = Saqr.type.bodySmall.copy(textDirection = TextDirection.Content), color = c.text1, modifier = Modifier.weight(1f))
                 }
@@ -98,11 +96,20 @@ fun PlanReviewCard(item: ChatItem.PlanReview, onDecide: (ChatItem.PlanReview, Bo
                 Text(stringResource(R.string.plan_add_step), style = Saqr.type.label, color = c.accentText)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(Sp.sm)) {
-                SaqrButton(stringResource(R.string.plan_run), { onDecide(item, true) }, Modifier.weight(1f), icon = Lucide.Check,
+                PrimaryButton(stringResource(R.string.plan_run), { onDecide(item, true) }, Modifier.weight(1f), icon = Lucide.Check,
                     enabled = item.tasks.any { it.isNotBlank() })
-                SaqrButton(stringResource(R.string.plan_cancel), { onDecide(item, false) }, Modifier.weight(1f), icon = Lucide.X, variant = ButtonVariant.Secondary)
+                SecondaryButton(stringResource(R.string.plan_cancel), { onDecide(item, false) }, Modifier.weight(1f), icon = Lucide.X)
             }
         }
     }
 }
 
+@Composable
+private fun PlanIconButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+    val c = Saqr.colors
+    Box(
+        Modifier.size(48.dp).clip(CircleShape).pressable(enabled = enabled, onClick = onClick)
+            .semantics { role = Role.Button; contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) { SIcon(icon, size = 16.dp, tint = if (enabled) c.text2 else c.text3.copy(alpha = 0.4f)) }
+}

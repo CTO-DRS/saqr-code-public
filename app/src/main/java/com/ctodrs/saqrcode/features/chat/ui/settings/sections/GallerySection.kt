@@ -27,10 +27,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.SaqrApp
+import com.ctodrs.saqrcode.designsystem.components.GhostButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
 import com.ctodrs.saqrcode.designsystem.components.Tag
-import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.components.polite
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.theme.Radius
@@ -96,9 +95,9 @@ internal fun GallerySection(ui: AgentSettingsUi) {
     Column(verticalArrangement = Arrangement.spacedBy(Sp.md)) {
         Text(stringResource(R.string.gallery_desc), style = Saqr.type.caption, color = c.text2)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Sp.sm)) {
-            SaqrButton(
+            GhostButton(
                 if (loading) stringResource(R.string.gallery_loading) else stringResource(R.string.gallery_refresh),
-                { refresh() }, icon = Lucide.RefreshCw, enabled = !loading, variant = ButtonVariant.Text,
+                { refresh() }, icon = Lucide.RefreshCw, enabled = !loading,
             )
             Text(
                 stringResource(R.string.gallery_count, shown.size),
@@ -160,7 +159,7 @@ internal fun GallerySection(ui: AgentSettingsUi) {
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(Sp.sm)) {
                     val updatable = isInstalled && com.ctodrs.saqrcode.data.GalleryKit.updateAvailable(e, ui.packs, ui.skills.installed)
-                    SaqrButton(
+                    GhostButton(
                         stringResource(when {
                             updatable -> R.string.skills_update
                             isInstalled -> R.string.gallery_reinstall
@@ -177,11 +176,11 @@ internal fun GallerySection(ui: AgentSettingsUi) {
                                 }
                             }
                         },
-                        icon = if (updatable) Lucide.RefreshCw else Lucide.Package, variant = ButtonVariant.Text,
+                        icon = if (updatable) Lucide.RefreshCw else Lucide.Package,
                     )
-                    if (e.changelogUrl.isNotBlank()) SaqrButton(stringResource(R.string.skills_gallery_changelog), {
+                    if (e.changelogUrl.isNotBlank()) GhostButton(stringResource(R.string.skills_gallery_changelog), {
                         runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(e.changelogUrl))) }
-                    }, icon = Lucide.ExternalLink, variant = ButtonVariant.Text)
+                    }, icon = Lucide.ExternalLink)
                 }
             }
         }
@@ -202,13 +201,13 @@ internal fun GallerySection(ui: AgentSettingsUi) {
             )
         }
         errRes?.let { Text(stringResource(it), style = Saqr.type.caption, color = c.danger, modifier = Modifier.polite()) }
-        SaqrButton(stringResource(R.string.gallery_contribute), {
+        GhostButton(stringResource(R.string.gallery_contribute), {
             runCatching {
                 ctx.startActivity(
                     android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(com.ctodrs.saqrcode.data.GalleryKit.REPO_URL))
                 )
             }
-        }, icon = Lucide.ExternalLink, variant = ButtonVariant.Text)
+        }, icon = Lucide.ExternalLink)
     }
 }
 /** One anonymous GET of the raw index: (body, wall-clock on success, http code on failure). */

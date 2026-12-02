@@ -36,14 +36,19 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.core.agent.ChatItem
-import com.ctodrs.saqrcode.designsystem.components.buttons.IconButtonVariant
-import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrIconButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
 import com.ctodrs.saqrcode.designsystem.theme.Sp
 import com.ctodrs.saqrcode.features.chat.domain.Transcript
 
+@Composable
+private fun SearchBtn(icon: ImageVector, label: String, enabled: Boolean = true, onClick: () -> Unit) {
+    val c = Saqr.colors
+    Box(Modifier.size(48.dp).clip(CircleShape).clickable(enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick), contentAlignment = Alignment.Center) {
+        SIcon(icon, size = 18.dp, tint = if (enabled) c.text2 else c.text3.copy(alpha = 0.4f), contentDescription = label)
+    }
+}
 
 /**
  * Majlis: search icon + export icon pinned to the top end of the chat. Search opens a bar with a match counter and
@@ -76,19 +81,19 @@ fun ChatSearchOverlay(shown: List<ChatItem>, listState: LazyListState, title: St
                 )
                 if (query.length >= 2) Text(if (hits.isEmpty()) stringResource(R.string.chat_search_none) else "${at.coerceIn(0, hits.lastIndex) + 1}/${hits.size}",
                     style = Saqr.type.monoMicro, color = c.text3, modifier = Modifier.padding(horizontal = Sp.xs))
-                SaqrIconButton(Lucide.ChevronDown, stringResource(R.string.chat_search_next), onClick = { at = (at + 1) % hits.size }, variant = IconButtonVariant.Bar, enabled = hits.size > 1)
-                SaqrIconButton(Lucide.X, stringResource(R.string.close), onClick = { open = false; query = ""; at = 0 }, variant = IconButtonVariant.Bar)
+                SearchBtn(Lucide.ChevronDown, stringResource(R.string.chat_search_next), hits.size > 1) { at = (at + 1) % hits.size }
+                SearchBtn(Lucide.X, stringResource(R.string.close)) { open = false; query = ""; at = 0 }
             }
         } else {
             Row(Modifier.clip(CircleShape).background(c.surface2.copy(alpha = 0.92f)).border(1.dp, c.border, CircleShape)) {
-                SaqrIconButton(Lucide.Search, stringResource(R.string.chat_search), onClick = { open = true }, variant = IconButtonVariant.Bar)
-                SaqrIconButton(Lucide.Share2, stringResource(R.string.chat_export), onClick = {
+                SearchBtn(Lucide.Search, stringResource(R.string.chat_search)) { open = true }
+                SearchBtn(Lucide.Share2, stringResource(R.string.chat_export)) {
                     val md = Transcript.toMarkdown(shown, title, userLabel, me)
                     runCatching {
                         ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/markdown").putExtra(Intent.EXTRA_TEXT, md)
                             .putExtra(Intent.EXTRA_SUBJECT, title), null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     }
-                }, variant = IconButtonVariant.Bar)
+                }
             }
         }
     }
