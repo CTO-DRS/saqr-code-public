@@ -145,6 +145,11 @@
             </intent-filter>
         </receiver>
 
+        <!-- v0.1.92: fires a scheduled agent task (only our own PendingIntents reach it). -->
+        <receiver
+            android:name=".service.ScheduleReceiver"
+            android:exported="false" />
+
         <!-- v0.13.4: the hands-free dictation notification's Stop action (flips the persisted mode). -->
         <receiver
             android:name=".service.DictationReceiver"

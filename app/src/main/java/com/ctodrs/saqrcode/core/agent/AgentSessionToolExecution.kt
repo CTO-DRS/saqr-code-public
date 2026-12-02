@@ -110,6 +110,9 @@ internal suspend fun AgentSession.runTool(name: String, a: JSONObject): String =
         // v0.17: typed entries, file refs and the (opt-in) global layer; every layer refuses secrets
         name == Tools.MEMORY_SAVE -> MemoryEngine.save(a, memory, globalBank, settings.globalMemory, *memorySecrets())
         name == Tools.MEMORY_FORGET -> MemoryEngine.forget(a, memory, globalBank, settings.globalMemory)
+        // v0.1.92: scheduled tasks run later in this project's chat
+        name == Tools.SCHEDULE -> hooks.schedules?.let { Schedules.handle(a, projectName, it, System.currentTimeMillis(), hooks::armSchedule) }
+            ?: "Error: scheduling is not available here."
         else -> "Error: unknown tool $name"
     }
 }

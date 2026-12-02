@@ -1,5 +1,12 @@
 # Changelog · سجل التغييرات
 
+## [0.1.92] — 2026-12-02 — Scheduled tasks · المهام المجدولة
+
+- New agent tool `schedule_task`: the agent books a prompt to run later in the same project's chat — once (`when`: a local time or "in 2h"), daily (`daily_at`), or every N minutes (≥ 15). `action=list` and `action=cancel` manage them. At most 12 live tasks.
+- When a task fires, its prompt is sent like a user message (or queued behind a running turn); approval cards, the budget guard and desert mode apply as usual. Alarms are re-booked after reboot and on every app start.
+- New `ScheduleReceiver` (not exported). Tests: V0192ScheduleTest.
+- أداة جديدة للوكيل تجدول مهمة لاحقة أو يومية أو متكررة داخل نفس المشروع، وتعمل كأنك أرسلتها.
+
 ## [0.1.91] — 2026-12-02 — Safer pairing, smaller release · ربط آمن وإصدار أصغر
 
 - `saqr://pair` links now ask before connecting: a link from any page or app could otherwise swap this install's cloud account silently. Other exported entry points were reviewed and are guarded (OAuth checks its PKCE state; Shizuku provider, QS tile and boot receiver are permission- or action-gated).

@@ -96,6 +96,10 @@ interface RunHooks {
     fun onWaiting(project: String, wait: RunWait) {}
     fun onResumed(project: String) {}
     fun onTurnEnd(project: String, outcome: RunOutcome) {}
+    /** v0.1.92: where scheduled tasks are kept (null = scheduling unavailable, e.g. in tests). */
+    val schedules: ScheduleStore? get() = null
+    /** v0.1.92: book (or cancel, when it never fires again) the alarm for a scheduled task. */
+    fun armSchedule(task: ScheduledTask) {}
 
     companion object { val NONE = object : RunHooks {} }
 }

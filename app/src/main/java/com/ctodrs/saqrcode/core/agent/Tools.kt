@@ -26,6 +26,7 @@ object Tools {
     const val PROJECT_SEARCH = "project_search"
     const val PLAN = "update_plan"
     const val ASK = "ask_user"
+    const val SCHEDULE = "schedule_task"
     const val MEMORY_SAVE = "memory_save"
     const val MEMORY_FORGET = "memory_forget"
     const val GIT_STATUS = "git_status"
@@ -155,6 +156,14 @@ object Tools {
                         .put("status", JSONObject().put("type", "string").put("enum", JSONArray(listOf("pending", "in_progress", "done")))))
                     .put("required", JSONArray(listOf("title", "status"))))), listOf("items"))),
         AskUserTool.spec,
+        ToolSpec(SCHEDULE, "Schedule a prompt to run later in THIS project's chat, as if the user sent it: once (when = 'YYYY-MM-DD HH:MM' local, or 'in 30m' / 'in 2h'), every day (daily_at = 'HH:MM'), or every N minutes (every_minutes >= 15). Use only when the user asks for something later or recurring (a nightly test run, a morning dependency check, a reminder). Write the prompt so it stands alone. Also: action=list shows this project's tasks, action=cancel with id stops one.",
+            schema(JSONObject()
+                .put("action", JSONObject().put("type", "string").put("enum", JSONArray(listOf("create", "list", "cancel"))).put("description", "Default create"))
+                .put("prompt", p("string", "create: the full instruction to run at that time"))
+                .put("when", p("string", "create once: 'YYYY-MM-DD HH:MM' (device local time) or 'in 45m' / 'in 3h'"))
+                .put("daily_at", p("string", "create daily: 'HH:MM' 24h local time"))
+                .put("every_minutes", p("integer", "create repeating: minutes between runs, at least 15"))
+                .put("id", p("string", "cancel: the task id from list")), emptyList())),
         ToolSpec(MEMORY_SAVE, "Save a durable memory about the user or this project (kept across sessions, auto-recalled): a decision (stack, architecture, naming), a user preference (language, style, workflow) or a project fact (entry points, conventions, how to run). Use one concise key + one short value; saving the same key again updates it. Never store secrets (passwords, tokens, API keys) — they are refused.",
             schema(JSONObject()
                 .put("key", p("string", "Short stable name for the memory, e.g. 'state management' or 'لغة الواجهة'"))
@@ -321,6 +330,7 @@ object Tools {
         DEVICE_RUN -> args.optString("command")
         PHONE_DO -> args.optString("action")
         SCREEN_READ -> "screen"
+        SCHEDULE -> args.optString("action", "create") + " " + (args.optString("daily_at").ifBlank { args.optString("when") }.ifBlank { args.optString("id") })
         else -> args.optString("path")
     }
 }
