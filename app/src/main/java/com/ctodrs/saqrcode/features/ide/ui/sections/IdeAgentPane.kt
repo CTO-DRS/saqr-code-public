@@ -191,7 +191,37 @@ internal fun IdeAgentPane(
                 val runs by com.ctodrs.saqrcode.service.AgentRuntime.state.collectAsState()
                 val project = ws.agent.projectName
                 com.ctodrs.saqrcode.features.chat.ui.components.AgentStatusCard(board.forProject(project), runs.firstOrNull { it.project == project })
+                // SAQR AI phase 3: the parent chat follows its delegations here
+                if (project == com.ctodrs.saqrcode.core.agent.delegation.ParentChat.NAME) DelegationPane()
             },
         )
     }
+}
+
+/** SAQR AI phase 3: the parent chat's delegation cards and their controls. */
+@androidx.compose.runtime.Composable
+private fun DelegationPane() {
+    val rt = com.ctodrs.saqrcode.service.AgentRuntime
+    val all by rt.delegations.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(Unit) { rt.delegator } // first sight: load the ledger (and recover after a restart)
+    val runs by rt.state.collectAsState()
+    val now = remember(all, runs) { System.currentTimeMillis() }
+    fun pendingApproval(project: String) = Workspace.peek(project)?.agent?.items
+        ?.lastOrNull { it is com.ctodrs.saqrcode.core.agent.ChatItem.Approval && it.decision == null } as com.ctodrs.saqrcode.core.agent.ChatItem.Approval?
+    com.ctodrs.saqrcode.features.chat.ui.components.DelegationCards(
+        com.ctodrs.saqrcode.core.agent.delegation.DelegationView.visible(all, now),
+        inlineApproval = { it.status == com.ctodrs.saqrcode.core.agent.delegation.Delegation.Status.WAITING_APPROVAL && pendingApproval(it.project) != null },
+        onAction = { d, a ->
+            val dl = rt.delegator
+            when (a) {
+                com.ctodrs.saqrcode.core.agent.delegation.DelegationView.Action.APPROVE -> pendingApproval(d.project)?.let { Workspace.peek(d.project)?.agent?.decide(it, true) }
+                com.ctodrs.saqrcode.core.agent.delegation.DelegationView.Action.REJECT -> pendingApproval(d.project)?.let { Workspace.peek(d.project)?.agent?.decide(it, false) }
+                com.ctodrs.saqrcode.core.agent.delegation.DelegationView.Action.OPEN -> com.ctodrs.saqrcode.navigation.AppNav.go(com.ctodrs.saqrcode.navigation.Routes.project(d.project))
+                com.ctodrs.saqrcode.core.agent.delegation.DelegationView.Action.STOP -> dl.pause(d.id)
+                com.ctodrs.saqrcode.core.agent.delegation.DelegationView.Action.RESUME -> dl.resume(d.id)
+                com.ctodrs.saqrcode.core.agent.delegation.DelegationView.Action.RETRY -> dl.retry(d.id)
+                com.ctodrs.saqrcode.core.agent.delegation.DelegationView.Action.CANCEL -> dl.cancel(d.id)
+            }
+        },
+    )
 }

@@ -100,6 +100,11 @@ interface RunHooks {
     fun onWaiting(project: String, wait: RunWait) {}
     fun onResumed(project: String) {}
     fun onTurnEnd(project: String, outcome: RunOutcome) {}
+    /**
+     * SAQR AI phase 3: a bracketed note sent with the user's message to [project]'s model (the
+     * parent chat gets the router's hint and finished delegations). Null = none.
+     */
+    fun parentNote(project: String, text: String): String? = null
     /** v0.1.92: where scheduled tasks are kept (null = scheduling unavailable, e.g. in tests). */
     val schedules: ScheduleStore? get() = null
     /** v0.1.92: book (or cancel, when it never fires again) the alarm for a scheduled task. */
@@ -206,6 +211,13 @@ class AgentRuns {
         val n = r.copy(taskId = taskId, goal = goal.take(GOAL_CAP), recovering = resumed)
         runs[project] = n
         return listOf(RunEffect.Emit(SaqrEvent.TaskStarted(project, n.key, n.goal, resumed, now, n.delegationId)), RunEffect.UpdateOngoing)
+    }
+
+    /** SAQR AI phase 3: the turn serves delegation [delegationId] (set right after [start], before [task]). */
+    fun bind(project: String, delegationId: String): List<RunEffect> {
+        val r = runs[project] ?: return emptyList()
+        runs[project] = r.copy(delegationId = delegationId)
+        return listOf(RunEffect.UpdateOngoing)
     }
 
     /** SAQR AI phase 1: a role took a subtask; announces AgentAssigned. */

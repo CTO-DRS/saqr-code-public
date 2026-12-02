@@ -184,6 +184,29 @@ class AppControlTarget(private val app: SaqrApp) : AppControl.Target {
         return true
     }
 
+    /** SAQR AI phase 3: a durable background delegation instead of jumping to the project's screen. */
+    override fun delegate(project: String, request: String, requirements: List<String>, constraints: List<String>): String? {
+        val route = runCatching {
+            com.ctodrs.saqrcode.core.agent.routing.CapabilityRouter.route(com.ctodrs.saqrcode.core.agent.routing.RouteContext(
+                request, fromChat = false, currentProject = project, projects = app.projects.list().map { it.name }))
+        }.getOrNull()
+        val out = AgentRuntime.onMainBlocking {
+            AgentRuntime.delegator.delegate(project, request, requirements, constraints,
+                intent = route?.intent?.id.orEmpty(), roles = route?.roles?.map { it.id }.orEmpty())
+        } ?: return "Error: the delegation did not start in time; try again."
+        val d = out.delegation
+        return when (out) {
+            is com.ctodrs.saqrcode.core.agent.delegation.Delegator.Outcome.Started ->
+                "Delegated as ${d!!.id} to project '$project'; it is running in the background and its progress and approvals show in this chat. Tell the user briefly; do not repeat the work here."
+            is com.ctodrs.saqrcode.core.agent.delegation.Delegator.Outcome.Queued ->
+                "Delegated as ${d!!.id}; project '$project' is busy, so it starts as soon as the current run there ends. Tell the user."
+            is com.ctodrs.saqrcode.core.agent.delegation.Delegator.Outcome.Duplicate ->
+                "Not started again: the same request is already ${d!!.status.id} as ${d.id} in '$project'" +
+                    (if (d.result.isNotBlank()) " (result: ${d.result.take(200)})" else "") + ". Tell the user."
+            is com.ctodrs.saqrcode.core.agent.delegation.Delegator.Outcome.Refused -> "Error: ${out.reason}."
+        }
+    }
+
     override fun improveApp(request: String): String {
         val owner = com.ctodrs.saqrcode.core.agent.OwnerGuard.isOwner(s.githubUser)
         if (!owner) {

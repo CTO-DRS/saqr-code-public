@@ -30,10 +30,22 @@ object AppControl {
         fun createProject(name: String, template: String): Result<String> = Result.failure(UnsupportedOperationException("not available"))
         /** v0.1.96: opens [project] in Saqr Code and sends [request] there as the user's message. */
         fun handoff(project: String, request: String): Boolean = false
+        /**
+         * SAQR AI phase 3: delegate [request] to [project]'s session in the background (durable,
+         * de-duplicated, followed from the parent chat). Null = not available here: fall back to [handoff].
+         */
+        fun delegate(project: String, request: String, requirements: List<String>, constraints: List<String>): String? = null
         /** v0.1.96: «طوّر صقر» — owner: source project + handoff; anyone else: a proposal to the original repo. */
         fun improveApp(request: String): String = "Error: not available."
         /** v0.1.95: app version, device and engine status, one line each. */
         fun info(): String = ""
+    }
+
+    /** A JSON array of strings, or one string split on new lines (both accepted for requirements/constraints). */
+    private fun lines(a: JSONObject, key: String): List<String> {
+        val arr = a.optJSONArray(key)
+        val raw = if (arr != null) (0 until arr.length()).map { arr.optString(it) } else a.optString(key).lines()
+        return raw.map { it.trim().removePrefix("-").trim() }.filter { it.isNotEmpty() }.take(12)
     }
 
     private val COLORS = listOf("bg", "surface1", "surface2", "text1", "text2", "accent")
@@ -144,7 +156,7 @@ object AppControl {
         append("Projects: ").append(t.projects().take(30).joinToString(", ").ifEmpty { "(none)" }).append('\n')
         append("System pages (action=system): ").append(SYSTEM_PAGES.keys.joinToString(", ")).append('\n')
         append("Other actions: open_url (user's browser), share, copy, new_project (name, template: ").append(TEMPLATES.joinToString("|")).append("), ")
-        append("handoff (project, request: send coding work to Saqr Code in that project), improve_app (request: a change to Saqr Code itself)\n")
+        append("handoff (project, request, optional requirements[] and constraints[]: delegate coding work to that project's session; it runs in the background and its progress shows in this chat), improve_app (request: a change to Saqr Code itself)\n")
         append("Only the user changes approvals, safety switches, API keys, cloud tokens and billing (open their screen instead).")
     }
 
@@ -261,8 +273,10 @@ object AppControl {
             when {
                 project.isEmpty() || request.isEmpty() -> "Error: handoff takes project and request."
                 project !in t.projects() -> "Error: no project named '$project'. Create it first with new_project."
-                t.handoff(project, request) -> "Handed to Saqr Code in '$project'; the request is running there. Tell the user they can follow it in the Code tab."
-                else -> "Error: could not open '$project'."
+                else -> t.delegate(project, request, lines(a, "requirements"), lines(a, "constraints")) ?: when {
+                    t.handoff(project, request) -> "Handed to Saqr Code in '$project'; the request is running there. Tell the user they can follow it in the Code tab."
+                    else -> "Error: could not open '$project'."
+                }
             }
         }
         "improve_app" -> {
