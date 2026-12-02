@@ -15,9 +15,26 @@ package com.ctodrs.saqrcode.core.agent
  */
 object Chief {
 
-    enum class Intent(val id: String) {
+    /**
+     * What kind of request this is. The first six are the v0.16 team intents ([classify] returns
+     * only these, and the cheap model chooses only among them). SAQR AI phase 2 adds the
+     * capability intents the unified chat needs; only [routing.CapabilityRouter] produces them.
+     * [modelChoice] = offered to the cheap classifier.
+     */
+    enum class Intent(val id: String, val modelChoice: Boolean = true) {
         QUESTION("question"), EDIT("edit"), NEW_PROJECT("new_project"), BUG_FIX("bug_fix"),
-        RESEARCH("research"), MULTI_STAGE("multi_stage");
+        RESEARCH("research"), MULTI_STAGE("multi_stage"),
+        // ---- SAQR AI phase 2
+        /** Conversation with no work (greeting, thanks, chit-chat): answered in the parent chat. */
+        CHAT("chat", false),
+        /** A change to the app itself (theme, language, screens…): the existing app_control tool. */
+        APP_CONTROL("app_control", false),
+        /** Work on the shared cloud computer. */
+        CLOUD("cloud", false),
+        /** UI, colours, layout, user experience (DESIGNER from phase 4; Developer until then). */
+        DESIGN("design", false),
+        /** Data, reports, documents and PDFs (ANALYST from phase 4; Research until then). */
+        ANALYSIS("analysis", false);
 
         companion object { fun from(id: String?) = entries.firstOrNull { it.id == id?.trim()?.lowercase() } }
     }
@@ -101,7 +118,7 @@ question (wants an explanation or answer, no code change), edit (a change to exi
 
     fun parseIntent(text: String): Intent? {
         val low = text.lowercase()
-        return Intent.entries.firstOrNull { Regex("""\b${it.id}\b""").containsMatchIn(low) }
+        return Intent.entries.filter { it.modelChoice }.firstOrNull { Regex("""\b${it.id}\b""").containsMatchIn(low) }
             ?: if (low.contains("new project") || low.contains("new-project")) Intent.NEW_PROJECT
             else if (low.contains("bug")) Intent.BUG_FIX else null
     }
@@ -144,6 +161,10 @@ question (wants an explanation or answer, no code change), edit (a change to exi
                 add(AgentRole.RESEARCH, "gathers the external information")
                 if (editEn.containsMatchIn(t) || ar(t, editAr)) { add(AgentRole.DEVELOPER, "applies what was found"); add(AgentRole.REVIEWER, "checks the change") }
             }
+            // SAQR AI phase 2: no team for the parent chat's own capabilities
+            Intent.CHAT, Intent.APP_CONTROL, Intent.CLOUD -> return Selection(intent, emptyList(), emptyMap())
+            Intent.DESIGN -> { add(AgentRole.DEVELOPER, "builds the interface"); add(AgentRole.REVIEWER, "checks the change") }
+            Intent.ANALYSIS -> add(AgentRole.RESEARCH, "reads and analyses the material")
         }
         val work = picked.keys.any { it.kind == AgentRole.Kind.WORKER }
         if (work && (securityEn.containsMatchIn(t) || ar(t, securityAr))) add(AgentRole.SECURITY, "touches auth, secrets, network or commands")

@@ -1,5 +1,11 @@
 # Changelog · سجل التغييرات
 
+## [0.2.0] — 2026-12-02 — SAQR AI phase 2: smart routing · التوجيه الذكي
+
+- `Chief.Intent` gains CHAT, APP_CONTROL, CLOUD, DESIGN, ANALYSIS (marked `modelChoice = false`): `Chief.classify` and the cheap classifier still use only the six team intents, so earlier routing is unchanged. `Chief.select` staffs the new intents (no team for chat/app/cloud; Developer + Reviewer for design and Research for analysis until phase 4 adds DESIGNER/ANALYST).
+- New pure `core/agent/routing/CapabilityRouter`: one decision per request — intent, capability (chat, app_control, code, cloud, design, analysis, research), venue (parent chat, project session, cloud), target project (named, current, the only one, or ask), roles (the Chief's minimum team, honouring role switches), up-front approval (app card, cost, destructive) and a single clarifying question when unclear (answer-or-change, explain-or-fix, which project, no signal). `answer()` turns the tapped option into a `Pick` for the next call.
+- Not wired into execution yet: phase 3 (delegation) is where the parent chat starts acting on routes.
+
 ## [0.1.99] — 2026-12-02 — SAQR AI phase 1: visibility · الرؤية والمتابعة
 
 - One vocabulary for agent states (`core/agent/orchestra/AgentState.kt`): Idle, Thinking, Planning, Working, WaitingApproval, WaitingAgent, Paused, Completed, Failed, Recovering — derived from what the engine already reports; execution is unchanged.
