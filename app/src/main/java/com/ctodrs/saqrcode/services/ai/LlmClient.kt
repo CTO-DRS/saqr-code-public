@@ -56,6 +56,9 @@ fun interface ModelFactory {
     }
 }
 
+/** Retryable by [com.ctodrs.saqrcode.core.agent.LlmRetry.transientText] ("server_error"). */
+const val STREAM_CUT = "Stream ended early (server_error): the connection dropped during a tool call"
+
 class LlmClient(
     private val def: ProviderDef,
     private val baseUrl: String,
@@ -101,6 +104,7 @@ class LlmClient(
             .build()
         val acc = OpenAiFormat.StreamAccumulator(l)
         stream(req) { _, data -> acc.onData(data) }
+        if (acc.cutOff()) throw llmError(STREAM_CUT)
         return acc.result()
     }
 
@@ -116,6 +120,7 @@ class LlmClient(
             .build()
         val acc = AnthropicFormat.StreamAccumulator(l)
         stream(req) { event, data -> acc.onEvent(event, data) }
+        if (acc.cutOff()) throw llmError(STREAM_CUT)
         return acc.result()
     }
 
@@ -259,6 +264,9 @@ object OpenAiFormat {
             }
         }
 
+        /** Tool calls arrived but the stream never reported a finish reason: the connection dropped mid-call. */
+        fun cutOff(): Boolean = finish == null && calls.values.any { it.name.isNotEmpty() }
+
         fun result(): Turn = Turn(
             text.toString(),
             calls.values.filter { it.name.isNotEmpty() }.map {
@@ -348,6 +356,9 @@ object AnthropicFormat {
                 "message_delta" -> o.optJSONObject("delta")?.optString("stop_reason")?.let { stop = it }
             }
         }
+
+        /** A tool_use block started but no stop_reason arrived: the connection dropped mid-call. */
+        fun cutOff(): Boolean = stop == null && blocks.values.any { it.type == "tool_use" }
 
         fun result() = Turn(
             text.toString(),
