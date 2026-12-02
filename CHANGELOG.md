@@ -1,5 +1,10 @@
 # Changelog · سجل التغييرات
 
+## [0.2.4] — 2026-12-03 — CrowLLM free provider with model failover · مزود CrowLLM المجاني مع تبديل النماذج
+
+- New provider CrowLLM (OpenAI-compatible, https://crowllm.com/v1, bring your own free key). Because the service is flaky, a request walks an ordered list of free coding models (deepseek-v4-flash-0731, qwen3.8-flash-next, glm-5.3-flash, qwen3-14b) on 429, 401, 5xx, timeouts and empty replies, but never after text has started streaming. Community-run backends: do not send secrets or private code.
+- مزود جديد CrowLLM (متوافق مع OpenAI، تضع مفتاحك المجاني). لأن الخدمة غير مستقرة، ينتقل الطلب عبر قائمة نماذج مجانية للبرمجة عند أخطاء 429 و401 و5xx وانتهاء المهلة والردود الفارغة، وليس بعد بدء بث النص. الخوادم يديرها المجتمع: لا ترسل أسرارا أو شيفرة خاصة.
+
 ## [0.2.3] — 2026-12-02 — SAQR AI phase 5: the shared cloud computer · الكمبيوتر السحابي المشترك
 
 - New `core/agent/cloud/CloudControl`: one controller per cloud computer through leases with a rising epoch. The user takes control at once (the agent is pre-empted and stops at its next safe point); an agent gets control only when its role holds cloud tools (the classic loop and the Developer; never read-only roles, the Designer, the Analyst, the Tester or Deployment) and nobody else holds a live lease. Leases time out (agent 2 min, user 10 min) unless renewed; renew, release and hand-over need a valid lease, so a lease from before a take-over, an expiry, a revoke or a disconnect can never act again. Every take, renew, hand-over, release, pre-emption, expiry, revoke, stop and refusal is logged.

@@ -61,6 +61,13 @@ object ModelCatalog {
         Row("deepseek-chat", true, 128_000, 2),
         Row("deepseek-reasoner", false, 128_000, 1),
         Row("qwen3-coder", true, 262_144, 2),
+        // CrowLLM free models (conservative context; tool support per its OpenAI-compatible API)
+        Row("deepseek-v4-flash-0731:free", true, 64_000, 3),
+        Row("qwen3.8-flash-next:free", true, 64_000, 3),
+        Row("glm-5.3-flash:free", true, 64_000, 3),
+        Row("qwen3-14b:free", true, 32_000, 3),
+        Row("mistral-large-4-1t-a52b:free", true, 64_000, 2),
+        Row("jais-3-mova-36b-a4b:free", false, 32_000, 3),
     )
 
     private fun row(model: String): Row? {

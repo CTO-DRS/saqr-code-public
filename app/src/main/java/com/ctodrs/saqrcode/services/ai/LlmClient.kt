@@ -49,7 +49,10 @@ fun interface ModelFactory {
     fun create(def: ProviderDef, baseUrl: String, model: String, apiKey: String?): ModelClient
 
     companion object {
-        val DEFAULT = ModelFactory { def, baseUrl, model, apiKey -> LlmClient(def, baseUrl, model, apiKey) }
+        val DEFAULT = ModelFactory { def, baseUrl, model, apiKey ->
+            if (def.id == CrowLlm.ID) CrowFailoverClient(CrowLlm.chainFor(model), { LlmClient(def, baseUrl, it, apiKey) })
+            else LlmClient(def, baseUrl, model, apiKey)
+        }
     }
 }
 

@@ -168,6 +168,7 @@ fun ProviderBadge(providerId: String, size: Dp = 32.dp) {
         "gemini" -> "G" to Color(0xFF4F8DF5)
         "openrouter" -> "OR" to Color(0xFF8B7CF6)
         "deepseek" -> "DS" to Color(0xFF4D6BFE)
+        "crowllm" -> "CR" to Color(0xFF0F766E)
         else -> "</>" to Color(0xFF8E959E)
     }
     Box(
