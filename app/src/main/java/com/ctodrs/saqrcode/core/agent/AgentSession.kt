@@ -52,7 +52,7 @@ class AgentSession(
     var running by mutableStateOf(false); internal set
     /** v0.1.83: follow-ups typed while a turn runs; they start one by one after a clean finish. */
     internal val promptQueue = PromptQueue()
-    var queuedCount by mutableStateOf(0); internal set
+    var queuedCount by mutableIntStateOf(0); internal set
     fun enqueue(text: String): Boolean = (running && promptQueue.add(text)).also { queuedCount = promptQueue.size }
     /** Model round-trips used by the current/last turn (bounded by [MAX_STEPS]). */
     var step by mutableIntStateOf(0); internal set

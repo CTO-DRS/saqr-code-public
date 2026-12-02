@@ -76,3 +76,13 @@ class V0192ScheduleTest {
         assertNotNull(ToolRegistry.get(Tools.SCHEDULE))
     }
 }
+
+/** v0.1.93: /schedules lists them; the fire notification names the project. */
+class V0193SchedulesCommandTest {
+    @Test fun `schedules command and alias resolve`() {
+        val c = com.ctodrs.saqrcode.core.agent.SlashCommands.parse("/مجدولة", emptyList())
+        assertEquals(com.ctodrs.saqrcode.core.agent.SlashCommands.SCHEDULES, c?.command?.name)
+        assertTrue(c!!.command.template.contains("schedule_task"))
+        assertTrue(com.ctodrs.saqrcode.core.agent.NotifText.scheduledTitle("app", "ar").contains("app"))
+    }
+}

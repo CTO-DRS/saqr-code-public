@@ -362,6 +362,8 @@ object NotifText {
         }
     }
 
+    /** v0.1.93: a scheduled task just started in [project]. */
+    fun scheduledTitle(project: String, lang: String) = if (isArabic(lang)) "بدأت مهمة مجدولة · $project" else "Scheduled task started · $project"
     fun resumeTitle(lang: String) = if (isArabic(lang)) "استئناف المهمة؟" else "Resume task?"
 
     fun resumeBody(projects: Collection<String>, lang: String): String =

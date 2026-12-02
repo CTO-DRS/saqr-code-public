@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -93,7 +94,7 @@ fun CoachSheetContent(
     val total = SaqrCoach.STEPS.size
     val cur = SaqrCoach.current(snap)
     val clipboard = LocalClipboardManager.current
-    var copied by remember { mutableStateOf(-1) }
+    var copied by remember { mutableIntStateOf(-1) }
 
     Row(Modifier.padding(bottom = Sp.sm), verticalAlignment = Alignment.CenterVertically) {
         SIcon(Lucide.ListChecks, size = 20.dp, tint = c.accentText)

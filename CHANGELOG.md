@@ -1,5 +1,11 @@
 # Changelog · سجل التغييرات
 
+## [0.1.93] — 2026-12-02 — Schedules you can see · المهام المجدولة ظاهرة
+
+- `/schedules` (`/مجدولة`, `/جدولة`): lists this project's scheduled tasks and how to cancel one.
+- A notification says when a scheduled task starts while the app is closed; tapping opens that project's chat.
+- Lint: `Notifs.digest` permission note; `mutableIntStateOf`/`mutableLongStateOf` for `queuedCount`, the Coach copy marker and the code-copy timer (no boxing).
+
 ## [0.1.92] — 2026-12-02 — Scheduled tasks, real browser, finished documents · مهام مجدولة ومتصفح وملفات جاهزة
 
 - New agent tool `schedule_task`: the agent books a prompt to run later in the same project's chat — once (`when`: a local time or "in 2h"), daily (`daily_at`), or every N minutes (≥ 15). `action=list` and `action=cancel` manage them. At most 12 live tasks.
