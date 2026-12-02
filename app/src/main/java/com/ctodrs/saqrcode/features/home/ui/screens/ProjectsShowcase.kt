@@ -55,7 +55,7 @@ fun ProjectsShowcase(onOpen: (String) -> Unit, onAskChat: () -> Unit) {
     var editing by remember { mutableStateOf<String?>(null) }
     LazyColumn(
         Modifier.fillMaxSize().background(c.bg).statusBarsPadding(),
-        contentPadding = PaddingValues(Sp.lg),
+        contentPadding = PaddingValues(start = Sp.lg, end = Sp.lg, top = Sp.lg, bottom = Sp.lg + LocalShellBarSpace.current),
         verticalArrangement = Arrangement.spacedBy(Sp.md),
     ) {
         item {

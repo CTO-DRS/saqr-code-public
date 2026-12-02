@@ -7,6 +7,7 @@
 - Text fields are rounder and light up with the accent while focused (animated edge).
 - Segmented controls mark the choice with an accent tint, edge and bold label.
 - Bottom sheets: 28dp top corners and a slim accent handle.
+- The bottom bar truly floats: no solid strip behind it; lists scroll under the capsule and end with room to clear it (`LocalShellBarSpace`), the chat composer stays above it.
 - Dark palette a touch deeper with slightly cooler, lifted surfaces (text colours unchanged).
 
 ## [0.1.97] — 2026-12-02 — The floating bar · الشريط العائم
