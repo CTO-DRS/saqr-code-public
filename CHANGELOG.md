@@ -1,5 +1,14 @@
 # Changelog · سجل التغييرات
 
+## [0.1.99] — 2026-12-02 — SAQR AI phase 1: visibility · الرؤية والمتابعة
+
+- One vocabulary for agent states (`core/agent/orchestra/AgentState.kt`): Idle, Thinking, Planning, Working, WaitingApproval, WaitingAgent, Paused, Completed, Failed, Recovering — derived from what the engine already reports; execution is unchanged.
+- Unified event layer (`SaqrEvent.kt`): TaskStarted, AgentAssigned, StepUpdated, PlanUpdated, ApprovalRequired, CloudStateChanged (reserved for CloudHub), TaskPaused, TaskResumed, TaskCompleted, TaskFailed — each tied to the task id (and a delegation id from phase 3). Bounded in-process `SaqrEventLog`.
+- `AgentBoard` folds events into what the chat shows; `AgentRuntime.events` + `AgentRuntime.board`.
+- `RunInfo` now carries taskId, goal, agent (role), stepTitle, delegationId, progress, recovering, plus derived `state`, `awaitingApproval`, `key`. Old constructor calls unchanged.
+- `RunHooks.onTask / onAgent / onGraph` (no-op defaults), called from the turn start, each team role's start and every task-graph change.
+- Live agent card in the chat above the meter: who is working (Saqr or the role), its state, current step, graph progress; tap to open the step chart.
+
 ## [0.1.98] — 2026-12-02 — One modern material · مظهر أحدث لكل الشاشات
 
 - New shared surface (`Modifier.saqrSurface`): a soft top sheen and a top-lit hairline. Cards, glass pills (top bars), glass/header icon buttons and outlined buttons all use it, so every screen updates at once.

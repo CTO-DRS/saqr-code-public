@@ -34,6 +34,11 @@ object AgentRuntime : RunHooks {
     /** Every project with a live turn (running or waiting for the user). */
     val state: StateFlow<List<RunInfo>> = _state
 
+    /** SAQR AI phase 1: the unified event log and the board the chat reads (folded on the main thread). */
+    val events = com.ctodrs.saqrcode.core.agent.orchestra.SaqrEventLog()
+    private val _board = MutableStateFlow(com.ctodrs.saqrcode.core.agent.orchestra.Board())
+    val board: StateFlow<com.ctodrs.saqrcode.core.agent.orchestra.Board> = _board
+
     /** Started activities; > 0 means the user is looking at the app. */
     @Volatile var visibleActivities = 0
     val appVisible get() = visibleActivities > 0
@@ -54,6 +59,12 @@ object AgentRuntime : RunHooks {
     override fun onWaiting(project: String, wait: RunWait) = onMain { apply(machine.waiting(project, wait)) }
     override fun onResumed(project: String) = onMain { apply(machine.resumed(project)) }
     override fun onTurnEnd(project: String, outcome: RunOutcome) = onMain { apply(machine.finish(project, outcome)) }
+    override fun onTask(project: String, taskId: String, goal: String, resumed: Boolean) =
+        onMain { apply(machine.task(project, taskId, goal, resumed, System.currentTimeMillis())) }
+    override fun onAgent(project: String, agent: String, subtaskId: String, title: String) =
+        onMain { apply(machine.agent(project, agent, subtaskId, title, System.currentTimeMillis())) }
+    override fun onGraph(project: String, graph: com.ctodrs.saqrcode.core.agent.TaskGraph) =
+        onMain { apply(machine.graph(project, graph, System.currentTimeMillis())) }
 
     // v0.1.92 scheduled tasks
     override val schedules: com.ctodrs.saqrcode.core.agent.ScheduleStore get() = ScheduleReceiver.store(app)
@@ -76,6 +87,7 @@ object AgentRuntime : RunHooks {
             is RunEffect.PostAttention -> Notifs.attention(ctx, e.project, e.wait, lang())
             is RunEffect.ClearAttention -> Notifs.cancelAttention(ctx, e.project)
             is RunEffect.PostFinished -> if (!appVisible) Notifs.finished(ctx, e.project, e.outcome, lang())
+            is RunEffect.Emit -> { events.append(e.event); _board.value = com.ctodrs.saqrcode.core.agent.orchestra.AgentBoard.reduce(_board.value, e.event) }
         }
     }
 

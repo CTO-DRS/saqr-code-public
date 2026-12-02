@@ -185,6 +185,13 @@ internal fun IdeAgentPane(
             onRegenerate = { beforeFirstBackgroundRun(); ws.agent.regenerate() },
             onEditResend = { u, txt -> beforeFirstBackgroundRun(); ws.agent.editAndResend(u, txt) },
             onSwitchBranch = { u, d -> ws.agent.switchBranch(u, d) },
+            agentStatus = {
+                // SAQR AI phase 1: read-only view of the event board for this project
+                val board by com.ctodrs.saqrcode.service.AgentRuntime.board.collectAsState()
+                val runs by com.ctodrs.saqrcode.service.AgentRuntime.state.collectAsState()
+                val project = ws.agent.projectName
+                com.ctodrs.saqrcode.features.chat.ui.components.AgentStatusCard(board.forProject(project), runs.firstOrNull { it.project == project })
+            },
         )
     }
 }

@@ -91,6 +91,8 @@ fun ChatContent(
     onRegenerate: (() -> Unit)? = null,
     onEditResend: ((ChatItem.User, String) -> Unit)? = null,
     onSwitchBranch: ((ChatItem.User, Int) -> Unit)? = null,
+    /** SAQR AI phase 1: the live agent card (who works, its state and step), shown above the meter. */
+    agentStatus: (@Composable () -> Unit)? = null,
 ) {
     val c = Saqr.colors
     var modelMenu by remember { mutableStateOf(false) }
@@ -165,6 +167,7 @@ fun ChatContent(
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = Sp.md),
             )
         }
+        agentStatus?.invoke()
         if (shown.isNotEmpty() || state.sessionTokens > 0) StepMeter(state, onMeter)
         if (state.voice.listening) ListeningBar(state.voice)
         if (state.budgetLevel == Budget.Level.WARN || state.budgetLevel == Budget.Level.OVER ||
