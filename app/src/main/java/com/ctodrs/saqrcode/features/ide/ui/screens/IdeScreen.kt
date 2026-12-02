@@ -1,5 +1,6 @@
 package com.ctodrs.saqrcode.features.ide.ui.screens
 
+import com.ctodrs.saqrcode.navigation.AppNav
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -89,6 +90,7 @@ import com.ctodrs.saqrcode.features.ide.ui.sections.rememberIdeVoice
 import com.ctodrs.saqrcode.features.ide.presentation.paneSettingsKey
 import com.ctodrs.saqrcode.features.ide.ui.bars.IdeFrame
 import com.ctodrs.saqrcode.features.ide.ui.bars.IdeTopBar
+import com.ctodrs.saqrcode.features.ide.ui.bars.ChatModeTopBar
 import com.ctodrs.saqrcode.features.ide.ui.bars.PaneTitle
 import com.ctodrs.saqrcode.features.ide.ui.components.ChatOverflow
 import com.ctodrs.saqrcode.features.ide.ui.components.IdeDrawer
@@ -113,6 +115,8 @@ fun IdeScreen(
     projectName: String, onBack: () -> Unit, onSettings: () -> Unit, onAccounts: () -> Unit = onSettings, onPaywall: () -> Unit = onSettings,
     /** Opens a feature's own settings screen by its `SettingsKeys` key. */
     onFeatureSettings: (String) -> Unit = { onSettings() },
+    /** v0.1.96 «صقر شات»: the app-level conversation — chat only, no panes or project drawer. */
+    chatMode: Boolean = false,
 ) {
     val ws = remember(projectName) { Workspace.get(projectName) }
     if (ws == null) { LaunchedEffect(Unit) { onBack() }; return }
@@ -225,6 +229,15 @@ fun IdeScreen(
     // ---- voice, dictation and voice commands (sections/IdeVoice)
     val ideVoice = rememberIdeVoice(ws, st, sendRef, ::beforeFirstBackgroundRun)
 
+    // v0.1.96: Saqr Chat stays on the conversation; a request handed off to this project runs on arrival
+    LaunchedEffect(chatMode) { if (chatMode) ws.tab = Pane.AGENT }
+    LaunchedEffect(projectName) {
+        AppNav.takePrompt(projectName)?.let { req ->
+            ws.tab = Pane.AGENT
+            if (!ws.agent.enqueue(req)) submit(req)
+        }
+    }
+
     // "Image → Code" on a web project: show the result in the preview when the turn ends.
     LaunchedEffect(ws.agent.running) { if (!ws.agent.running && st.previewWhenDone) { st.previewWhenDone = false; ws.tab = Pane.PREVIEW } }
 
@@ -238,6 +251,7 @@ fun IdeScreen(
 
     ModalNavigationDrawer(
         drawerState = drawer,
+        gesturesEnabled = !chatMode,
         drawerContent = {
             IdeDrawer(
                 projectName = projectName, current = ws.tab,
@@ -253,7 +267,8 @@ fun IdeScreen(
     ) {
         IdeFrame(
             topBar = {
-                IdeTopBar(
+                if (chatMode) ChatModeTopBar(onSettings = onSettings, overflow = chatOverflow, running = ws.agent.running, onStop = { ws.agent.stop() })
+                else IdeTopBar(
                     pane = ws.tab, onDrawer = { scope.launch { drawer.open() } },
                     onPane = { ws.tab = if (ws.tab == it) Pane.AGENT else it },
                     overflow = chatOverflow.takeIf { ws.tab == Pane.AGENT },

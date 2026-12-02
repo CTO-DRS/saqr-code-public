@@ -1322,4 +1322,20 @@
     <string name="pair_confirm_title">Connect the cloud computer?</string>
     <string name="pair_confirm_body">This link connects this app to a cloud computer account. Only continue if you opened a pairing link you trust.</string>
     <string name="pair_confirm_ok">Connect</string>
+    <!-- v0.1.96 Saqr Chat shell -->
+    <string name="app_review_title">Change the app</string>
+    <string name="app_review_sub">The agent wants to change Saqr for you. Nothing happens until you approve.</string>
+    <string name="shell_chat">Saqr Chat</string>
+    <string name="shell_code">Saqr Code</string>
+    <string name="shell_projects">Saqr Projects</string>
+    <string name="showcase_sub">Your finished work. Open one, or ask for a change.</string>
+    <string name="showcase_empty">No projects yet. Tell Saqr Chat what you want and it will build the first one.</string>
+    <string name="showcase_ask_chat">Ask Saqr Chat</string>
+    <string name="showcase_open">Open</string>
+    <string name="showcase_request">Request a change</string>
+    <string name="showcase_request_title">Change “%1$s”</string>
+    <string name="showcase_request_hint">What should change? e.g. add a dark mode, fix the login button</string>
+    <string name="showcase_send">Send to Saqr Code</string>
+    <string name="showcase_built">Built</string>
+    <string name="showcase_build_failed">Build failed</string>
 </resources>

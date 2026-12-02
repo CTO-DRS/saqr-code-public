@@ -1322,4 +1322,20 @@
     <string name="pair_confirm_title">ربط الحاسوب السحابي؟</string>
     <string name="pair_confirm_body">هذا الرابط يربط التطبيق بحساب حاسوب سحابي. تابع فقط إن فتحت رابط ربط تثق به.</string>
     <string name="pair_confirm_ok">ربط</string>
+    <!-- v0.1.96 Saqr Chat shell -->
+    <string name="app_review_title">تغيير في التطبيق</string>
+    <string name="app_review_sub">يريد الوكيل تعديل صقر لك، ولن يحدث شيء قبل موافقتك.</string>
+    <string name="shell_chat">صقر شات</string>
+    <string name="shell_code">صقر كود</string>
+    <string name="shell_projects">مشاريع الصقر</string>
+    <string name="showcase_sub">أعمالك المنجزة. افتح أحدها أو اطلب تعديلاً.</string>
+    <string name="showcase_empty">لا مشاريع بعد. أخبر صقر شات بما تريد وسيبني لك أول مشروع.</string>
+    <string name="showcase_ask_chat">اسأل صقر شات</string>
+    <string name="showcase_open">افتح</string>
+    <string name="showcase_request">اطلب تعديل</string>
+    <string name="showcase_request_title">تعديل «%1$s»</string>
+    <string name="showcase_request_hint">ماذا تريد أن يتغير؟ مثلاً: أضف وضعاً ليلياً، أصلح زر الدخول</string>
+    <string name="showcase_send">أرسل إلى صقر كود</string>
+    <string name="showcase_built">مبني</string>
+    <string name="showcase_build_failed">فشل البناء</string>
 </resources>
