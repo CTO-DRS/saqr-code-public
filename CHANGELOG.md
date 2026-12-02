@@ -8,6 +8,7 @@
 - Segmented controls mark the choice with an accent tint, edge and bold label.
 - Bottom sheets: 28dp top corners and a slim accent handle.
 - The bottom bar truly floats: no solid strip behind it; lists scroll under the capsule and end with room to clear it (`LocalShellBarSpace`), the chat composer stays above it.
+- New fourth room «كمبيوتر صقر» (Saqr Computer) in the bottom bar: the cloud computer's live status light, box specs, today's minutes and cost, four one-tap jobs handed to Saqr Chat (inspect, desktop screenshot, dev setup, speed check), plus the cloud and device controls. Green dot on its tab while it is on. `app_control open computer` / route `tab:computer`.
 - Dark palette a touch deeper with slightly cooler, lifted surfaces (text colours unchanged).
 
 ## [0.1.97] — 2026-12-02 — The floating bar · الشريط العائم

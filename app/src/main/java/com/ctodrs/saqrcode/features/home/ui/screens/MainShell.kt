@@ -105,6 +105,7 @@ fun MainShell(
                         )
                     }
                     AppNav.TAB_PROJECTS -> ProjectsShowcase(onOpen = onOpenProject, onAskChat = { AppNav.tab = AppNav.TAB_CHAT })
+                    AppNav.TAB_COMPUTER -> SaqrComputer()
                     else -> HomeScreen(onOpen = onOpenProject, onSettings = onSettings, onPaywall = onPaywall)
                 }
             }
@@ -134,10 +135,14 @@ private fun ShellBar() {
         else -> Badge.NONE
     }
     val chatBadge = runs.firstOrNull { it.project == ChatSpace.NAME }?.let { if (it.waiting) Badge.WAITING else Badge.NONE } ?: Badge.NONE
+    // v0.1.98: a green dot on «كمبيوتر صقر» while the cloud computer is switched on and has a token
+    val st = SaqrApp.instance.settings
+    val sv by st.version.collectAsState()
+    val computerBadge = remember(sv) { if (st.cloudEnabled && st.cloudToken.isNotBlank()) Badge.WORKING else Badge.NONE }
     val haptics = com.ctodrs.saqrcode.designsystem.theme.rememberSaqrHaptics()
     val shape = RoundedCornerShape(28.dp)
     // no background here: only the capsule is drawn, floating over the content
-    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = Sp.xl, end = Sp.xl, bottom = SHELL_BAR_GAP)) {
+    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = Sp.md, end = Sp.md, bottom = SHELL_BAR_GAP)) {
         BoxWithConstraints(
             Modifier.fillMaxWidth().height(SHELL_BAR_HEIGHT)
                 .shadow(18.dp, shape, ambientColor = c.accent.copy(alpha = 0.25f), spotColor = c.accent.copy(alpha = 0.25f))
@@ -145,7 +150,7 @@ private fun ShellBar() {
                 .background(Brush.verticalGradient(listOf(c.surface2.copy(alpha = 0.97f), c.surface1.copy(alpha = 0.97f))))
                 .border(1.dp, Brush.verticalGradient(listOf(c.accent.copy(alpha = 0.35f), c.border.copy(alpha = 0.25f))), shape),
         ) {
-            val tabW = maxWidth / 3
+            val tabW = maxWidth / 4
             val x by animateDpAsState(tabW * AppNav.tab, spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow), label = "shellPill")
             // the sliding light pill (Modifier.offset mirrors itself in RTL, like the Row)
             Box(Modifier.offset(x = x).width(tabW).fillMaxHeight().padding(6.dp)) {
@@ -164,6 +169,7 @@ private fun ShellBar() {
                 ShellTab(AppNav.TAB_CHAT, Lucide.MessagesSquare, R.string.shell_chat, chatBadge, pick)
                 ShellTab(AppNav.TAB_CODE, Lucide.CodeXml, R.string.shell_code, codeBadge, pick)
                 ShellTab(AppNav.TAB_PROJECTS, Lucide.FolderOpen, R.string.shell_projects, Badge.NONE, pick)
+                ShellTab(AppNav.TAB_COMPUTER, Lucide.Cpu, R.string.shell_computer, computerBadge, pick)
             }
         }
     }
@@ -192,7 +198,7 @@ private fun androidx.compose.foundation.layout.RowScope.ShellTab(tab: Int, icon:
             if (badge != Badge.NONE) BadgeDot(badge, Modifier.align(Alignment.TopEnd).offset(x = 5.dp, y = (-3).dp))
         }
         Spacer(Modifier.height(4.dp))
-        Text(name, style = Saqr.type.caption.copy(fontWeight = if (on) FontWeight.Bold else FontWeight.Medium), color = text, maxLines = 1)
+        Text(name, style = Saqr.type.caption.copy(fontWeight = if (on) FontWeight.Bold else FontWeight.Medium), color = text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 

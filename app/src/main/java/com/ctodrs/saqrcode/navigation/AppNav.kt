@@ -19,6 +19,7 @@ object AppNav {
     const val TAB_CHAT = 0
     const val TAB_CODE = 1
     const val TAB_PROJECTS = 2
+    const val TAB_COMPUTER = 3 // v0.1.98 «كمبيوتر صقر»
     var tab by mutableIntStateOf(TAB_CHAT)
 
     /** v0.1.96: a request waiting for a project's chat to open (hand-off from Saqr Chat or the showcase). */
