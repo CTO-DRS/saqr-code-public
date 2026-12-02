@@ -25,7 +25,7 @@ class V0192ScheduleTest {
         val t = ScheduledTask("a", "p", "x", ScheduledTask.Kind.DAILY, hour = 11, minute = 30)
         assertEquals(now + 90 * 60_000L, Schedules.nextFire(t, now, zone))
         val early = t.copy(hour = 9)
-        assertEquals(now + 23 * 3_600_000L, Schedules.nextFire(early, now, zone))
+        assertEquals(now + 23 * 3_600_000L + 30 * 60_000L, Schedules.nextFire(early, now, zone))
     }
 
     @Test fun `once fires one time and interval keeps its floor`() {

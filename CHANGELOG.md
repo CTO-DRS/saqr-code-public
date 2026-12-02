@@ -1,10 +1,13 @@
 # Changelog · سجل التغييرات
 
-## [0.1.92] — 2026-12-02 — Scheduled tasks · المهام المجدولة
+## [0.1.92] — 2026-12-02 — Scheduled tasks, real browser, finished documents · مهام مجدولة ومتصفح وملفات جاهزة
 
 - New agent tool `schedule_task`: the agent books a prompt to run later in the same project's chat — once (`when`: a local time or "in 2h"), daily (`daily_at`), or every N minutes (≥ 15). `action=list` and `action=cancel` manage them. At most 12 live tasks.
 - When a task fires, its prompt is sent like a user message (or queued behind a running turn); approval cards, the budget guard and desert mode apply as usual. Alarms are re-booked after reboot and on every app start.
 - New `ScheduleReceiver` (not exported). Tests: V0192ScheduleTest.
+- New agent tool `browser`: a real headless WebView the agent drives (open, read, click, type, scroll, back, close). Pages read as text plus numbered interactive elements. Private/local addresses stay blocked, password fields are refused, and desert mode turns it off. Tests: V0193BrowserTest.
+- New agent tool `make_document`: Markdown → a styled, self-contained HTML page or an A4 PDF printed on the phone (no network). Arabic documents read right-to-left automatically; existing files are kept unless `overwrite=true`. Tests: V0194DocumentTest.
+- متصفح حقيقي يتحكم فيه الوكيل، وأداة تصنع صفحة HTML أو ملف PDF جاهز من نص Markdown.
 - أداة جديدة للوكيل تجدول مهمة لاحقة أو يومية أو متكررة داخل نفس المشروع، وتعمل كأنك أرسلتها.
 
 ## [0.1.91] — 2026-12-02 — Safer pairing, smaller release · ربط آمن وإصدار أصغر

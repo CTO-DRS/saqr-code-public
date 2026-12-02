@@ -23,6 +23,8 @@ class SaqrApp : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        // v0.1.92: lets make_document draw a whole page (not just the visible part) into a PDF.
+        runCatching { android.webkit.WebView.enableSlowWholeDocumentDraw() }
         secure = SecureStore(this)
         settings = SettingsStore(this, secure)
         projects = ProjectRepository(this)

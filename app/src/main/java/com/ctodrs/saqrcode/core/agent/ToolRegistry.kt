@@ -74,6 +74,8 @@ object ToolRegistry {
         // conversation tools: they change no files, but they wait on the user / the plan pill
         Tools.PLAN to Meta(Risk.SAFE, false, 5, 0, ToolCategory.AGENT),
         Tools.ASK to Meta(Risk.SAFE, false, 0, 0, ToolCategory.AGENT),
+        Tools.BROWSER to Meta(Risk.MEDIUM, false, 60, 0, ToolCategory.WEB),
+        Tools.DOCUMENT to Meta(Risk.MEDIUM, false, 60, 0, ToolCategory.FILES),
         Tools.SCHEDULE to Meta(Risk.MEDIUM, false, 10, 0, ToolCategory.AGENT),
     )
 
