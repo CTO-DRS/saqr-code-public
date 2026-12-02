@@ -22,6 +22,17 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon testDebugUnitTest assembleDebug
+      - name: Release shrink check (R8)
+        run: ./gradlew --no-daemon :app:minifyReleaseWithR8
+      - name: Lint
+        if: success()
+        run: ./gradlew --no-daemon :app:lintDebug -Dlint.abortOnError=false || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lint
+          path: app/build/reports/lint-results-debug.*
+          if-no-files-found: ignore
       - name: Screenshots
         if: success()
         env:
