@@ -95,7 +95,7 @@ fun AgentStatusCard(task: TaskView?, run: RunInfo?, modifier: Modifier = Modifie
         Column {
             Row(Modifier.fillMaxWidth().heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(28.dp).clip(CircleShape).background(c.accentSoft), contentAlignment = Alignment.Center) {
-                    Text(name.take(1), style = Saqr.type.label, color = c.accentText)
+                    Text(name.removePrefix("ال").take(1), style = Saqr.type.label, color = c.accentText)
                 }
                 Spacer(Modifier.width(Sp.sm))
                 Column(Modifier.weight(1f)) {
