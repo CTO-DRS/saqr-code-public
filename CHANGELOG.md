@@ -1,5 +1,11 @@
 # Changelog · سجل التغييرات
 
+## [0.1.91] — 2026-12-02 — Safer pairing, smaller release · ربط آمن وإصدار أصغر
+
+- `saqr://pair` links now ask before connecting: a link from any page or app could otherwise swap this install's cloud account silently. Other exported entry points were reviewed and are guarded (OAuth checks its PKCE state; Shizuku provider, QS tile and boot receiver are permission- or action-gated).
+- Release builds run R8 shrinking (no obfuscation, app classes kept whole) to drop unused library code; the candidate CI runs `minifyReleaseWithR8` and an Android lint report on every push.
+- روابط الربط السحابي تطلب تأكيدك الآن، وإصدارات النشر تُقلَّص بـR8 دون تغيير الأسماء.
+
 ## [0.1.90] — 2026-12-02 — Chat refresh · شاشة محادثة أحدث
 
 - Welcome screen: an empty chat now opens on the falcon, a greeting and four starter cards (build, fix a bug, explain the code, write tests) that fill the composer.

@@ -1319,4 +1319,7 @@
     <string name="starter_tests_hint">Cover a function and run them</string>
     <string name="starter_tests_prompt">"Write tests for "</string>
     <string name="scroll_to_latest">Jump to the latest message</string>
+    <string name="pair_confirm_title">Connect the cloud computer?</string>
+    <string name="pair_confirm_body">This link connects this app to a cloud computer account. Only continue if you opened a pairing link you trust.</string>
+    <string name="pair_confirm_ok">Connect</string>
 </resources>
