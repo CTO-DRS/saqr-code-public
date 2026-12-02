@@ -174,12 +174,17 @@ object Tools {
                 .put("title", p("string", "Document title (shown as the heading)"))
                 .put("content", p("string", "The body in Markdown: headings, lists, tables, code blocks, links"))
                 .put("overwrite", p("boolean", "Replace the file if it exists (default false)")), listOf("path", "title", "content"))),
-        ToolSpec(APP, "Control Saqr Code itself for the user: action=get lists every setting you may change with its value, the screens and the projects; action=set changes one (key, value), e.g. theme=light, language=ar, editor_font_size=16, team_mode=true, or theme_pack = a JSON theme you design ({name, dark, bg, surface1, surface2, text1, text2, accent} as #RRGGBB, readable contrast); action=open shows a screen (accounts to connect GitHub or sign in, models for AI keys, appearance, settings, project:<name> …). Approvals, safety switches, API keys, tokens and billing are the user's: open their screen and tell them what to tap. Say what you changed.",
+        ToolSpec(APP, "Control Saqr Code itself for the user: action=get lists every setting you may change with its value, the screens and the projects; action=set changes one (key, value), e.g. theme=light, language=ar, editor_font_size=16, team_mode=true, or theme_pack = a JSON theme you design ({name, dark, bg, surface1, surface2, text1, text2, accent} as #RRGGBB, readable contrast); action=open shows a screen (accounts to connect GitHub or sign in, models for AI keys, appearance, cloud, settings, project:<name> …); action=open_url opens a link in the user's own browser; action=share opens the share sheet with text; action=copy puts text on the clipboard; action=system opens an Android page (notifications, battery, accessibility, app_info, wifi, developer); action=new_project creates a project (name, template, open=true to jump in). Guard rails such as confirm_risky_commands may be turned on, never off. Approvals, safety switches, API keys, tokens and billing are the user's: open their screen and tell them what to tap. Say what you changed.",
             schema(JSONObject()
-                .put("action", JSONObject().put("type", "string").put("enum", JSONArray(listOf("get", "set", "open"))))
+                .put("action", JSONObject().put("type", "string").put("enum", JSONArray(listOf("get", "set", "open", "open_url", "share", "copy", "system", "new_project"))))
+                .put("url", p("string", "open_url: http(s) link"))
+                .put("text", p("string", "share/copy: the text"))
+                .put("name", p("string", "new_project: project name"))
+                .put("template", p("string", "new_project: empty|web|python|node|compose|ime|lite_web"))
+                .put("open", p("boolean", "new_project: open it after creating"))
                 .put("key", p("string", "set: setting key from action=get"))
                 .put("value", p("string", "set: new value (true/false, a number, an option, or theme JSON)"))
-                .put("screen", p("string", "open: screen name from action=get, or project:<name>")), listOf("action"))),
+                .put("screen", p("string", "open: screen name from action=get, or project:<name>; system: Android page")), listOf("action"))),
         ToolSpec(SCHEDULE, "Schedule a prompt to run later in THIS project's chat, as if the user sent it: once (when = 'YYYY-MM-DD HH:MM' local, or 'in 30m' / 'in 2h'), every day (daily_at = 'HH:MM'), or every N minutes (every_minutes >= 15). Use only when the user asks for something later or recurring (a nightly test run, a morning dependency check, a reminder). Write the prompt so it stands alone. Also: action=list shows this project's tasks, action=cancel with id stops one.",
             schema(JSONObject()
                 .put("action", JSONObject().put("type", "string").put("enum", JSONArray(listOf("create", "list", "cancel"))).put("description", "Default create"))

@@ -19,13 +19,25 @@ object AppControl {
         /** Navigates the app; false when the screen does not exist. */
         fun open(screen: String): Boolean
         fun projects(): List<String>
+        /** v0.1.95: opens a link in the user's own browser app. */
+        fun openUrl(url: String): Boolean = false
+        /** v0.1.95: Android share sheet (the user picks where it goes). */
+        fun share(text: String): Boolean = false
+        fun copy(text: String): Boolean = false
+        /** v0.1.95: an Android system page from [SYSTEM_PAGES]. */
+        fun openSystem(page: String): Boolean = false
+        /** v0.1.95: creates a project; the name it was saved under, or the error. */
+        fun createProject(name: String, template: String): Result<String> = Result.failure(UnsupportedOperationException("not available"))
+        /** v0.1.95: app version, device and engine status, one line each. */
+        fun info(): String = ""
     }
 
     private val COLORS = listOf("bg", "surface1", "surface2", "text1", "text2", "accent")
 
     enum class Kind { BOOL, INT, ENUM, TEXT, THEME_PACK }
 
-    data class Setting(val key: String, val kind: Kind, val help: String, val values: List<String> = emptyList(), val min: Int = 0, val max: Int = 0)
+    data class Setting(val key: String, val kind: Kind, val help: String, val values: List<String> = emptyList(), val min: Int = 0, val max: Int = 0,
+        /** v0.1.95: a guard rail the agent may switch ON but never OFF. */ val tightenOnly: Boolean = false)
 
     val SETTINGS: List<Setting> = listOf(
         Setting("theme", Kind.ENUM, "app theme", listOf("dark", "light", "system", "oled", "dynamic")),
@@ -47,14 +59,31 @@ object AppControl {
         Setting("session_summary", Kind.BOOL, "keep a running session summary"),
         Setting("skills_enabled", Kind.BOOL, "use installed skills"),
         Setting("desert", Kind.ENUM, "offline/data-saving mode", listOf("off", "auto", "always")),
+        // v0.1.95: cloud, memory, review and quality switches
+        Setting("cloud_enabled", Kind.BOOL, "cloud workspace (cloud_run/cloud_test/cloud_desktop); needs the user's cloud token"),
+        Setting("smart_router", Kind.BOOL, "pick the model per step automatically"),
+        Setting("agent_mode", Kind.ENUM, "single agent or reviewer pair", listOf("single", "review")),
+        Setting("review_auto_tests", Kind.BOOL, "reviewer runs tests automatically"),
+        Setting("retry_llm", Kind.BOOL, "retry failed model calls"),
+        Setting("task_journal", Kind.BOOL, "keep a task journal"),
+        Setting("memory_relevance", Kind.BOOL, "attach only relevant memories"),
+        Setting("memory_lessons", Kind.BOOL, "learn lessons from finished tasks"),
+        Setting("auto_attach_skills", Kind.BOOL, "attach matching skills automatically"),
+        Setting("team_cost_estimate", Kind.BOOL, "estimate cost before a team run"),
+        Setting("keep_last_apk", Kind.BOOL, "keep the last built APK"),
+        Setting("verify_before_done", Kind.BOOL, "verify work before finishing (you may only turn it on)", tightenOnly = true),
+        Setting("smart_loop_guard", Kind.BOOL, "stop runaway loops (you may only turn it on)", tightenOnly = true),
+        Setting("confirm_risky_commands", Kind.BOOL, "ask before risky commands (you may only turn it on)", tightenOnly = true),
+        Setting("untrusted_marking", Kind.BOOL, "mark web/tool text as untrusted (you may only turn it on)", tightenOnly = true),
+        Setting("audit_log", Kind.BOOL, "keep an audit log (you may only turn it on)", tightenOnly = true),
         Setting("git_name", Kind.TEXT, "commit author name"),
         Setting("git_email", Kind.TEXT, "commit author email"),
     )
 
     /** Settings only the user may change (the agent must never loosen its own guard rails or touch money/keys). */
     val USER_ONLY = setOf(
-        "approve_all", "approval_mode", "confirm_risky_commands", "untrusted_marking", "audit_log", "max_steps", "max_minutes",
-        "global_memory", "api_key", "api_keys", "provider_keys", "github_token", "cloud", "cloud_token", "billing", "payment",
+        "approve_all", "approval_mode", "max_steps", "max_minutes", "max_cost", "spend_cap", "budget", "cloud_proxy", "cloud_daily_minutes",
+        "global_memory", "api_key", "api_keys", "provider_keys", "github_token", "cloud_token", "billing", "payment",
         "active_provider", "release_keystore",
     )
 
@@ -78,7 +107,19 @@ object AppControl {
         "about" to "about and guide",
     )
 
+    val SYSTEM_PAGES: Map<String, String> = linkedMapOf(
+        "notifications" to "this app's notification settings",
+        "battery" to "battery optimization (let runs keep going in the background)",
+        "accessibility" to "accessibility services (needed for phone_do)",
+        "app_info" to "this app's Android info page (permissions, storage)",
+        "wifi" to "Wi-Fi settings",
+        "developer" to "Android developer options",
+    )
+
+    val TEMPLATES = listOf("empty", "web", "python", "node", "compose", "ime", "lite_web")
+
     fun describeAll(t: Target): String = buildString {
+        t.info().takeIf { it.isNotBlank() }?.let { append(it).append("\n\n") }
         append("Settings you can change (key = current value · what it is):\n")
         for (s in SETTINGS) {
             val v = if (s.kind == Kind.THEME_PACK) (if (t.get("theme") == "custom") "applied" else "none") else t.get(s.key) ?: "?"
@@ -92,6 +133,8 @@ object AppControl {
         }
         append("\nScreens you can open: ").append(SCREENS.keys.joinToString(", ")).append(", project:<name>\n")
         append("Projects: ").append(t.projects().take(30).joinToString(", ").ifEmpty { "(none)" }).append('\n')
+        append("System pages (action=system): ").append(SYSTEM_PAGES.keys.joinToString(", ")).append('\n')
+        append("Other actions: open_url (user's browser), share, copy, new_project (name, template: ").append(TEMPLATES.joinToString("|")).append(")\n")
         append("Only the user changes approvals, safety switches, API keys, cloud tokens and billing (open their screen instead).")
     }
 
@@ -130,6 +173,7 @@ object AppControl {
             when {
                 key in USER_ONLY || USER_ONLY.any { key.contains(it) } -> "Refused: only the user changes '$key'. Offer to open its screen with action=open."
                 s == null -> "Error: unknown setting '$key'. Call action=get to see what can be changed."
+                s.tightenOnly && validate(s, raw).getOrNull() == "false" -> "Refused: '$key' is a guard rail; you may turn it on, only the user turns it off."
                 else -> validate(s, raw).fold(
                     { v -> t.set(key, v); "Done: $key = " + (if (s.kind == Kind.THEME_PACK) "custom pack applied" else v) + "." },
                     { e -> "Error: " + e.message },
@@ -145,6 +189,43 @@ object AppControl {
                 else -> "Error: unknown screen '$screen'. Screens: " + SCREENS.keys.joinToString(", ") + ", project:<name>."
             }
         }
-        else -> "Error: action must be get, set or open."
+        "open_url" -> {
+            val url = a.optString("url").trim()
+            when {
+                !Regex("^https?://[^\\s]+$", RegexOption.IGNORE_CASE).matches(url) || url.length > 2000 -> "Error: open_url takes one http(s) link."
+                t.openUrl(url) -> "Opened $url in the user's browser."
+                else -> "Error: no browser app could open the link."
+            }
+        }
+        "share" -> {
+            val text = a.optString("text").trim()
+            if (text.isEmpty() || text.length > 20_000) "Error: share takes text (up to 20,000 characters)."
+            else if (t.share(text)) "Share sheet shown; the user picks where it goes." else "Error: sharing is not available."
+        }
+        "copy" -> {
+            val text = a.optString("text")
+            if (text.isEmpty() || text.length > 100_000) "Error: copy takes text." else if (t.copy(text)) "Copied to the clipboard." else "Error: clipboard not available."
+        }
+        "system" -> {
+            val page = a.optString("screen").ifBlank { a.optString("page") }.trim().lowercase()
+            when {
+                page !in SYSTEM_PAGES -> "Error: unknown system page '$page'. Pages: " + SYSTEM_PAGES.keys.joinToString(", ") + "."
+                t.openSystem(page) -> "Opened Android $page settings (${SYSTEM_PAGES[page]}). Tell the user what to switch."
+                else -> "Error: this phone has no $page page."
+            }
+        }
+        "new_project" -> {
+            val name = a.optString("name").trim()
+            val template = a.optString("template", "empty").trim().lowercase().ifBlank { "empty" }
+            when {
+                name.isEmpty() || name.length > 60 -> "Error: new_project takes a name (up to 60 characters)."
+                template !in TEMPLATES -> "Error: template must be one of " + TEMPLATES.joinToString(", ") + "."
+                else -> t.createProject(name, template).fold(
+                    { saved -> "Created project '$saved' ($template)." + if (a.optBoolean("open", false) && t.open("project:$saved")) " Opened it." else "" },
+                    { e -> "Error: " + (e.message ?: "could not create the project") },
+                )
+            }
+        }
+        else -> "Error: action must be get, set, open, open_url, share, copy, system or new_project."
     }
 }

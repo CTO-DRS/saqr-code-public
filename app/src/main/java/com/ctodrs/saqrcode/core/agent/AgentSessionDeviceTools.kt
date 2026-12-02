@@ -14,7 +14,7 @@ internal fun AgentSession.cloudSecrets(): Map<String, String> = runCatching { co
 /** v0.1.65: cloud_run / cloud_test / cloud_sync. Off by default; the first use in a chat needs the user's OK. */
 internal suspend fun AgentSession.runCloud(name: String, a: JSONObject): String {
     DesertMode.cloudTool(name)?.let { f -> if (DesertState.active) return DesertMode.toolMessage(f) }
-    if (!settings.cloudEnabled) return "Error: the cloud workspace is off. Tell the user it can be turned on in Settings, and continue with run_command and run_tests on the phone."
+    if (!settings.cloudEnabled) return "Error: the cloud workspace is off. You can turn it on with app_control (set cloud_enabled=true) if the user wants the cloud; otherwise continue with run_command and run_tests on the phone."
     val limits = com.ctodrs.saqrcode.services.cloud.CloudLimits(dailyMinutes = settings.cloudDailyMinutes)
     val ws = cloud ?: run {
         com.ctodrs.saqrcode.services.cloud.CloudProviders.token = settings.cloudToken
