@@ -1,6 +1,26 @@
 package com.ctodrs.saqrcode.features.home.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -32,7 +52,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -83,35 +102,92 @@ fun MainShell(
     }
 }
 
+/**
+ * v0.1.97 · The floating three-room bar: a glass capsule with a spring-sliding light pill under the
+ * chosen room, a bouncing icon, a light haptic tick, and live badges (a pulsing dot on «صقر كود» while
+ * a project's agent works, amber when one waits for you; a dot on «صقر شات» when the chat waits).
+ */
 @Composable
 private fun ShellBar() {
     val c = Saqr.colors
-    Row(
-        Modifier.fillMaxWidth().background(c.surface1).border(1.dp, c.border.copy(alpha = 0.5f)).navigationBarsPadding()
-            .height(64.dp).padding(horizontal = Sp.sm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceEvenly,
+    val runs by com.ctodrs.saqrcode.service.AgentRuntime.state.collectAsState()
+    val codeRuns = runs.filter { it.project != ChatSpace.NAME }
+    val codeBadge = when {
+        codeRuns.any { it.waiting } -> Badge.WAITING
+        codeRuns.isNotEmpty() -> Badge.WORKING
+        else -> Badge.NONE
+    }
+    val chatBadge = runs.firstOrNull { it.project == ChatSpace.NAME }?.let { if (it.waiting) Badge.WAITING else Badge.NONE } ?: Badge.NONE
+    val haptics = com.ctodrs.saqrcode.designsystem.theme.rememberSaqrHaptics()
+    val shape = RoundedCornerShape(28.dp)
+    Box(Modifier.fillMaxWidth().background(c.bg).navigationBarsPadding().padding(start = Sp.lg, end = Sp.lg, top = Sp.xs, bottom = Sp.sm)) {
+        BoxWithConstraints(
+            Modifier.fillMaxWidth().height(66.dp)
+                .shadow(18.dp, shape, ambientColor = c.accent.copy(alpha = 0.25f), spotColor = c.accent.copy(alpha = 0.25f))
+                .clip(shape)
+                .background(Brush.verticalGradient(listOf(c.surface2.copy(alpha = 0.97f), c.surface1.copy(alpha = 0.97f))))
+                .border(1.dp, Brush.verticalGradient(listOf(c.accent.copy(alpha = 0.35f), c.border.copy(alpha = 0.25f))), shape),
+        ) {
+            val tabW = maxWidth / 3
+            val x by animateDpAsState(tabW * AppNav.tab, spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow), label = "shellPill")
+            // the sliding light pill (Modifier.offset mirrors itself in RTL, like the Row)
+            Box(Modifier.offset(x = x).width(tabW).fillMaxHeight().padding(6.dp)) {
+                Box(
+                    Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp))
+                        .background(Brush.verticalGradient(listOf(c.accent.copy(alpha = 0.22f), c.accentSoft)))
+                        .border(1.dp, c.accent.copy(alpha = 0.30f), RoundedCornerShape(22.dp)),
+                )
+                Box(Modifier.align(Alignment.TopCenter).width(22.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(c.accent))
+            }
+            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                val pick: (Int) -> Unit = { t ->
+                    haptics.perform(if (t == AppNav.tab) com.ctodrs.saqrcode.designsystem.theme.HapticKind.POP else com.ctodrs.saqrcode.designsystem.theme.HapticKind.TICK)
+                    AppNav.tab = t
+                }
+                ShellTab(AppNav.TAB_CHAT, Lucide.MessagesSquare, R.string.shell_chat, chatBadge, pick)
+                ShellTab(AppNav.TAB_CODE, Lucide.CodeXml, R.string.shell_code, codeBadge, pick)
+                ShellTab(AppNav.TAB_PROJECTS, Lucide.FolderOpen, R.string.shell_projects, Badge.NONE, pick)
+            }
+        }
+    }
+}
+
+private enum class Badge { NONE, WORKING, WAITING }
+
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.ShellTab(tab: Int, icon: ImageVector, label: Int, badge: Badge, onPick: (Int) -> Unit) {
+    val c = Saqr.colors
+    val on = AppNav.tab == tab
+    val scale by animateFloatAsState(if (on) 1.14f else 1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium), label = "tabIcon")
+    val lift by animateDpAsState(if (on) (-1).dp else 1.dp, spring(dampingRatio = 0.6f), label = "tabLift")
+    val tint by animateColorAsState(if (on) c.accentText else c.text3, label = "tabTint")
+    val text by animateColorAsState(if (on) c.text1 else c.text3, label = "tabText")
+    val name = stringResource(label)
+    Column(
+        Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(22.dp))
+            .pressable(role = Role.Tab, onClickLabel = name, onClick = { onPick(tab) })
+            .semantics { selected = on },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
-        ShellTab(AppNav.TAB_CHAT, Lucide.MessagesSquare, R.string.shell_chat)
-        ShellTab(AppNav.TAB_CODE, Lucide.CodeXml, R.string.shell_code)
-        ShellTab(AppNav.TAB_PROJECTS, Lucide.FolderOpen, R.string.shell_projects)
+        Box(Modifier.offset(y = lift)) {
+            SIcon(icon, size = 22.dp, tint = tint, modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale })
+            if (badge != Badge.NONE) BadgeDot(badge, Modifier.align(Alignment.TopEnd).offset(x = 5.dp, y = (-3).dp))
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(name, style = Saqr.type.caption.copy(fontWeight = if (on) FontWeight.Bold else FontWeight.Medium), color = text, maxLines = 1)
     }
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.ShellTab(tab: Int, icon: ImageVector, label: Int) {
+private fun BadgeDot(badge: Badge, modifier: Modifier) {
     val c = Saqr.colors
-    val on = AppNav.tab == tab
-    Column(
-        Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).pressable(onClick = { AppNav.tab = tab })
-            .semantics { role = Role.Tab; selected = on }.padding(vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(Modifier.clip(RoundedCornerShape(14.dp)).background(if (on) c.accentSoft else c.surface1).padding(horizontal = 18.dp, vertical = 4.dp)) {
-            SIcon(icon, size = 20.dp, tint = if (on) c.accentText else c.text3)
-        }
-        Spacer(Modifier.height(2.dp))
-        Text(stringResource(label), style = Saqr.type.caption.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal),
-            color = if (on) c.text1 else c.text3, maxLines = 1)
+    val color = if (badge == Badge.WAITING) c.warning else c.success
+    val pulse = rememberInfiniteTransition(label = "badge")
+    val halo by pulse.animateFloat(1f, 2.2f, infiniteRepeatable(tween(1100), RepeatMode.Restart), label = "halo")
+    val fade by pulse.animateFloat(0.55f, 0f, infiniteRepeatable(tween(1100), RepeatMode.Restart), label = "fade")
+    Box(modifier.size(9.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(9.dp).graphicsLayer { scaleX = halo; scaleY = halo; alpha = fade }.clip(CircleShape).background(color))
+        Box(Modifier.size(9.dp).clip(CircleShape).background(color).border(1.5.dp, c.surface1, CircleShape))
     }
 }

@@ -1,5 +1,11 @@
 # Changelog · سجل التغييرات
 
+## [0.1.97] — 2026-12-02 — The floating bar · الشريط العائم
+
+- The bottom bar is now a floating glass capsule: a spring-sliding light pill under the chosen room (RTL-aware), bouncing icons, animated colours, a haptic tick (a pop when re-tapping), and a soft accent shadow.
+- Live badges: a pulsing green dot on «صقر كود» while a project's agent works, amber when one waits for you; amber on «صقر شات» when the chat waits for your approval.
+- Tabs are real tabs for TalkBack (Role.Tab + selected).
+
 ## [0.1.96] — 2026-12-02 — Saqr Chat runs the app · صقر شات يقود التطبيق
 
 - The app opens on a three-room shell: «صقر شات» (the conversation that runs the app), «صقر كود» (projects, templates, building) and «مشاريع الصقر» (showcase of finished work with «اطلب تعديل»).
