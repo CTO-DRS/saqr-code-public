@@ -1319,4 +1319,7 @@
     <string name="starter_tests_hint">غطِّ دالة وشغّل الاختبارات</string>
     <string name="starter_tests_prompt">"اكتب اختبارات لـ "</string>
     <string name="scroll_to_latest">انتقل إلى آخر رسالة</string>
+    <string name="pair_confirm_title">ربط الحاسوب السحابي؟</string>
+    <string name="pair_confirm_body">هذا الرابط يربط التطبيق بحساب حاسوب سحابي. تابع فقط إن فتحت رابط ربط تثق به.</string>
+    <string name="pair_confirm_ok">ربط</string>
 </resources>
