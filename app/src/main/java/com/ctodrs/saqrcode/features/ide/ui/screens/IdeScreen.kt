@@ -90,6 +90,7 @@ import com.ctodrs.saqrcode.features.ide.ui.sections.rememberIdeVoice
 import com.ctodrs.saqrcode.features.ide.presentation.paneSettingsKey
 import com.ctodrs.saqrcode.features.ide.ui.bars.IdeFrame
 import com.ctodrs.saqrcode.features.ide.ui.bars.IdeTopBar
+import com.ctodrs.saqrcode.features.ide.ui.bars.ChatModeTopBar
 import com.ctodrs.saqrcode.features.ide.ui.bars.PaneTitle
 import com.ctodrs.saqrcode.features.ide.ui.components.ChatOverflow
 import com.ctodrs.saqrcode.features.ide.ui.components.IdeDrawer
