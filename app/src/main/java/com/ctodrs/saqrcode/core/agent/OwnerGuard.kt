@@ -76,6 +76,7 @@ object OwnerGuard {
         if (!isSaqrSource(projectDir) || isOwner(githubUser)) null else checkCommandPure(command)
 
     fun checkCommandPure(command: String): String? {
+        if (Regex("git\\s+push\\s+.*(--force|-f\\b)").containsMatchIn(command)) return refusal("force-pushing rewrites the original history")
         if (!WRITE_VERBS.containsMatchIn(command)) return null
         val hits = listOf("LICENSE", "LICENCE", "NOTICE", "COPYING", "RELEASE_KEYS", "release/", "build.gradle", "settings.gradle", "payments/", "OwnerGuard", ".jks", ".keystore")
             .filter { command.contains(it, ignoreCase = true) }
