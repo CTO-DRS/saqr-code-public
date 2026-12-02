@@ -1,5 +1,12 @@
 # Changelog · سجل التغييرات
 
+## [0.1.94] — 2026-12-02 — The agent runs the app · الوكيل يتحكم بالتطبيق
+
+- New agent tool `app_control`: `get` lists the settings the agent may change, the screens and the projects; `set` changes one (theme, a custom theme pack it designs, language, editor/terminal font, voice, daily digest, team mode, Falcon router, auto-compact, plan-first, learning mode, desert mode, git identity …); `open` shows any screen (Accounts for GitHub sign-in, models/keys, appearance, a project …).
+- Guard rails stay with the user: approvals, risky-command confirmation, API keys, tokens, provider choice and billing are refused, and the agent opens their screen instead.
+- `AppNav` carries navigation requests into `SaqrNavHost`. Tests: V0194AppControlTest.
+- الوكيل يغيّر السمة واللغة والإعدادات ويفتح أي شاشة (مثل ربط GitHub) بنفسه، والمفاتيح والموافقات تبقى بيدك.
+
 ## [0.1.93] — 2026-12-02 — Schedules you can see · المهام المجدولة ظاهرة
 
 - `/schedules` (`/مجدولة`, `/جدولة`): lists this project's scheduled tasks and how to cancel one.

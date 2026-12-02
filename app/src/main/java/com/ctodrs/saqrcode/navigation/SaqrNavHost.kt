@@ -10,6 +10,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -90,6 +91,21 @@ fun SaqrNavHost(
                 }
             }
             onOpenRequestHandled()
+        }
+    }
+    // v0.1.94: the agent's app_control tool asks for a screen; consume and clear each request.
+    val navRequest by AppNav.requests.collectAsState()
+    LaunchedEffect(navRequest) {
+        val r = navRequest ?: return@LaunchedEffect
+        AppNav.requests.value = null
+        if (!settings.onboarded) settings.onboarded = true
+        when {
+            r == Routes.HOME -> screen = Routes.HOME
+            r == Routes.SETTINGS -> { if (screen != Routes.SETTINGS) returnTo = screen; screen = Routes.SETTINGS }
+            r == Routes.ACCOUNTS -> openAccounts(screen)
+            r == Routes.PAYWALL -> openPaywall(screen)
+            Routes.isProject(r) -> Workspace.get(Routes.projectName(r))?.let { ws -> ws.tab = Pane.AGENT; screen = r }
+            else -> openSettingsPage(r)
         }
     }
     BackHandler(enabled = screen != Routes.HOME && screen != Routes.ONBOARDING) {

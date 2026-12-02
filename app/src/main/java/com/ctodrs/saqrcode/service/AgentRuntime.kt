@@ -58,6 +58,8 @@ object AgentRuntime : RunHooks {
     // v0.1.92 scheduled tasks
     override val schedules: com.ctodrs.saqrcode.core.agent.ScheduleStore get() = ScheduleReceiver.store(app)
     override suspend fun browse(args: org.json.JSONObject): String = com.ctodrs.saqrcode.services.web.AgentBrowser.act(app, args)
+    private val appControl by lazy { AppControlTarget(app) }
+    override val appTarget: com.ctodrs.saqrcode.core.agent.AppControl.Target get() = appControl
     override suspend fun printPdf(html: String, out: java.io.File): String = com.ctodrs.saqrcode.services.web.DocumentMaker.pdf(app, html, out)
     override fun armSchedule(task: com.ctodrs.saqrcode.core.agent.ScheduledTask) = ScheduleReceiver.arm(app, task)
 
