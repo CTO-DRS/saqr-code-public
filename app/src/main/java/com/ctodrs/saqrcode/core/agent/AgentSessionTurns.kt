@@ -22,6 +22,7 @@ internal fun AgentSession.startTurn(resume: Boolean = false) {
     step = 0
     beginTask(resume)
     hooks.onTurnStart(projectName)
+    task?.let { hooks.onTask(projectName, it.id, it.goal, resume && it.startedAt < runStartedAt) } // SAQR AI phase 1
     saveNow(blocking = true) // "active" is on disk before any network call
     var outcome = RunOutcome(RunOutcome.Kind.DONE)
     job = scope.launch {
