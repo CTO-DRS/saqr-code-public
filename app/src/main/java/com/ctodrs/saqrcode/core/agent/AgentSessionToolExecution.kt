@@ -55,8 +55,22 @@ internal fun AgentSession.readLocal(name: String, a: JSONObject): String = when 
  * `confirmRiskyCommands` is on. Only the user's tap completes that card — the model has
  * no tool that can approve anything.
  */
+/** v0.1.96: app_control with an approval card for anything that changes the app or leaves it. */
+internal suspend fun AgentSession.appControlGated(a: JSONObject): String {
+    val target = hooks.appTarget ?: return "Error: app control is not available here."
+    if (AppControl.needsApproval(a)) {
+        val ar = java.util.Locale.getDefault().language == "ar"
+        val desc = AppControl.describe(a, ar)
+        val card = ChatItem.Approval(emptyList(), action = desc, actionKind = ChatItem.Approval.ActionKind.APP)
+        items += card
+        if (!awaitApproval(card, RunWait.Kind.COMMAND, desc)) return "The user REJECTED this app change. Nothing was changed; do not retry it. Ask what they would like instead."
+    }
+    return withContext(Dispatchers.IO) { AppControl.handle(a, target) }
+}
+
 internal suspend fun AgentSession.runCommandGated(a: JSONObject): Pair<String, AuditEntry.Decision> {
     val cmd = a.optString("command")
+    OwnerGuard.checkCommand(projectDir, cmd, settings.githubUser)?.let { return it to AuditEntry.Decision.BLOCKED }
     if (settings.confirmRiskyCommands) {
         val risk = CommandPolicy.assess(cmd)
         if (risk.needsApproval) {

@@ -76,7 +76,7 @@ object ToolRegistry {
         Tools.ASK to Meta(Risk.SAFE, false, 0, 0, ToolCategory.AGENT),
         Tools.BROWSER to Meta(Risk.MEDIUM, false, 60, 0, ToolCategory.WEB),
         Tools.DOCUMENT to Meta(Risk.MEDIUM, false, 60, 0, ToolCategory.FILES),
-        Tools.APP to Meta(Risk.MEDIUM, false, 10, 0, ToolCategory.AGENT),
+        Tools.APP to Meta(Risk.MEDIUM, false, 600, 0, ToolCategory.AGENT),
         Tools.SCHEDULE to Meta(Risk.MEDIUM, false, 10, 0, ToolCategory.AGENT),
     )
 

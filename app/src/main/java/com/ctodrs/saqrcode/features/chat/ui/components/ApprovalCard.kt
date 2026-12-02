@@ -52,6 +52,7 @@ internal fun ApprovalCard(item: ChatItem.Approval, onDecide: (ChatItem.Approval,
                         ChatItem.Approval.ActionKind.COMMIT -> R.string.commit_review_title to R.string.commit_review_sub
                         ChatItem.Approval.ActionKind.COMMAND -> R.string.command_review_title to R.string.command_review_sub // v0.15
                         ChatItem.Approval.ActionKind.PUSH -> R.string.push_review_title to R.string.push_review_sub
+                        ChatItem.Approval.ActionKind.APP -> R.string.app_review_title to R.string.app_review_sub // v0.1.96
                     }
                     Text(stringResource(title), style = Saqr.type.title3, color = c.text1)
                     Text(stringResource(sub), style = Saqr.type.caption, color = c.text2)
@@ -84,6 +85,7 @@ internal fun ActionDecisionRow(item: ChatItem.Approval) {
             ChatItem.Approval.ActionKind.COMMIT -> Lucide.GitCommitHorizontal
             ChatItem.Approval.ActionKind.COMMAND -> Lucide.SquareTerminal
             ChatItem.Approval.ActionKind.PUSH -> Lucide.ArrowUpFromLine
+            ChatItem.Approval.ActionKind.APP -> Lucide.Settings
         }
         SIcon(if (ok) icon else Lucide.X, size = 16.dp, tint = if (ok) c.success else c.danger)
         Spacer(Modifier.width(Sp.sm))

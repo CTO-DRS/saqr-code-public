@@ -15,11 +15,13 @@ import com.ctodrs.saqrcode.shared.settings.SettingsKeys
 
 /** v0.1.94 · The app side of [AppControl]: real settings, the app language and [AppNav]. Same storage keys as Settings. */
 class AppControlTarget(private val app: SaqrApp) : AppControl.Target {
+    companion object { const val SOURCE_PROJECT = "saqr-code-src" }
     private val s get() = app.settings
     private val main = Handler(Looper.getMainLooper())
 
     override fun get(key: String): String? = when (key) {
         "theme" -> s.themeMode
+        "app_icon" -> AppIcons.current(app)
         "language" -> AppCompatDelegate.getApplicationLocales()[0]?.language ?: "system"
         "editor_font_size" -> s.editorFontSize.toString()
         "editor_wrap" -> s.editorWrap.toString()
@@ -62,6 +64,7 @@ class AppControlTarget(private val app: SaqrApp) : AppControl.Target {
         val b = value == "true"
         when (key) {
             "theme" -> s.themeMode = value
+            "app_icon" -> AppIcons.set(app, value)
             "theme_pack" -> ThemePack.fromJson(value)?.let { s.customThemeJson = it.toJson(); s.themeMode = "custom" }
             "language" -> main.post {
                 AppCompatDelegate.setApplicationLocales(if (value == "system") LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(value))
@@ -107,6 +110,9 @@ class AppControlTarget(private val app: SaqrApp) : AppControl.Target {
     override fun open(screen: String): Boolean {
         val route = when (screen) {
             "home" -> Routes.HOME
+            "chat" -> "tab:chat"
+            "code" -> "tab:code"
+            "projects" -> "tab:projects"
             "settings" -> Routes.SETTINGS
             "accounts" -> Routes.ACCOUNTS
             "billing" -> SettingsKeys.BILLING
@@ -168,6 +174,36 @@ class AppControlTarget(private val app: SaqrApp) : AppControl.Target {
         val t = com.ctodrs.saqrcode.data.Template.entries.firstOrNull { it.name.equals(template, ignoreCase = true) }
             ?: return Result.failure(IllegalArgumentException("unknown template $template"))
         return app.projects.create(name, t).map { it.name }
+    }
+
+    override fun handoff(project: String, request: String): Boolean {
+        if (app.projects.get(project) == null) return false
+        AppNav.queuePrompt(project, request)
+        AppNav.go(Routes.project(project))
+        return true
+    }
+
+    override fun improveApp(request: String): String {
+        val owner = com.ctodrs.saqrcode.core.agent.OwnerGuard.isOwner(s.githubUser)
+        if (!owner) {
+            val url = com.ctodrs.saqrcode.core.agent.OwnerGuard.proposalUrl(
+                "اقتراح تطوير: " + request.lineSequence().first().take(80),
+                request + "\n\n— أُرسل من صقر شات · Saqr Code " + com.ctodrs.saqrcode.BuildConfig.VERSION_NAME,
+            )
+            return if (openUrl(url)) "Saqr Code belongs to its original developer, so this is sent as a proposal: a prefilled request on the original " +
+                "repository opened in the user's browser. Tell the user to review it and tap Submit (a GitHub account is needed)."
+            else "Error: could not open the proposal page."
+        }
+        val name = SOURCE_PROJECT
+        if (app.projects.get(name) == null) {
+            val dir = java.io.File(app.projects.root, name)
+            val git = com.ctodrs.saqrcode.services.git.GitService(app.filesDir, s.accounts)
+            val r = runCatching { git.clone("https://github.com/" + com.ctodrs.saqrcode.core.agent.OwnerGuard.OWNER + "/saqr-code.git", dir) }
+            if (r.isFailure) { dir.deleteRecursively(); return "Error: could not fetch the Saqr source (" + (r.exceptionOrNull()?.message ?: "clone failed") + "). Ask the owner to connect GitHub in accounts." }
+        }
+        handoff(name, "طوّر صقر كود نفسه (مشروع المصدر):\n" + request +
+            "\n\nاتبع ADR-0002: ادفع التغيير كفرع مرشّح وانتظر نجاح CI قبل الدمج، وارفع versionCode.")
+        return "The owner's Saqr source is open in Saqr Code as '$name' and the request is running there (candidate branch, CI builds the APK)."
     }
 
     override fun info(): String = buildString {

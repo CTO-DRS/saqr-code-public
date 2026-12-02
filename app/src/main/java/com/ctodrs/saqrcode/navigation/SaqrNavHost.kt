@@ -31,6 +31,7 @@ import com.ctodrs.saqrcode.features.chat.ui.settings.screens.VoiceSettingsScreen
 import com.ctodrs.saqrcode.features.editor.ui.settings.screens.EditorSettingsScreen
 import com.ctodrs.saqrcode.features.git.ui.settings.screens.GitSettingsScreen
 import com.ctodrs.saqrcode.features.home.ui.screens.HomeScreen
+import com.ctodrs.saqrcode.features.home.ui.screens.MainShell
 import com.ctodrs.saqrcode.features.ide.presentation.Pane
 import com.ctodrs.saqrcode.features.ide.presentation.Workspace
 import com.ctodrs.saqrcode.features.ide.ui.screens.IdeScreen
@@ -101,6 +102,10 @@ fun SaqrNavHost(
         if (!settings.onboarded) settings.onboarded = true
         when {
             r == Routes.HOME -> screen = Routes.HOME
+            r.startsWith("tab:") -> {
+                AppNav.tab = when (r.removePrefix("tab:")) { "code" -> AppNav.TAB_CODE; "projects" -> AppNav.TAB_PROJECTS; else -> AppNav.TAB_CHAT }
+                screen = Routes.HOME
+            }
             r == Routes.SETTINGS -> { if (screen != Routes.SETTINGS) returnTo = screen; screen = Routes.SETTINGS }
             r == Routes.ACCOUNTS -> openAccounts(screen)
             r == Routes.PAYWALL -> openPaywall(screen)
@@ -145,11 +150,14 @@ fun SaqrNavHost(
                 onPaywall = { openPaywall(s) },
                 onFeatureSettings = { openSettingsPage(it) },
             )
-            else -> Capped { HomeScreen(
-                onOpen = { screen = Routes.project(it) },
+            // v0.1.96: home is the three-room shell (Saqr Chat · Saqr Code · Saqr Projects)
+            else -> MainShell(
+                onOpenProject = { screen = Routes.project(it) },
                 onSettings = { returnTo = Routes.HOME; screen = Routes.SETTINGS },
                 onPaywall = { openPaywall(Routes.HOME) },
-            ) }
+                onAccounts = { openAccounts(Routes.HOME) },
+                onFeatureSettings = { openSettingsPage(it) },
+            )
         }
     }
 }

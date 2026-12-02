@@ -1,5 +1,15 @@
 # Changelog · سجل التغييرات
 
+## [0.1.96] — 2026-12-02 — Saqr Chat runs the app · صقر شات يقود التطبيق
+
+- The app opens on a three-room shell: «صقر شات» (the conversation that runs the app), «صقر كود» (projects, templates, building) and «مشاريع الصقر» (showcase of finished work with «اطلب تعديل»).
+- Saqr Chat lives in a hidden workspace (`.saqr-chat`) with its own AGENTS.md; it hands coding work to Saqr Code projects (`app_control` handoff) and asks the user's tap before any app change (new approval kind APP).
+- Switchable launcher icons (classic, light, desert, night, emerald) via activity-aliases; `app_control` key `app_icon`.
+- «طوّر صقر» (`improve_app`): the owner account opens the Saqr source as a project and works through candidate + CI; anyone else sends a prefilled proposal to the original repository.
+- Ownership guard (`OwnerGuard`): inside Saqr's own source, non-owners cannot write, move or delete license, notice, payments/licensing, signing or Gradle identity files, cannot remove lines naming the developer, copyright, applicationId or app name, and cannot run commands that write to them or force-push.
+- Fix: the Coach card stacked its title, progress bar and step on top of each other (SaqrCard is a Box).
+- Tests: V0196ShellOwnerTest.
+
 ## [0.1.95] — 2026-12-02 — More app control · تحكم أوسع
 
 - `app_control` gains: `open_url` (the user's own browser), `share` (share sheet), `copy` (clipboard), `system` (Android notifications, battery, accessibility, app info, Wi-Fi, developer pages), `new_project` (template, optional open).

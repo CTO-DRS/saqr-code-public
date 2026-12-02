@@ -44,6 +44,10 @@ internal suspend fun AgentSession.executeTools(calls: List<ToolCall>, bubble: Ch
                     val srcNow = changes[rel]?.after ?: if (f.isFile && changes[rel] == null) f.readText() else null
                     val dstTaken = changes[dstRel]?.let { it.after != null } ?: dst.exists()
                     Tools.moveProblem(rel, dstRel, srcNow != null, dstTaken)?.let { throw IllegalArgumentException(it) }
+                    // v0.1.96 ownership guard: a move is a delete + a write
+                    (OwnerGuard.check(projectDir, rel, srcNow, null, settings.githubUser)
+                        ?: OwnerGuard.check(projectDir, dstRel, changes[dstRel]?.after ?: (if (dst.isFile) dst.readText() else null), srcNow, settings.githubUser))
+                        ?.let { throw IllegalArgumentException(it) }
                     changes[rel] = FileChange(rel, changes[rel]?.before ?: srcNow, null)
                     changes[dstRel] = FileChange(dstRel, changes[dstRel]?.before, srcNow)
                     changeCallIds[c.id] = dstRel
@@ -64,6 +68,7 @@ internal suspend fun AgentSession.executeTools(calls: List<ToolCall>, bubble: Ch
                     }
                     else -> { requireNotNull(current) { "File does not exist: $rel" }; null }
                 }
+                OwnerGuard.check(projectDir, rel, current, after, settings.githubUser)?.let { throw IllegalArgumentException(it) }
                 changes[rel] = FileChange(rel, prev?.before ?: (if (f.isFile) f.readText() else null), after)
                 changeCallIds[c.id] = rel
             } catch (e: Exception) {
@@ -183,6 +188,8 @@ internal suspend fun AgentSession.runOne(c: ToolCall, a: JSONObject?, results: M
             c.name == Tools.SCREEN_READ -> screenRead().also { decision = if (it.startsWith("The user REJECTED")) AuditEntry.Decision.REJECTED else AuditEntry.Decision.AUTO }
             c.name == Tools.DEVICE_RUN -> runDevice(args).also { decision = if (it.startsWith("The user REJECTED")) AuditEntry.Decision.REJECTED else AuditEntry.Decision.AUTO }
             c.name in Tools.CLOUD -> runCloud(c.name, args).also { decision = if (it.startsWith("The user REJECTED")) AuditEntry.Decision.REJECTED else AuditEntry.Decision.AUTO }
+            // v0.1.96: app changes wait for the user's tap (reading and in-app navigation do not)
+            c.name == Tools.APP -> appControlGated(args).also { decision = if (it.startsWith("The user REJECTED")) AuditEntry.Decision.REJECTED else AuditEntry.Decision.AUTO }
             c.name == Tools.RUN -> {
                 val (o, d) = runCommandGated(args)
                 if (d != AuditEntry.Decision.REJECTED && d != AuditEntry.Decision.BLOCKED) runCommands++

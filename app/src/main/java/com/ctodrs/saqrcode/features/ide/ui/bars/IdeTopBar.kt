@@ -111,3 +111,29 @@ fun paneMeta(pane: Int): Pair<ImageVector, Int> = when (pane) {
     Pane.BUILD -> Lucide.Package to R.string.tab_build
     else -> Lucide.Sparkles to R.string.tab_agent
 }
+
+/** v0.1.96 «صقر شات» top bar: settings, the title (or the running pill), and the chat menu. */
+@Composable
+fun ChatModeTopBar(onSettings: () -> Unit, overflow: @Composable () -> Unit, running: Boolean, onStop: () -> Unit) {
+    val c = Saqr.colors
+    Row(
+        Modifier.fillMaxWidth().height(TopBarHeight).padding(horizontal = Sp.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SaqrIconButton(Lucide.Settings, stringResource(R.string.settings), onSettings)
+        Spacer(Modifier.weight(1f))
+        GlassPill {
+            Row(Modifier.padding(horizontal = Sp.md), verticalAlignment = Alignment.CenterVertically) {
+                SIcon(Lucide.Sparkles, size = 16.dp, tint = c.accentText)
+                Spacer(Modifier.width(Sp.sm))
+                Text(stringResource(R.string.shell_chat), style = Saqr.type.label.copy(fontWeight = FontWeight.SemiBold), color = c.text1, maxLines = 1)
+                if (running) {
+                    Spacer(Modifier.width(Sp.sm))
+                    SaqrIconButton(Lucide.Square, stringResource(R.string.stop), onStop, variant = IconButtonVariant.Ghost)
+                }
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        GlassPill { overflow() }
+    }
+}

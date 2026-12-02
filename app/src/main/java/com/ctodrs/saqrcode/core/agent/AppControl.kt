@@ -28,6 +28,10 @@ object AppControl {
         fun openSystem(page: String): Boolean = false
         /** v0.1.95: creates a project; the name it was saved under, or the error. */
         fun createProject(name: String, template: String): Result<String> = Result.failure(UnsupportedOperationException("not available"))
+        /** v0.1.96: opens [project] in Saqr Code and sends [request] there as the user's message. */
+        fun handoff(project: String, request: String): Boolean = false
+        /** v0.1.96: «طوّر صقر» — owner: source project + handoff; anyone else: a proposal to the original repo. */
+        fun improveApp(request: String): String = "Error: not available."
         /** v0.1.95: app version, device and engine status, one line each. */
         fun info(): String = ""
     }
@@ -41,6 +45,7 @@ object AppControl {
 
     val SETTINGS: List<Setting> = listOf(
         Setting("theme", Kind.ENUM, "app theme", listOf("dark", "light", "system", "oled", "dynamic")),
+        Setting("app_icon", Kind.ENUM, "launcher icon style", listOf("classic", "light", "desert", "night", "emerald")),
         Setting("theme_pack", Kind.THEME_PACK, "custom theme you design: JSON {name, dark, bg, surface1, surface2, text1, text2, accent} with #RRGGBB colors; applying it switches theme to custom"),
         Setting("language", Kind.ENUM, "app language", listOf("ar", "en", "system")),
         Setting("editor_font_size", Kind.INT, "code editor font size (sp)", min = 10, max = 28),
@@ -88,7 +93,10 @@ object AppControl {
     )
 
     val SCREENS: Map<String, String> = linkedMapOf(
-        "home" to "projects list",
+        "home" to "the main shell",
+        "chat" to "Saqr Chat tab (the app conversation)",
+        "code" to "Saqr Code tab (projects, templates, building)",
+        "projects" to "Saqr Projects tab (showcase of finished work)",
         "settings" to "settings home",
         "accounts" to "accounts: connect GitHub / sign in",
         "appearance" to "theme and Theme Studio",
@@ -134,7 +142,8 @@ object AppControl {
         append("\nScreens you can open: ").append(SCREENS.keys.joinToString(", ")).append(", project:<name>\n")
         append("Projects: ").append(t.projects().take(30).joinToString(", ").ifEmpty { "(none)" }).append('\n')
         append("System pages (action=system): ").append(SYSTEM_PAGES.keys.joinToString(", ")).append('\n')
-        append("Other actions: open_url (user's browser), share, copy, new_project (name, template: ").append(TEMPLATES.joinToString("|")).append(")\n")
+        append("Other actions: open_url (user's browser), share, copy, new_project (name, template: ").append(TEMPLATES.joinToString("|")).append("), ")
+        append("handoff (project, request: send coding work to Saqr Code in that project), improve_app (request: a change to Saqr Code itself)\n")
         append("Only the user changes approvals, safety switches, API keys, cloud tokens and billing (open their screen instead).")
     }
 
@@ -161,6 +170,25 @@ object AppControl {
                 },
                 { Result.failure(IllegalArgumentException("theme_pack must be a JSON object")) },
             )
+        }
+    }
+
+    /** v0.1.96: what needs the user's tap first (anything that changes the app or leaves it); reading, in-app navigation and copy do not. */
+    fun needsApproval(a: JSONObject): Boolean = a.optString("action", "get").lowercase() in setOf("set", "open_url", "share", "system", "new_project", "handoff", "improve_app")
+
+    /** One line for the approval card, in the user's language. */
+    fun describe(a: JSONObject, ar: Boolean): String {
+        val v = a.optString("value").let { if (it.length > 60) it.take(57) + "…" else it }
+        return when (a.optString("action").lowercase()) {
+            "set" -> if (a.optString("key") == "theme_pack") (if (ar) "تطبيق سمة مخصصة جديدة" else "Apply a new custom theme")
+                else (if (ar) "تغيير الإعداد ${a.optString("key")} إلى «$v»" else "Change ${a.optString("key")} to \"$v\"")
+            "open_url" -> (if (ar) "فتح الرابط في متصفحك: " else "Open in your browser: ") + a.optString("url").take(120)
+            "share" -> if (ar) "مشاركة نص عبر تطبيق تختاره" else "Share text with an app you pick"
+            "system" -> (if (ar) "فتح إعدادات أندرويد: " else "Open Android settings: ") + a.optString("screen").ifBlank { a.optString("page") }
+            "new_project" -> (if (ar) "إنشاء مشروع جديد: " else "Create a new project: ") + a.optString("name")
+            "handoff" -> (if (ar) "إرسال طلب إلى صقر كود في «" else "Send a request to Saqr Code in \"") + a.optString("project") + (if (ar) "»: " else "\": ") + a.optString("request").take(100)
+            "improve_app" -> (if (ar) "تطوير صقر نفسه: " else "Improve Saqr itself: ") + a.optString("request").take(100)
+            else -> a.optString("action")
         }
     }
 
@@ -226,6 +254,20 @@ object AppControl {
                 )
             }
         }
-        else -> "Error: action must be get, set, open, open_url, share, copy, system or new_project."
+        "handoff" -> {
+            val project = a.optString("project").ifBlank { a.optString("name") }.trim().removePrefix("project:")
+            val request = a.optString("request").ifBlank { a.optString("text") }.trim()
+            when {
+                project.isEmpty() || request.isEmpty() -> "Error: handoff takes project and request."
+                project !in t.projects() -> "Error: no project named '$project'. Create it first with new_project."
+                t.handoff(project, request) -> "Handed to Saqr Code in '$project'; the request is running there. Tell the user they can follow it in the Code tab."
+                else -> "Error: could not open '$project'."
+            }
+        }
+        "improve_app" -> {
+            val request = a.optString("request").ifBlank { a.optString("text") }.trim()
+            if (request.isEmpty() || request.length > 4000) "Error: improve_app takes the requested change (up to 4,000 characters)." else t.improveApp(request)
+        }
+        else -> "Error: action must be get, set, open, open_url, share, copy, system, new_project, handoff or improve_app."
     }
 }

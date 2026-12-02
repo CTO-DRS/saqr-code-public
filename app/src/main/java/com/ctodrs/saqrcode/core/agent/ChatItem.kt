@@ -46,7 +46,7 @@ sealed class ChatItem {
     /** File changes to approve, or (when [action] is set) a non-file action such as `git push`. */
     class Approval(val changes: List<FileChange>, val action: String? = null, val actionKind: ActionKind = ActionKind.PUSH) : ChatItem() {
         /** v0.15: COMMAND = a HIGH-risk terminal command (CommandPolicy). */
-        enum class ActionKind { PUSH, COMMIT, COMMAND }
+        enum class ActionKind { PUSH, COMMIT, COMMAND, APP }
         var decision by mutableStateOf<Boolean?>(null)
         var durationMs by mutableLongStateOf(-1L)
         val deferred = CompletableDeferred<Boolean>()
