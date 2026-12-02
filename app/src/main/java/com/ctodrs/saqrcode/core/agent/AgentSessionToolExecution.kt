@@ -110,6 +110,8 @@ internal suspend fun AgentSession.runTool(name: String, a: JSONObject): String =
         // v0.17: typed entries, file refs and the (opt-in) global layer; every layer refuses secrets
         name == Tools.MEMORY_SAVE -> MemoryEngine.save(a, memory, globalBank, settings.globalMemory, *memorySecrets())
         name == Tools.MEMORY_FORGET -> MemoryEngine.forget(a, memory, globalBank, settings.globalMemory)
+        // v0.1.94: the agent controls the app itself (safe settings + navigation)
+        name == Tools.APP -> hooks.appTarget?.let { AppControl.handle(a, it) } ?: "Error: app control is not available here."
         // v0.1.92: finished documents (HTML page or A4 PDF) from Markdown
         name == Tools.DOCUMENT -> makeDocument(a)
         // v0.1.92: the agent's real browser (a headless WebView owned by the app)

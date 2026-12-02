@@ -104,6 +104,8 @@ interface RunHooks {
     suspend fun browse(args: org.json.JSONObject): String? = null
     /** v0.1.92: print an HTML page to a PDF file; null = no renderer here (tests). */
     suspend fun printPdf(html: String, out: java.io.File): String? = null
+    /** v0.1.94: the app's own settings and screens for `app_control`; null = not available (tests). */
+    val appTarget: AppControl.Target? get() = null
 
     companion object { val NONE = object : RunHooks {} }
 }
