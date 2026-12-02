@@ -154,6 +154,8 @@ internal fun roleName(role: AgentRole): String = stringResource(when (role) {
     AgentRole.OPTIMIZER -> R.string.role_optimizer
     AgentRole.DOCUMENTATION -> R.string.role_documentation
     AgentRole.DEPLOYMENT -> R.string.role_deployment
+    AgentRole.DESIGNER -> R.string.role_designer
+    AgentRole.ANALYST -> R.string.role_analyst
 })
 
 @Composable

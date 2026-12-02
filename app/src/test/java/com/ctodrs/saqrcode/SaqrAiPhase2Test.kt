@@ -43,8 +43,9 @@ class SaqrAiPhase2Test {
         assertTrue(Chief.select(Chief.Intent.CHAT, "hi").noTeam)
         assertTrue(Chief.select(Chief.Intent.APP_CONTROL, "dark mode").noTeam)
         assertTrue(Chief.select(Chief.Intent.CLOUD, "run it on the cloud").noTeam)
-        assertEquals(listOf(AgentRole.DEVELOPER, AgentRole.REVIEWER), Chief.select(Chief.Intent.DESIGN, "new colours").roles)
-        assertEquals(listOf(AgentRole.RESEARCH), Chief.select(Chief.Intent.ANALYSIS, "the sales numbers").roles)
+        // phase 4 staffs the specialised roles (were Developer / Research in phase 2)
+        assertEquals(listOf(AgentRole.DESIGNER, AgentRole.REVIEWER), Chief.select(Chief.Intent.DESIGN, "new colours").roles)
+        assertEquals(listOf(AgentRole.ANALYST), Chief.select(Chief.Intent.ANALYSIS, "the sales numbers").roles)
     }
 
     // ---------------------------------------------------------------- capabilities
@@ -138,7 +139,7 @@ class SaqrAiPhase2Test {
     @Test fun `design in a project goes to the project, a design question stays in the chat`() {
         val p = inProject("غيّر ألوان الشاشة الرئيسية")
         assertEquals(Chief.Intent.DESIGN, p.intent); assertEquals(Venue.PROJECT, p.venue)
-        assertEquals(listOf(AgentRole.DEVELOPER, AgentRole.REVIEWER), p.roles)
+        assertEquals(listOf(AgentRole.DESIGNER, AgentRole.REVIEWER), p.roles) // phase 4
         val q = chat("what colors go well with gold?")
         assertEquals(Capability.DESIGN, q.capability); assertEquals(Venue.PARENT, q.venue); assertNull(q.clarify)
     }
@@ -147,7 +148,7 @@ class SaqrAiPhase2Test {
         listOf("حلّل ملف PDF المرفق ولخّص أهم النتائج", "analyze this csv and give me a report").forEach {
             val r = chat(it)
             assertEquals(it, Capability.ANALYSIS, r.capability); assertEquals(Venue.PARENT, r.venue); assertNull(r.clarify)
-            assertEquals(listOf(AgentRole.RESEARCH), r.roles)
+            assertEquals(listOf(AgentRole.ANALYST), r.roles) // phase 4
         }
     }
 

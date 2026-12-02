@@ -1,5 +1,12 @@
 # Changelog · سجل التغييرات
 
+## [0.2.2] — 2026-12-02 — SAQR AI phase 4: Designer and Analyst · المصمّم والمحلّل
+
+- Two new team roles (14 in all). **DESIGNER** (`designer`, worker): interface work — screens, components, theme, resources, styles, markup; tools: read, edit, `git_diff`, `lint_project`, `ask_user`; no commands, deletes, git writes, cloud, browser, app control or MCP. **ANALYST** (`analyst`, reader): evidence-based analysis of code, logs, data and history; read, `git_*` read, web; strictly read-only.
+- New `core/agent/RoleScope`: per-role permissions on top of each role's tool list. `forbiddenTools` (side-effect tools can never reach the Designer or the Analyst, whatever a skill adds), `isInterfacePath` and `writeRefusal` (the Designer may write interface files only; CI, build files, the manifest, keys, `release/`, `.env` and the agent's own `core/agent/` are always refused; the Analyst writes nothing). Enforced in `executeTools` before any approval card and audited as BLOCKED. Older roles and the classic loop are unchanged.
+- The Chief staffs DESIGN with Designer + Reviewer (Developer when the Designer is switched off) and ANALYSIS with the Analyst (Research when it is off). `CapabilityRouter.teamIntent` lets a project's team pick them: a clear change with design signals → DESIGN, a clear question/research with analysis signals → ANALYSIS; ambiguous requests keep the old path.
+- Both roles appear in Settings → Agent team (switchable) with Arabic/English names and descriptions; their system section states their permissions.
+
 ## [0.2.1] — 2026-12-02 — SAQR AI phase 3: delegation · الدمج والتفويض
 
 - New `core/agent/delegation/`: `Delegation` (id, parent/child, goal, requirements, constraints, intent, roles, status, agent/step/progress, approvals, result, attempts/epoch), `DelegationMachine` (legal moves only), `TaskLedger` (durable `files/agent/ledger.json`, atomic writes, de-duplication, restart recovery, versioned), `Delegator` (one delegation at a time per project, queue, pause/resume/retry/cancel, stale-attempt guard) and `DelegationView`.
