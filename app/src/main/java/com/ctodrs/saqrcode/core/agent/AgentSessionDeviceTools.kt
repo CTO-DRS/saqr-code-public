@@ -16,21 +16,27 @@ internal suspend fun AgentSession.runCloud(name: String, a: JSONObject): String 
     DesertMode.cloudTool(name)?.let { f -> if (DesertState.active) return DesertMode.toolMessage(f) }
     if (!settings.cloudEnabled) return "Error: the cloud workspace is off. You can turn it on with app_control (set cloud_enabled=true) if the user wants the cloud; otherwise continue with run_command and run_tests on the phone."
     val limits = com.ctodrs.saqrcode.services.cloud.CloudLimits(dailyMinutes = settings.cloudDailyMinutes)
-    val ws = cloud ?: run {
+    val create: () -> com.ctodrs.saqrcode.services.cloud.CloudWorkspace? = {
         com.ctodrs.saqrcode.services.cloud.CloudProviders.token = settings.cloudToken
         val provider = com.ctodrs.saqrcode.services.cloud.CloudProviders.create(settings.cloudProxyUrl)
-            ?: return "Error: the cloud workspace is turned on but not connected yet (no cloud service address or token set). Continue on the phone."
-        val cloudLedger = com.ctodrs.saqrcode.services.cloud.CloudLedger(cloudUsageFile)
-        com.ctodrs.saqrcode.services.cloud.CloudWorkspace(provider, cloudLedger, limits, projectDir, { com.ctodrs.saqrcode.services.cloud.ProjectSecrets.redact(Redact.text(it, settings.githubToken), cloudSecrets()) },
-            env = { cloudSecrets() }).also { cloud = it }
+        if (provider == null) null else {
+            val cloudLedger = com.ctodrs.saqrcode.services.cloud.CloudLedger(cloudUsageFile)
+            com.ctodrs.saqrcode.services.cloud.CloudWorkspace(provider, cloudLedger, limits, projectDir, { com.ctodrs.saqrcode.services.cloud.ProjectSecrets.redact(Redact.text(it, settings.githubToken), cloudSecrets()) },
+                env = { cloudSecrets() })
+        }
+    }
+    // SAQR AI phase 5: one shared machine per project through the CloudHub (one controller at a time)
+    val hub = hooks.cloudHub
+    hub?.deniedFor(projectName, projectName, currentRole)?.let { return it }
+    val ws = (if (hub != null) hub.attach(projectName, create) else cloud ?: create()?.also { cloud = it })
+        ?: return "Error: the cloud workspace is turned on but not connected yet (no cloud service address or token set). Continue on the phone."
+    val what = when (name) {
+        Tools.CLOUD_RUN -> "cloud_run: " + a.optString("command").lineSequence().firstOrNull().orEmpty().take(120)
+        Tools.CLOUD_TEST -> "cloud_test"
+        Tools.CLOUD_DESKTOP -> "cloud_desktop: " + a.optString("action") + " " + a.optString("text").take(60)
+        else -> "cloud_sync"
     }
     if (!cloudApproved) {
-        val what = when (name) {
-            Tools.CLOUD_RUN -> "cloud_run: " + a.optString("command").lineSequence().firstOrNull().orEmpty().take(120)
-            Tools.CLOUD_TEST -> "cloud_test"
-            Tools.CLOUD_DESKTOP -> "cloud_desktop: " + a.optString("action") + " " + a.optString("text").take(60)
-            else -> "cloud_sync"
-        }
         val card = ChatItem.Approval(emptyList(),
             action = "Use the cloud workspace for this chat (up to ${limits.dailyMinutes} min a day; project files are copied, secrets never are).\n$what",
             actionKind = ChatItem.Approval.ActionKind.COMMAND)
@@ -39,13 +45,17 @@ internal suspend fun AgentSession.runCloud(name: String, a: JSONObject): String 
         if (!ok) return "The user REJECTED using the cloud workspace. Nothing was uploaded or run. Continue on the phone or ask what they prefer."
         cloudApproved = true
     }
-    return withContext(Dispatchers.IO) {
+    val exec: suspend (com.ctodrs.saqrcode.services.cloud.CloudWorkspace, (String) -> Unit) -> String = { w, onLine ->
         when (name) {
-            Tools.CLOUD_RUN -> ws.run(a.optString("command"), a.optInt("timeout_sec", 0).takeIf { it > 0 })
-            Tools.CLOUD_TEST -> ws.test(a.optInt("timeout_sec", 0).takeIf { it > 0 })
-            Tools.CLOUD_DESKTOP -> ws.desktop(a.optString("action"), a)
-            else -> ws.sync()
+            Tools.CLOUD_RUN -> w.run(a.optString("command"), a.optInt("timeout_sec", 0).takeIf { it > 0 }, onLine)
+            Tools.CLOUD_TEST -> w.test(a.optInt("timeout_sec", 0).takeIf { it > 0 }, onLine)
+            Tools.CLOUD_DESKTOP -> w.desktop(a.optString("action"), a)
+            else -> w.sync()
         }
+    }
+    return withContext(Dispatchers.IO) {
+        if (hub != null) hub.agentCall(projectName, projectName, currentRole, what, name == Tools.CLOUD_DESKTOP, exec)
+        else exec(ws) {}
     }
 }
 

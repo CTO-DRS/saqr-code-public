@@ -114,6 +114,17 @@ object AgentRuntime : RunHooks {
         return listOfNotNull(done, hint).joinToString("\n\n").ifEmpty { null }
     }
 
+    // ---- SAQR AI phase 5: the shared cloud computer and who controls it
+    override val cloudHub: com.ctodrs.saqrcode.core.agent.cloud.CloudHub by lazy {
+        com.ctodrs.saqrcode.core.agent.cloud.CloudHub(onState = { resource, st, detail ->
+            onMain {
+                val r = machine.get(resource)
+                apply(listOf(RunEffect.Emit(com.ctodrs.saqrcode.core.agent.orchestra.SaqrEvent.CloudStateChanged(
+                    resource, r?.key ?: "", st, detail.take(120), System.currentTimeMillis(), r?.delegationId))))
+            }
+        })
+    }
+
     // v0.1.92 scheduled tasks
     override val schedules: com.ctodrs.saqrcode.core.agent.ScheduleStore get() = ScheduleReceiver.store(app)
     override suspend fun browse(args: org.json.JSONObject): String = com.ctodrs.saqrcode.services.web.AgentBrowser.act(app, args)

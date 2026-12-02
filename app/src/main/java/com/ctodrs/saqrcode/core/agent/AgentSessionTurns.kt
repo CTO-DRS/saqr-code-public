@@ -37,7 +37,10 @@ internal fun AgentSession.startTurn(resume: Boolean = false) {
             items += ChatItem.Notice(msg, isError = true, count = ErrorExplainer.classify(e).ordinal); outcome = RunOutcome(RunOutcome.Kind.ERROR, msg)
         }
         finally {
-            runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { cloud?.close() } } // v0.1.65: no sandbox outlives a turn
+            runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                // v0.1.65: no sandbox outlives a turn — SAQR AI phase 5: unless the user holds the shared machine
+                hooks.cloudHub?.endTurn(projectName, projectName) ?: cloud?.close()
+            } }
             endTask(outcome)
             items.filterIsInstance<ChatItem.Approval>().filter { it.decision == null }.forEach { it.deferred.cancel(); it.decision = false }
             items.filterIsInstance<ChatItem.AskUser>().filter { it.status == ChatItem.AskUser.Status.PENDING && !it.restored }.forEach {

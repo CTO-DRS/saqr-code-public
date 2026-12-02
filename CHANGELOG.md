@@ -1,5 +1,12 @@
 # Changelog · سجل التغييرات
 
+## [0.2.3] — 2026-12-02 — SAQR AI phase 5: the shared cloud computer · الكمبيوتر السحابي المشترك
+
+- New `core/agent/cloud/CloudControl`: one controller per cloud computer through leases with a rising epoch. The user takes control at once (the agent is pre-empted and stops at its next safe point); an agent gets control only when its role holds cloud tools (the classic loop and the Developer; never read-only roles, the Designer, the Analyst, the Tester or Deployment) and nobody else holds a live lease. Leases time out (agent 2 min, user 10 min) unless renewed; renew, release and hand-over need a valid lease, so a lease from before a take-over, an expiry, a revoke or a disconnect can never act again. Every take, renew, hand-over, release, pre-emption, expiry, revoke, stop and refusal is logged.
+- New `core/agent/cloud/CloudHub` in `AgentRuntime`: one shared `CloudWorkspace` per project for every agent, a live view (status, controller and role, current command, start time, redacted live output, last desktop look), Stop for the running command, and the user's own commands while holding control. Emits `SaqrEvent.CloudStateChanged`. Daily cap, per-command timeout and the five-minute idle close are unchanged; "no sandbox outlives a turn" still holds, except while the user holds control (the idle close still applies).
+- The cloud computer card (Take control / Hand back / Stop / Run) shows in the project chat, in the SAQR AI chat (every open machine) and in «كمبيوتر صقر».
+- `cloud_run`/`cloud_test`/`cloud_sync`/`cloud_desktop` go through the hub when it is present (the old per-session path stays for tests). `CloudWorkspace.redactLine` added for live lines.
+
 ## [0.2.2] — 2026-12-02 — SAQR AI phase 4: Designer and Analyst · المصمّم والمحلّل
 
 - Two new team roles (14 in all). **DESIGNER** (`designer`, worker): interface work — screens, components, theme, resources, styles, markup; tools: read, edit, `git_diff`, `lint_project`, `ask_user`; no commands, deletes, git writes, cloud, browser, app control or MCP. **ANALYST** (`analyst`, reader): evidence-based analysis of code, logs, data and history; read, `git_*` read, web; strictly read-only.

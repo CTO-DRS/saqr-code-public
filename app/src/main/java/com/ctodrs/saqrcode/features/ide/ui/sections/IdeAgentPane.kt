@@ -193,6 +193,8 @@ internal fun IdeAgentPane(
                 com.ctodrs.saqrcode.features.chat.ui.components.AgentStatusCard(board.forProject(project), runs.firstOrNull { it.project == project })
                 // SAQR AI phase 3: the parent chat follows its delegations here
                 if (project == com.ctodrs.saqrcode.core.agent.delegation.ParentChat.NAME) DelegationPane()
+                // SAQR AI phase 5: the shared cloud computer live in the chat (every machine in the parent chat)
+                CloudHubPane(if (project == com.ctodrs.saqrcode.core.agent.delegation.ParentChat.NAME) null else project)
             },
         )
     }
