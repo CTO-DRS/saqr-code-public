@@ -280,7 +280,9 @@ class AgentSession(
         }
         items.filterIsInstance<ChatItem.Notice>().filter { it.kind == ChatItem.Notice.Kind.INTERRUPTED }.forEach { items.remove(it) }
         interrupted = false
-        val note = pendingNote?.let { "[$it]\n\n" }.orEmpty()
+        // SAQR AI phase 3: the parent chat also hears the router and finished delegations
+        val extra = runCatching { hooks.parentNote(projectName, text) }.getOrNull()
+        val note = listOfNotNull(pendingNote, extra).joinToString("\n\n").ifEmpty { null }?.let { "[$it]\n\n" }.orEmpty()
         pendingNote = null
         val shown = display.trim().ifEmpty { text.trim() }
         val user = ChatItem.User(shown, images, prompt = note + text.trim())

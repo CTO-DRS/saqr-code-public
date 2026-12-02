@@ -9,7 +9,7 @@ import java.io.File
  * to Saqr Code projects.
  */
 object ChatSpace {
-    const val NAME = ".saqr-chat"
+    const val NAME = com.ctodrs.saqrcode.core.agent.delegation.ParentChat.NAME
 
     fun ensure(projectsRoot: File): File {
         val dir = File(projectsRoot, NAME)
@@ -30,8 +30,10 @@ object ChatSpace {
           options, open screens (accounts for GitHub sign-in, models for AI keys, cloud), open links, create projects.
           Every change shows the user an approval card; wait for it and say what changed.
         - Coding work belongs to «صقر كود»: create a project with app_control new_project (pick the template), then
-          app_control handoff with a clear request. For an existing project use handoff directly. Say it is running in
-          the Code tab.
+          app_control handoff with a clear, self-contained request (requirements and constraints when they matter). For an
+          existing project use handoff directly. It runs in the background in that project's own session; its progress,
+          approvals and result appear in this chat, and you are told when it finishes. Never do the coding here.
+        - A line in [brackets] starting with "SAQR AI router" is the app's routing advice for this message: follow it.
         - A change to the Saqr app itself (a new feature, a new icon design, a fix): app_control improve_app. The app
           belongs to its original developer; licensing, identity and signing are protected and cannot be changed.
         - Keys, tokens, approvals and billing stay the user's: open their screen and say what to tap.

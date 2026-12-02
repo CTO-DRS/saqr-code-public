@@ -1,5 +1,12 @@
 # Changelog · سجل التغييرات
 
+## [0.2.1] — 2026-12-02 — SAQR AI phase 3: delegation · الدمج والتفويض
+
+- New `core/agent/delegation/`: `Delegation` (id, parent/child, goal, requirements, constraints, intent, roles, status, agent/step/progress, approvals, result, attempts/epoch), `DelegationMachine` (legal moves only), `TaskLedger` (durable `files/agent/ledger.json`, atomic writes, de-duplication, restart recovery, versioned), `Delegator` (one delegation at a time per project, queue, pause/resume/retry/cancel, stale-attempt guard) and `DelegationView`.
+- `app_control handoff` now delegates: the project's own session runs the work in the background (same approvals, team, TaskState and chat, still open from Projects) instead of jumping to the project screen. `handoff`/`improve_app` and their fields are now declared in the tool schema (they were missing from the enum).
+- The SAQR AI chat shows delegation cards (status, step, progress, the approval it waits for — approve/reject in place — stop, resume, retry, cancel, open project) and is told once when delegated work finishes. Its model receives the CapabilityRouter's hint with each message (delegate / ask which project / confirm destructive work).
+- `RunInfo.delegationId` is now filled for delegated runs, so their events carry it.
+
 ## [0.2.0] — 2026-12-02 — SAQR AI phase 2: smart routing · التوجيه الذكي
 
 - `Chief.Intent` gains CHAT, APP_CONTROL, CLOUD, DESIGN, ANALYSIS (marked `modelChoice = false`): `Chief.classify` and the cheap classifier still use only the six team intents, so earlier routing is unchanged. `Chief.select` staffs the new intents (no team for chat/app/cloud; Developer + Reviewer for design and Research for analysis until phase 4 adds DESIGNER/ANALYST).
