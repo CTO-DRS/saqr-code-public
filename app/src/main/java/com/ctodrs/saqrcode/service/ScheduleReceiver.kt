@@ -30,6 +30,7 @@ class ScheduleReceiver : BroadcastReceiver() {
         arm(context, ran)
         val agent = runCatching { Workspace.get(t.project)?.agent }.getOrNull() ?: return
         if (agent.running) agent.enqueue(t.prompt) else agent.send(t.prompt)
+        if (!AgentRuntime.appVisible) Notifs.scheduled(context, t.project, t.prompt, AgentRuntime.lang())
     }
 
     companion object {
