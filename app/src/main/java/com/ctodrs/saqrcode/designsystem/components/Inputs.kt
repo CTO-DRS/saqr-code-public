@@ -1,4 +1,8 @@
 package com.ctodrs.saqrcode.designsystem.components
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -60,15 +64,20 @@ fun SaqrField(
     val style: TextStyle = (if (mono) Saqr.type.mono else Saqr.type.body).copy(color = c.text1)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (label != null) Text(label, style = Saqr.type.caption.copy(fontWeight = FontWeight.Medium), color = c.text2)
-        val shape = RoundedCornerShape(Radius.sm)
+        val shape = RoundedCornerShape(Radius.md)
+        // v0.1.98: the field lights up with the accent while focused
+        val focusSrc = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        val focused by focusSrc.collectIsFocusedAsState()
+        val edge by animateColorAsState(when { isError -> c.danger; focused -> c.accent.copy(alpha = 0.85f); else -> c.border }, label = "fieldEdge")
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(shape).background(c.surface3.copy(alpha = if (c.isDark) 0.6f else 0.7f))
-                .border(1.dp, if (isError) c.danger else c.border, shape).padding(horizontal = Sp.md),
+                .then(if (focused) Modifier.background(c.accentSoft.copy(alpha = c.accentSoft.alpha * 0.5f)) else Modifier)
+                .border(if (focused) 1.5.dp else 1.dp, edge, shape).padding(horizontal = Sp.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BasicTextField(
                 value, onChange, Modifier.weight(1f).padding(vertical = Sp.md), textStyle = style, singleLine = singleLine,
-                visualTransformation = visual, keyboardOptions = keyboard, cursorBrush = SolidColor(c.accent),
+                visualTransformation = visual, keyboardOptions = keyboard, cursorBrush = SolidColor(c.accent), interactionSource = focusSrc,
                 decorationBox = { inner ->
                     Box {
                         if (value.isEmpty() && placeholder != null)
@@ -97,14 +106,15 @@ fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, mod
             Box(
                 Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(Radius.sm - 3.dp))
                     .background(if (sel) c.surface1 else Color.Transparent)
-                    .then(if (sel) Modifier.border(1.dp, c.borderStrong, RoundedCornerShape(Radius.sm - 3.dp)) else Modifier)
+                    .then(if (sel) Modifier.background(Brush.verticalGradient(listOf(c.accentSoft, Color.Transparent))) else Modifier) // v0.1.98
+                    .then(if (sel) Modifier.border(1.dp, c.accent.copy(alpha = 0.45f), RoundedCornerShape(Radius.sm - 3.dp)) else Modifier)
                     .clickable { onSelect(i) }
                     .semantics(mergeDescendants = true) {
                         role = androidx.compose.ui.semantics.Role.RadioButton
                         this.selected = sel
                     },
                 contentAlignment = Alignment.Center,
-            ) { Text(o, style = Saqr.type.label, color = if (sel) c.text1 else c.text2, maxLines = 1) }
+            ) { Text(o, style = if (sel) Saqr.type.label.copy(fontWeight = FontWeight.SemiBold) else Saqr.type.label, color = if (sel) c.accentText else c.text2, maxLines = 1) }
         }
     }
 }

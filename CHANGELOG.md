@@ -1,5 +1,14 @@
 # Changelog · سجل التغييرات
 
+## [0.1.98] — 2026-12-02 — One modern material · مظهر أحدث لكل الشاشات
+
+- New shared surface (`Modifier.saqrSurface`): a soft top sheen and a top-lit hairline. Cards, glass pills (top bars), glass/header icon buttons and outlined buttons all use it, so every screen updates at once.
+- Primary buttons get a glassy highlight and a soft accent glow; outlined buttons a top-lit edge.
+- Text fields are rounder and light up with the accent while focused (animated edge).
+- Segmented controls mark the choice with an accent tint, edge and bold label.
+- Bottom sheets: 28dp top corners and a slim accent handle.
+- Dark palette a touch deeper with slightly cooler, lifted surfaces (text colours unchanged).
+
 ## [0.1.97] — 2026-12-02 — The floating bar · الشريط العائم
 
 - The bottom bar is now a floating glass capsule: a spring-sliding light pill under the chosen room (RTL-aware), bouncing icons, animated colours, a haptic tick (a pop when re-tapping), and a soft accent shadow.
