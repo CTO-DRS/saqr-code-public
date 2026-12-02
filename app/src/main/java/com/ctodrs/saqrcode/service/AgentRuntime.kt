@@ -55,6 +55,12 @@ object AgentRuntime : RunHooks {
     override fun onResumed(project: String) = onMain { apply(machine.resumed(project)) }
     override fun onTurnEnd(project: String, outcome: RunOutcome) = onMain { apply(machine.finish(project, outcome)) }
 
+    // v0.1.92 scheduled tasks
+    override val schedules: com.ctodrs.saqrcode.core.agent.ScheduleStore get() = ScheduleReceiver.store(app)
+    override suspend fun browse(args: org.json.JSONObject): String = com.ctodrs.saqrcode.services.web.AgentBrowser.act(app, args)
+    override suspend fun printPdf(html: String, out: java.io.File): String = com.ctodrs.saqrcode.services.web.DocumentMaker.pdf(app, html, out)
+    override fun armSchedule(task: com.ctodrs.saqrcode.core.agent.ScheduledTask) = ScheduleReceiver.arm(app, task)
+
     private fun apply(effects: List<RunEffect>) {
         _state.value = machine.all
         val ctx: Context = app

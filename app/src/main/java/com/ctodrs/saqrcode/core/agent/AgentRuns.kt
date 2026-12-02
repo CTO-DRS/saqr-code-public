@@ -96,6 +96,14 @@ interface RunHooks {
     fun onWaiting(project: String, wait: RunWait) {}
     fun onResumed(project: String) {}
     fun onTurnEnd(project: String, outcome: RunOutcome) {}
+    /** v0.1.92: where scheduled tasks are kept (null = scheduling unavailable, e.g. in tests). */
+    val schedules: ScheduleStore? get() = null
+    /** v0.1.92: book (or cancel, when it never fires again) the alarm for a scheduled task. */
+    fun armSchedule(task: ScheduledTask) {}
+    /** v0.1.92: one action in the agent's real browser; null = no browser here (tests). */
+    suspend fun browse(args: org.json.JSONObject): String? = null
+    /** v0.1.92: print an HTML page to a PDF file; null = no renderer here (tests). */
+    suspend fun printPdf(html: String, out: java.io.File): String? = null
 
     companion object { val NONE = object : RunHooks {} }
 }
