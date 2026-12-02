@@ -1,5 +1,12 @@
 # Changelog · سجل التغييرات
 
+## [0.1.95] — 2026-12-02 — More app control · تحكم أوسع
+
+- `app_control` gains: `open_url` (the user's own browser), `share` (share sheet), `copy` (clipboard), `system` (Android notifications, battery, accessibility, app info, Wi-Fi, developer pages), `new_project` (template, optional open).
+- More settings: cloud workspace on/off, smart router, reviewer mode, retries, task journal, memory relevance/lessons, auto-attach skills, team cost estimate, keep last APK.
+- Guard rails (verify before done, loop guard, risky-command confirmation, untrusted marking, audit log) can be switched on by the agent but only off by the user. Spend caps, cloud proxy and cloud minutes stay user-only.
+- `get` now starts with app version, device, cloud, GitHub and desert status. Tests: V0195AppControlMoreTest.
+
 ## [0.1.94] — 2026-12-02 — The agent runs the app · الوكيل يتحكم بالتطبيق
 
 - New agent tool `app_control`: `get` lists the settings the agent may change, the screens and the projects; `set` changes one (theme, a custom theme pack it designs, language, editor/terminal font, voice, daily digest, team mode, Falcon router, auto-compact, plan-first, learning mode, desert mode, git identity …); `open` shows any screen (Accounts for GitHub sign-in, models/keys, appearance, a project …).

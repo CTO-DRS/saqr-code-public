@@ -37,6 +37,22 @@ class AppControlTarget(private val app: SaqrApp) : AppControl.Target {
         "session_summary" -> s.sessionSummary.toString()
         "skills_enabled" -> s.skillsEnabled.toString()
         "desert" -> s.desert.ifBlank { "off" }
+        "cloud_enabled" -> s.cloudEnabled.toString()
+        "smart_router" -> s.smartRouter.toString()
+        "agent_mode" -> s.agentMode
+        "review_auto_tests" -> s.reviewAutoTests.toString()
+        "retry_llm" -> s.retryLlm.toString()
+        "task_journal" -> s.taskJournal.toString()
+        "memory_relevance" -> s.memoryRelevance.toString()
+        "memory_lessons" -> s.memoryLessons.toString()
+        "auto_attach_skills" -> s.autoAttachSkills.toString()
+        "team_cost_estimate" -> s.teamCostEstimate.toString()
+        "keep_last_apk" -> s.keepLastApk.toString()
+        "verify_before_done" -> s.verifyBeforeDone.toString()
+        "smart_loop_guard" -> s.smartLoopGuard.toString()
+        "confirm_risky_commands" -> s.confirmRiskyCommands.toString()
+        "untrusted_marking" -> s.untrustedMarking.toString()
+        "audit_log" -> s.auditLog.toString()
         "git_name" -> s.gitName
         "git_email" -> s.gitEmail
         else -> null
@@ -66,6 +82,23 @@ class AppControlTarget(private val app: SaqrApp) : AppControl.Target {
             "session_summary" -> s.sessionSummary = b
             "skills_enabled" -> s.skillsEnabled = b
             "desert" -> { s.desert = if (value == "off") "" else value; DesertState.mode = DesertMode.Mode.from(s.desert) }
+            "cloud_enabled" -> s.cloudEnabled = b
+            "smart_router" -> s.smartRouter = b
+            "agent_mode" -> s.agentMode = value
+            "review_auto_tests" -> s.reviewAutoTests = b
+            "retry_llm" -> s.retryLlm = b
+            "task_journal" -> s.taskJournal = b
+            "memory_relevance" -> s.memoryRelevance = b
+            "memory_lessons" -> s.memoryLessons = b
+            "auto_attach_skills" -> s.autoAttachSkills = b
+            "team_cost_estimate" -> s.teamCostEstimate = b
+            "keep_last_apk" -> s.keepLastApk = b
+            // guard rails: AppControl only lets these through as "true"
+            "verify_before_done" -> if (b) s.verifyBeforeDone = true
+            "smart_loop_guard" -> if (b) s.smartLoopGuard = true
+            "confirm_risky_commands" -> if (b) s.confirmRiskyCommands = true
+            "untrusted_marking" -> if (b) s.untrustedMarking = true
+            "audit_log" -> if (b) s.auditLog = true
             "git_name" -> s.gitName = value
             "git_email" -> s.gitEmail = value
         }
@@ -97,4 +130,52 @@ class AppControlTarget(private val app: SaqrApp) : AppControl.Target {
     }
 
     override fun projects(): List<String> = app.projects.list().map { it.name }
+
+    private fun launch(i: android.content.Intent): Boolean = runCatching {
+        app.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); true
+    }.getOrDefault(false)
+
+    override fun openUrl(url: String): Boolean =
+        launch(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addCategory(android.content.Intent.CATEGORY_BROWSABLE))
+
+    override fun share(text: String): Boolean {
+        val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text)
+        return launch(android.content.Intent.createChooser(send, null))
+    }
+
+    override fun copy(text: String): Boolean = runCatching {
+        val cm = app.getSystemService(android.content.ClipboardManager::class.java) ?: return false
+        main.post { cm.setPrimaryClip(android.content.ClipData.newPlainText("Saqr", text)) }
+        true
+    }.getOrDefault(false)
+
+    override fun openSystem(page: String): Boolean {
+        val pkg = app.packageName
+        val i = when (page) {
+            "notifications" -> android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, pkg)
+            "battery" -> android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+            "accessibility" -> android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+            "app_info" -> android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$pkg"))
+            "wifi" -> android.content.Intent(android.provider.Settings.ACTION_WIFI_SETTINGS)
+            "developer" -> android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+            else -> return false
+        }
+        return launch(i)
+    }
+
+    override fun createProject(name: String, template: String): Result<String> {
+        val t = com.ctodrs.saqrcode.data.Template.entries.firstOrNull { it.name.equals(template, ignoreCase = true) }
+            ?: return Result.failure(IllegalArgumentException("unknown template $template"))
+        return app.projects.create(name, t).map { it.name }
+    }
+
+    override fun info(): String = buildString {
+        append("Saqr Code ").append(com.ctodrs.saqrcode.BuildConfig.VERSION_NAME)
+        append(" on ").append(android.os.Build.MANUFACTURER).append(' ').append(android.os.Build.MODEL)
+        append(" (Android ").append(android.os.Build.VERSION.RELEASE).append(")\n")
+        append("Cloud workspace: ").append(if (s.cloudEnabled) (if (s.cloudToken.isNotBlank()) "on" else "on, but the user has not added a cloud token") else "off")
+        append(" · GitHub: ").append(s.githubUser.ifBlank { "not connected" })
+        append(" · Desert mode: ").append(DesertState.mode.name.lowercase())
+    }
 }
