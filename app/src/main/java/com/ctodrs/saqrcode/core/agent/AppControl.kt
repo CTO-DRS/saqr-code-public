@@ -97,6 +97,7 @@ object AppControl {
         "chat" to "Saqr Chat tab (the app conversation)",
         "code" to "Saqr Code tab (projects, templates, building)",
         "projects" to "Saqr Projects tab (showcase of finished work)",
+        "computer" to "Saqr Computer tab (the cloud computer: status, usage, quick jobs, cloud + device controls)",
         "settings" to "settings home",
         "accounts" to "accounts: connect GitHub / sign in",
         "appearance" to "theme and Theme Studio",

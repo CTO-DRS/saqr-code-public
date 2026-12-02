@@ -200,7 +200,7 @@ fun HomeContent(
     val c = Saqr.colors
     LazyColumn(
         Modifier.fillMaxSize().background(c.bg),
-        contentPadding = PaddingValues(start = Sp.lg, end = Sp.lg, bottom = Sp.xxxl),
+        contentPadding = PaddingValues(start = Sp.lg, end = Sp.lg, bottom = Sp.xxxl + LocalShellBarSpace.current),
         verticalArrangement = Arrangement.spacedBy(Sp.md),
     ) {
         item {

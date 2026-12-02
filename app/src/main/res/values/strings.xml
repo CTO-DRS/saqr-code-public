@@ -1338,4 +1338,18 @@
     <string name="showcase_send">Send to Saqr Code</string>
     <string name="showcase_built">Built</string>
     <string name="showcase_build_failed">Build failed</string>
+    <string name="shell_computer">Saqr Computer</string>
+    <string name="computer_sub">Saqr\'s cloud computer: status, today\'s minutes, one-tap jobs and its controls.</string>
+    <string name="computer_specs">Linux · 2 vCPU · 4 GiB · runs while Saqr works</string>
+    <string name="computer_today">Used today</string>
+    <string name="computer_minutes">%1$d of %2$d min</string>
+    <string name="computer_jobs">Quick jobs</string>
+    <string name="computer_job_specs">Inspect the machine</string>
+    <string name="computer_job_specs_ask">Start the cloud computer and show its specs briefly: CPU, memory, disk and the main installed tools.</string>
+    <string name="computer_job_desktop">Show the desktop</string>
+    <string name="computer_job_desktop_ask">Open the cloud computer\'s desktop, take a screenshot and show it to me.</string>
+    <string name="computer_job_setup">Set up a dev box</string>
+    <string name="computer_job_setup_ask">Prepare the cloud computer with a development environment (Node, Python, JDK) and confirm each one works.</string>
+    <string name="computer_job_speed">Speed check</string>
+    <string name="computer_job_speed_ask">Measure the cloud computer\'s internet speed and free disk space, and summarize in two lines.</string>
 </resources>

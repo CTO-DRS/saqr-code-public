@@ -1338,4 +1338,18 @@
     <string name="showcase_send">أرسل إلى صقر كود</string>
     <string name="showcase_built">مبني</string>
     <string name="showcase_build_failed">فشل البناء</string>
+    <string name="shell_computer">كمبيوتر صقر</string>
+    <string name="computer_sub">الكمبيوتر السحابي لصقر: حالته، دقائق اليوم، مهام بلمسة، وتحكّمه.</string>
+    <string name="computer_specs">لينكس · 2 معالج · 4 جيجا ذاكرة · يعمل حين يشتغل صقر</string>
+    <string name="computer_today">استخدام اليوم</string>
+    <string name="computer_minutes">%1$d من %2$d دقيقة</string>
+    <string name="computer_jobs">مهام سريعة</string>
+    <string name="computer_job_specs">افحص الجهاز</string>
+    <string name="computer_job_specs_ask">شغّل الكمبيوتر السحابي واعرض مواصفاته باختصار: المعالج والذاكرة والمساحة وأهم الأدوات المثبتة.</string>
+    <string name="computer_job_desktop">اعرض سطح المكتب</string>
+    <string name="computer_job_desktop_ask">افتح سطح مكتب الكمبيوتر السحابي وخذ لقطة شاشة وأرنيها.</string>
+    <string name="computer_job_setup">جهّز بيئة تطوير</string>
+    <string name="computer_job_setup_ask">جهّز الكمبيوتر السحابي ببيئة تطوير (Node وPython وJDK) وتأكد أن كل واحدة تعمل.</string>
+    <string name="computer_job_speed">اختبار السرعة</string>
+    <string name="computer_job_speed_ask">قِس سرعة الإنترنت والمساحة الفارغة في الكمبيوتر السحابي ولخّصها في سطرين.</string>
 </resources>

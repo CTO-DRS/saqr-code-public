@@ -1,5 +1,7 @@
 package com.ctodrs.saqrcode.designsystem.components.buttons
 
+import androidx.compose.ui.draw.shadow
+import com.ctodrs.saqrcode.designsystem.components.saqrSurface
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -136,9 +138,14 @@ fun SaqrButton(
 ) {
     val s = buttonStyle(variant, size, enabled, tint, Saqr.colors, Saqr.type)
     Row(
-        modifier.heightIn(min = s.minHeight).clip(s.shape).pressable(enabled, role = Role.Button, onClick = onClick)
+        modifier.heightIn(min = s.minHeight)
+            .then(if (variant == ButtonVariant.Primary && enabled && size == ButtonSize.Medium)
+                Modifier.shadow(10.dp, s.shape, ambientColor = Saqr.colors.accent.copy(alpha = 0.45f), spotColor = Saqr.colors.accent.copy(alpha = 0.45f)) else Modifier)
+            .clip(s.shape).pressable(enabled, role = Role.Button, onClick = onClick)
             .then(if (s.fill != null) Modifier.background(s.fill) else Modifier)
-            .then(if (s.border != null) Modifier.border(1.dp, s.border, s.shape) else Modifier)
+            // v0.1.98: a glassy top highlight on filled buttons, a top-lit hairline on outlined ones
+            .then(if (s.fill != null && enabled) Modifier.background(Brush.verticalGradient(0f to Color.White.copy(alpha = if (variant == ButtonVariant.Primary) 0.22f else 0.05f), 0.5f to Color.Transparent)) else Modifier)
+            .then(if (s.border != null) Modifier.border(1.dp, Brush.verticalGradient(listOf(androidx.compose.ui.graphics.lerp(s.border, Color.White, if (Saqr.colors.isDark) 0.10f else 0.30f), s.border)), s.shape) else Modifier)
             .padding(s.padding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (s.centered) Arrangement.Center else Arrangement.Start,
@@ -222,8 +229,7 @@ private fun IconButtonFrame(
             .size(s.container).clip(s.shape)
             .pressable(enabled, role = Role.Button, onClickLabel = label, onClick = onClick)
             .then(if (selected != null) Modifier.semantics { this.selected = selected } else Modifier)
-            .then(if (s.fill != null) Modifier.background(s.fill) else Modifier)
-            .then(if (s.border != null) Modifier.border(1.dp, s.border, s.shape) else Modifier),
+            .then(if (s.fill != null || s.border != null) Modifier.saqrSurface(s.shape, s.fill ?: Color.Transparent, s.border, sheen = s.fill != null) else Modifier),
         contentAlignment = Alignment.Center,
     ) { content(s) }
 }

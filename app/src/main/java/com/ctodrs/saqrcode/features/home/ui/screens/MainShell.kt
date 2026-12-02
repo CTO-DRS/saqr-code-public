@@ -1,5 +1,7 @@
 package com.ctodrs.saqrcode.features.home.ui.screens
 
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
@@ -87,20 +89,35 @@ fun MainShell(
     val density = LocalDensity.current
     val imeOpen = WindowInsets.ime.getBottom(density) > 0
     val showBar = !imeOpen
-    Column(Modifier.fillMaxSize().background(c.bg)) {
-        Box(Modifier.weight(1f).fillMaxWidth().then(if (showBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
-            when (AppNav.tab) {
-                AppNav.TAB_CHAT -> IdeScreen(
-                    projectName = ChatSpace.NAME, onBack = {}, onSettings = onSettings, onAccounts = onAccounts,
-                    onPaywall = onPaywall, onFeatureSettings = onFeatureSettings, chatMode = true,
-                )
-                AppNav.TAB_PROJECTS -> ProjectsShowcase(onOpen = onOpenProject, onAskChat = { AppNav.tab = AppNav.TAB_CHAT })
-                else -> HomeScreen(onOpen = onOpenProject, onSettings = onSettings, onPaywall = onPaywall)
+    // v0.1.98 · The bar truly floats: lists scroll behind it (no solid strip), and each room adds
+    // [LocalShellBarSpace] at the end of its list so the last card can still scroll clear of it.
+    val navBottom = with(density) { WindowInsets.navigationBars.getBottom(this).toDp() }
+    val barSpace = if (showBar) SHELL_BAR_HEIGHT + SHELL_BAR_GAP + navBottom + Sp.sm else 0.dp
+    Box(Modifier.fillMaxSize().background(c.bg)) {
+        CompositionLocalProvider(LocalShellBarSpace provides barSpace) {
+            Box(Modifier.fillMaxSize().then(if (showBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
+                when (AppNav.tab) {
+                    // the chat keeps its composer above the bar
+                    AppNav.TAB_CHAT -> Box(Modifier.fillMaxSize().padding(bottom = barSpace)) {
+                        IdeScreen(
+                            projectName = ChatSpace.NAME, onBack = {}, onSettings = onSettings, onAccounts = onAccounts,
+                            onPaywall = onPaywall, onFeatureSettings = onFeatureSettings, chatMode = true,
+                        )
+                    }
+                    AppNav.TAB_PROJECTS -> ProjectsShowcase(onOpen = onOpenProject, onAskChat = { AppNav.tab = AppNav.TAB_CHAT })
+                    AppNav.TAB_COMPUTER -> SaqrComputer()
+                    else -> HomeScreen(onOpen = onOpenProject, onSettings = onSettings, onPaywall = onPaywall)
+                }
             }
         }
-        AnimatedVisibility(showBar, enter = fadeIn(), exit = fadeOut()) { ShellBar() }
+        AnimatedVisibility(showBar, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) { ShellBar() }
     }
 }
+
+/** v0.1.98 · Height the floating shell bar takes at the bottom (0 when hidden); rooms pad their lists by it. */
+val LocalShellBarSpace = staticCompositionLocalOf { 0.dp }
+private val SHELL_BAR_HEIGHT = 66.dp
+private val SHELL_BAR_GAP = 10.dp
 
 /**
  * v0.1.97 · The floating three-room bar: a glass capsule with a spring-sliding light pill under the
@@ -118,17 +135,22 @@ private fun ShellBar() {
         else -> Badge.NONE
     }
     val chatBadge = runs.firstOrNull { it.project == ChatSpace.NAME }?.let { if (it.waiting) Badge.WAITING else Badge.NONE } ?: Badge.NONE
+    // v0.1.98: a green dot on «كمبيوتر صقر» while the cloud computer is switched on and has a token
+    val st = SaqrApp.instance.settings
+    val sv by st.version.collectAsState()
+    val computerBadge = remember(sv) { if (st.cloudEnabled && st.cloudToken.isNotBlank()) Badge.WORKING else Badge.NONE }
     val haptics = com.ctodrs.saqrcode.designsystem.theme.rememberSaqrHaptics()
     val shape = RoundedCornerShape(28.dp)
-    Box(Modifier.fillMaxWidth().background(c.bg).navigationBarsPadding().padding(start = Sp.lg, end = Sp.lg, top = Sp.xs, bottom = Sp.sm)) {
+    // no background here: only the capsule is drawn, floating over the content
+    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = Sp.md, end = Sp.md, bottom = SHELL_BAR_GAP)) {
         BoxWithConstraints(
-            Modifier.fillMaxWidth().height(66.dp)
+            Modifier.fillMaxWidth().height(SHELL_BAR_HEIGHT)
                 .shadow(18.dp, shape, ambientColor = c.accent.copy(alpha = 0.25f), spotColor = c.accent.copy(alpha = 0.25f))
                 .clip(shape)
                 .background(Brush.verticalGradient(listOf(c.surface2.copy(alpha = 0.97f), c.surface1.copy(alpha = 0.97f))))
                 .border(1.dp, Brush.verticalGradient(listOf(c.accent.copy(alpha = 0.35f), c.border.copy(alpha = 0.25f))), shape),
         ) {
-            val tabW = maxWidth / 3
+            val tabW = maxWidth / 4
             val x by animateDpAsState(tabW * AppNav.tab, spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow), label = "shellPill")
             // the sliding light pill (Modifier.offset mirrors itself in RTL, like the Row)
             Box(Modifier.offset(x = x).width(tabW).fillMaxHeight().padding(6.dp)) {
@@ -147,6 +169,7 @@ private fun ShellBar() {
                 ShellTab(AppNav.TAB_CHAT, Lucide.MessagesSquare, R.string.shell_chat, chatBadge, pick)
                 ShellTab(AppNav.TAB_CODE, Lucide.CodeXml, R.string.shell_code, codeBadge, pick)
                 ShellTab(AppNav.TAB_PROJECTS, Lucide.FolderOpen, R.string.shell_projects, Badge.NONE, pick)
+                ShellTab(AppNav.TAB_COMPUTER, Lucide.Cpu, R.string.shell_computer, computerBadge, pick)
             }
         }
     }
@@ -175,7 +198,7 @@ private fun androidx.compose.foundation.layout.RowScope.ShellTab(tab: Int, icon:
             if (badge != Badge.NONE) BadgeDot(badge, Modifier.align(Alignment.TopEnd).offset(x = 5.dp, y = (-3).dp))
         }
         Spacer(Modifier.height(4.dp))
-        Text(name, style = Saqr.type.caption.copy(fontWeight = if (on) FontWeight.Bold else FontWeight.Medium), color = text, maxLines = 1)
+        Text(name, style = Saqr.type.caption.copy(fontWeight = if (on) FontWeight.Bold else FontWeight.Medium), color = text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 

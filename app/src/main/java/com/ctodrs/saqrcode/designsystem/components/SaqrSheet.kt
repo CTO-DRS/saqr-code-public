@@ -1,5 +1,8 @@
 package com.ctodrs.saqrcode.designsystem.components
 
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -67,6 +70,12 @@ fun SaqrSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = c.surface1, contentColor = c.text1, scrimColor = c.bg.copy(alpha = 0.6f),
+        // v0.1.98: rounder top, a slim accent-tinted handle
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        dragHandle = {
+            Box(Modifier.padding(top = 10.dp, bottom = 6.dp).size(width = 40.dp, height = 4.dp).clip(RoundedCornerShape(2.dp))
+                .background(Brush.horizontalGradient(listOf(c.text3.copy(alpha = 0.5f), c.accent.copy(alpha = 0.7f), c.text3.copy(alpha = 0.5f)))))
+        },
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = Sp.lg, end = Sp.lg, bottom = Sp.xl)) { content() }
     }

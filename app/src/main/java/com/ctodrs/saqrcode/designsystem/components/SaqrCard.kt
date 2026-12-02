@@ -1,4 +1,5 @@
 package com.ctodrs.saqrcode.designsystem.components
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -35,7 +36,7 @@ fun SaqrCard(
     Box(
         modifier
             .then(if (onClick != null) Modifier.pressable(onClick = onClick) else Modifier)
-            .clip(shape).background(color).border(1.dp, border, shape).padding(padding),
+            .clip(shape).saqrSurface(shape, color, border).padding(padding), // v0.1.98 modern surface
     ) { content() }
 }
 
@@ -46,7 +47,8 @@ fun GlassPill(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, cont
     Row(
         modifier.heightIn(min = 44.dp)
             .then(if (onClick != null) Modifier.pressable(onClick = onClick) else Modifier)
-            .clip(CircleShape).background(c.glass).border(1.dp, c.border, CircleShape)
+            .shadow(if (c.isDark) 10.dp else 6.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.35f), spotColor = Color.Black.copy(alpha = 0.35f))
+            .clip(CircleShape).saqrSurface(CircleShape, c.glass, c.border)
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
