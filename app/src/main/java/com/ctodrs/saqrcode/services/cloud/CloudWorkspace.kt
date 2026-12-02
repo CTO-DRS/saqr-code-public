@@ -24,6 +24,9 @@ class CloudWorkspace(
 
     val isOpen get() = sandbox != null
 
+    /** SAQR AI phase 5: the same redaction for live output lines and labels shown in the chat. */
+    fun redactLine(s: String): String = redact(s)
+
     fun idleExpired(): Boolean = sandbox != null && clock() - lastUsedAt > limits.idleKillSec * 1000L
 
     suspend fun sync(): String = guarded { sb -> syncInto(sb) }

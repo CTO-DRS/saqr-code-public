@@ -122,6 +122,8 @@ interface RunHooks {
     /** SAQR AI phase 1: the team's task graph changed. */
     fun onGraph(project: String, graph: TaskGraph) {}
 
+    /** SAQR AI phase 5: the shared cloud computer (null = the session's own workspace, as before). */
+    val cloudHub: com.ctodrs.saqrcode.core.agent.cloud.CloudHub? get() = null
     companion object { val NONE = object : RunHooks {} }
 }
 

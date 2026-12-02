@@ -77,6 +77,8 @@ fun SaqrComputer() {
             Text(stringResource(R.string.computer_sub), style = Saqr.type.bodySmall, color = c.text2)
         }
         item { ComputerHero(ready, a.cloudTokenSet, usedSec, daily) }
+        // SAQR AI phase 5: the machines the CloudHub has open, who controls them, live output and controls
+        item { com.ctodrs.saqrcode.features.ide.ui.sections.CloudHubPane(null, inset = false) }
         item { Text(stringResource(R.string.computer_jobs), style = Saqr.type.label.copy(fontWeight = FontWeight.SemiBold), color = c.text2) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(Sp.sm)) {
