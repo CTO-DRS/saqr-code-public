@@ -29,11 +29,12 @@ import com.ctodrs.saqrcode.SaqrApp
 import com.ctodrs.saqrcode.core.agent.FalconRouter
 import com.ctodrs.saqrcode.core.agent.ModelPrice
 import com.ctodrs.saqrcode.core.agent.SavingsLedger
-import com.ctodrs.saqrcode.designsystem.components.GhostButton
 import com.ctodrs.saqrcode.designsystem.components.LabeledIcon
 import com.ctodrs.saqrcode.designsystem.components.ListRow
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
 import com.ctodrs.saqrcode.designsystem.components.Tag
+import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
@@ -85,7 +86,7 @@ internal fun MonthlyBudgetEditor(ui: AgentSettingsUi) {
             SaqrField(text, { text = it.filter { ch -> ch.isDigit() || ch == '.' }; status = null }, Modifier.weight(1f), placeholder = "10", mono = true,
                 keyboard = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             Spacer(Modifier.width(Sp.sm))
-            GhostButton(stringResource(R.string.save), { ui.onBudget(text.toDoubleOrNull()?.takeIf { it > 0 }); status = savedText }, icon = Lucide.Save)
+            SaqrButton(stringResource(R.string.save), { ui.onBudget(text.toDoubleOrNull()?.takeIf { it > 0 }); status = savedText }, icon = Lucide.Save, variant = ButtonVariant.Text)
         }
         status?.let { Text(it, style = Saqr.type.caption, color = c.text2) }
 
@@ -97,7 +98,7 @@ internal fun MonthlyBudgetEditor(ui: AgentSettingsUi) {
             SaqrField(dayText, { dayText = it.filter { ch -> ch.isDigit() || ch == '.' }; status = null }, Modifier.weight(1f), placeholder = "2", mono = true,
                 keyboard = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             Spacer(Modifier.width(Sp.sm))
-            GhostButton(stringResource(R.string.save), { ui.onDailyBudget(dayText.toDoubleOrNull()?.takeIf { it > 0 }); status = savedText }, icon = Lucide.Save)
+            SaqrButton(stringResource(R.string.save), { ui.onDailyBudget(dayText.toDoubleOrNull()?.takeIf { it > 0 }); status = savedText }, icon = Lucide.Save, variant = ButtonVariant.Text)
         }
     }
 }
@@ -121,7 +122,7 @@ internal fun PricesEditor(ui: AgentSettingsUi) {
                 SIcon(Lucide.Pencil, size = 15.dp, tint = c.text3)
             }
         }
-        GhostButton(stringResource(R.string.add_price), { editing = ModelPrice("", 0.0, 0.0) }, Modifier.padding(horizontal = Sp.sm), icon = Lucide.Plus)
+        SaqrButton(stringResource(R.string.add_price), { editing = ModelPrice("", 0.0, 0.0) }, Modifier.padding(horizontal = Sp.sm), icon = Lucide.Plus, variant = ButtonVariant.Text)
     }
     editing?.let { p ->
         var model by remember(p) { mutableStateOf(p.model) }

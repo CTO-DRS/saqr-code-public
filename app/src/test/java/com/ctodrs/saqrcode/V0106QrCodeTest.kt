@@ -1,7 +1,7 @@
 package com.ctodrs.saqrcode
 
 import com.ctodrs.saqrcode.features.developer.ui.components.DeveloperLinks
-import com.ctodrs.saqrcode.shared.util.QrCode
+import com.ctodrs.saqrcode.features.developer.domain.QrCode
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

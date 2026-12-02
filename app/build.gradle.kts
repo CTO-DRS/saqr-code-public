@@ -11,12 +11,13 @@ val keystoreProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
-// v0.11 offline licensing: HMAC key for license tokens. Set `licenseKey=<64 hex chars>` in
-// keystore.properties (private repo only). The fallback is a PUBLIC dev key — anyone can mint
-// tokens against it; real distributions must ship the private key. See NOTICE.md.
-val devLicenseKey = "0000000000000000000000000000000000000000000000000000000000000064"
-val licenseKeyHex = keystoreProps.getProperty("licenseKey") ?: devLicenseKey
-val releaseLicenseKey = keystoreProps.getProperty("licenseKey")?.trim().orEmpty()
+// v0.1.89 offline licensing: Ed25519. The app carries only the PUBLIC key, which can verify
+// tokens but never mint them, so it is safe in source and in every build. The private signing
+// seed stays with the developer (vault / keystore.properties → licenseSigningKey, used by
+// scripts/license_tool.py). `licensePublicKey` in keystore.properties may override it for tests.
+val licensePublicKeyHex = (keystoreProps.getProperty("licensePublicKey")?.trim()
+    ?: "d61ed75dc771abd45a8d822721049e642e23374c2142870a8c6ab5f86cb0b8ae").lowercase()
+require(licensePublicKeyHex.matches(Regex("[0-9a-f]{64}"))) { "licensePublicKey must be 64 hex chars" }
 
 android {
     namespace = "com.ctodrs.saqrcode"
@@ -27,12 +28,12 @@ android {
         applicationId = "com.ctodrs.saqrcode"
         minSdk = 26
         targetSdk = 35
-        versionCode = 128
-        versionName = "0.1.89"
+        versionCode = 143
+        versionName = "0.2.4"
         ndk { abiFilters += "arm64-v8a" }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         resourceConfigurations += listOf("en", "ar")
-        buildConfigField("String", "SAQR_LICENSE_KEY", "\"$licenseKeyHex\"")
+        buildConfigField("String", "SAQR_LICENSE_PUBKEY", "\"$licensePublicKeyHex\"")
     }
 
     signingConfigs {
@@ -48,12 +49,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
-            // Never let a release inherit the publicly known development license key or debug signing.
-            buildConfigField(
-                "String", "SAQR_LICENSE_KEY",
-                "\"${releaseLicenseKey.takeIf { it.matches(Regex("[0-9a-fA-F]{64}")) }.orEmpty()}\""
-            )
+            // R8 shrinks unused library code; names stay readable (-dontobfuscate in proguard-rules.pro).
+            isMinifyEnabled = true
             signingConfig = signingConfigs.getByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
@@ -119,9 +116,6 @@ tasks.configureEach {
             }
             if (!rootProject.file(keystoreProps.getProperty("storeFile")!!).isFile) {
                 throw GradleException("Release signing storeFile does not exist")
-            }
-            if (!releaseLicenseKey.matches(Regex("[0-9a-fA-F]{64}"))) {
-                throw GradleException("Release licenseKey must be configured as 64 hexadecimal characters")
             }
         }
     }

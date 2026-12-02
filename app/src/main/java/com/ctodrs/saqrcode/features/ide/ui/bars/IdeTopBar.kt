@@ -38,9 +38,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.designsystem.components.FalconMark
-import com.ctodrs.saqrcode.designsystem.components.GlassIconButton
 import com.ctodrs.saqrcode.designsystem.components.GlassPill
-import com.ctodrs.saqrcode.designsystem.components.PillIcon
+import com.ctodrs.saqrcode.designsystem.components.buttons.IconButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrIconButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Radius
@@ -77,16 +77,16 @@ fun IdeTopBar(
         Modifier.fillMaxWidth().height(TopBarHeight).padding(horizontal = Sp.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GlassIconButton(Lucide.PanelLeft, stringResource(R.string.menu), onDrawer)
-        onSearch?.let { GlassIconButton(Lucide.Search, stringResource(R.string.palette_open), it) }
-        onPaneSettings?.let { GlassIconButton(Lucide.Settings, stringResource(R.string.settings_of_feature, stringResource(paneMeta(pane).second)), it) }
+        SaqrIconButton(Lucide.PanelLeft, stringResource(R.string.menu), onDrawer)
+        onSearch?.let { SaqrIconButton(Lucide.Search, stringResource(R.string.palette_open), it) }
+        onPaneSettings?.let { SaqrIconButton(Lucide.Settings, stringResource(R.string.settings_of_feature, stringResource(paneMeta(pane).second)), it) }
         Spacer(Modifier.weight(1f))
         GlassPill { center() }
         Spacer(Modifier.weight(1f))
         GlassPill {
-            PillIcon(Lucide.Globe, stringResource(R.string.tab_preview), { onPane(Pane.PREVIEW) }, active = pane == Pane.PREVIEW)
-            PillIcon(Lucide.SquareTerminal, stringResource(R.string.tab_terminal), { onPane(Pane.TERMINAL) }, active = pane == Pane.TERMINAL)
-            PillIcon(Lucide.Package, stringResource(R.string.tab_build), { onPane(Pane.BUILD) }, active = pane == Pane.BUILD)
+            SaqrIconButton(Lucide.Globe, stringResource(R.string.tab_preview), { onPane(Pane.PREVIEW) }, active = pane == Pane.PREVIEW, variant = IconButtonVariant.Ghost)
+            SaqrIconButton(Lucide.SquareTerminal, stringResource(R.string.tab_terminal), { onPane(Pane.TERMINAL) }, active = pane == Pane.TERMINAL, variant = IconButtonVariant.Ghost)
+            SaqrIconButton(Lucide.Package, stringResource(R.string.tab_build), { onPane(Pane.BUILD) }, active = pane == Pane.BUILD, variant = IconButtonVariant.Ghost)
             overflow?.invoke()
         }
     }
@@ -110,4 +110,30 @@ fun paneMeta(pane: Int): Pair<ImageVector, Int> = when (pane) {
     Pane.PREVIEW -> Lucide.Globe to R.string.tab_preview
     Pane.BUILD -> Lucide.Package to R.string.tab_build
     else -> Lucide.Sparkles to R.string.tab_agent
+}
+
+/** v0.1.96 «صقر شات» top bar: settings, the title (or the running pill), and the chat menu. */
+@Composable
+fun ChatModeTopBar(onSettings: () -> Unit, overflow: @Composable () -> Unit, running: Boolean, onStop: () -> Unit) {
+    val c = Saqr.colors
+    Row(
+        Modifier.fillMaxWidth().height(TopBarHeight).padding(horizontal = Sp.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SaqrIconButton(Lucide.Settings, stringResource(R.string.settings), onSettings)
+        Spacer(Modifier.weight(1f))
+        GlassPill {
+            Row(Modifier.padding(horizontal = Sp.md), verticalAlignment = Alignment.CenterVertically) {
+                SIcon(Lucide.Sparkles, size = 16.dp, tint = c.accentText)
+                Spacer(Modifier.width(Sp.sm))
+                Text(stringResource(R.string.shell_chat), style = Saqr.type.label.copy(fontWeight = FontWeight.SemiBold), color = c.text1, maxLines = 1)
+                if (running) {
+                    Spacer(Modifier.width(Sp.sm))
+                    SaqrIconButton(Lucide.Square, stringResource(R.string.stop), onStop, variant = IconButtonVariant.Ghost)
+                }
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        GlassPill { overflow() }
+    }
 }

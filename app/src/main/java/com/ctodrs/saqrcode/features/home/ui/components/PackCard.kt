@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.data.SaqrPack
 import com.ctodrs.saqrcode.data.Template
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrCard
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
 import com.ctodrs.saqrcode.designsystem.components.pressable
@@ -43,7 +42,7 @@ import com.ctodrs.saqrcode.designsystem.theme.Radius
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
 import com.ctodrs.saqrcode.designsystem.theme.Sp
 import com.ctodrs.saqrcode.features.home.presentation.templateGallery
-import com.ctodrs.saqrcode.shared.components.errorLine
+import com.ctodrs.saqrcode.designsystem.components.errorLine
 
 /** v0.14 skill pack: a home-screen template card for an installed .saqrpack bundle. */
 @Composable

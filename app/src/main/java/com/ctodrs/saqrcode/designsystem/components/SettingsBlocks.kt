@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrIconButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Radius
@@ -61,7 +62,7 @@ internal fun Modifier.polite(): Modifier = this.semantics {
 @Composable
 internal fun SettingsTopBar(title: String, onBack: () -> Unit) {
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = Sp.md, vertical = Sp.md), verticalAlignment = Alignment.CenterVertically) {
-        GlassIconButton(Lucide.ArrowLeft, stringResource(R.string.back), onBack)
+        SaqrIconButton(Lucide.ArrowLeft, stringResource(R.string.back), onBack)
         Spacer(Modifier.width(Sp.md))
         Text(title, style = Saqr.type.title1, color = Saqr.colors.text1)
     }

@@ -38,12 +38,12 @@ data class SaqrColors(
 )
 val DarkSaqr = SaqrColors(
     isDark = true,
-    bg = Color(0xFF0A0B0D),
-    surface1 = Color(0xFF111317),
-    surface2 = Color(0xFF171A1F),
-    surface3 = Color(0xFF1F232A),
-    border = Color(0xFF23272E),
-    borderStrong = Color(0xFF30353E),
+    bg = Color(0xFF08090C),          // v0.1.98: a touch deeper, surfaces lifted a little cooler
+    surface1 = Color(0xFF101319),
+    surface2 = Color(0xFF161A21),
+    surface3 = Color(0xFF1E232C),
+    border = Color(0xFF242A33),
+    borderStrong = Color(0xFF333A45),
     text1 = Color(0xFFEDEEF0),
     text2 = Color(0xFFA4AAB3),
     text3 = Color(0xFF6D737D),
@@ -65,7 +65,7 @@ val DarkSaqr = SaqrColors(
     codeHeader = Color(0xFF14171B),
     termBg = Color(0xFF07080A),
     termText = Color(0xFFD3D9E0),
-    glass = Color(0xE6171A1F),
+    glass = Color(0xE0161A21),
     scrim = Color(0xFF0A0B0D),
 )
 val LightSaqr = SaqrColors(
@@ -136,3 +136,16 @@ val NightSaqr = SaqrColors(
     glass = Color(0xE60E1013),
     scrim = Color(0xFF000000),
 )
+
+/**
+ * Button colours that do not come from the theme pack: the warm shade the primary gradient blends toward, and the
+ * developer sheet palette (always drawn on its own dark indigo surface, so it is fixed in every theme).
+ */
+object ButtonPalette {
+    val primaryShade = Color(0xFFC98F2A)
+    val sheetPrimaryStart = Color(0xFF6366F1)
+    val sheetPrimaryEnd = Color(0xFF8B5CF6)
+    val sheetFill = Color(0x1AFFFFFF)
+    val sheetBorder = Color(0x33FFFFFF)
+    val sheetContent = Color.White
+}

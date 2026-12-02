@@ -27,9 +27,9 @@ import com.ctodrs.saqrcode.BuildConfig
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.SaqrApp
 import com.ctodrs.saqrcode.core.agent.SlashCommands
-import com.ctodrs.saqrcode.designsystem.components.GhostButton
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
+import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.components.polite
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.theme.Radius
@@ -232,29 +232,29 @@ internal fun SyncSection() {
             supporting = stringResource(R.string.sync_repo_hint),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Sp.sm)) {
-            GhostButton(
+            SaqrButton(
                 if (busyKind == "push" || busyKind == "create") stringResource(R.string.sync_tag_pushing) else stringResource(R.string.sync_push),
-                { push() }, icon = Lucide.CloudUpload, enabled = busyKind == null,
+                { push() }, icon = Lucide.CloudUpload, enabled = busyKind == null, variant = ButtonVariant.Text,
             )
-            GhostButton(
+            SaqrButton(
                 if (busyKind == "pull" || busyKind == "import") stringResource(R.string.sync_tag_pulling) else stringResource(R.string.sync_pull),
-                { pull() }, icon = Lucide.ArrowDownToLine, enabled = busyKind == null,
+                { pull() }, icon = Lucide.ArrowDownToLine, enabled = busyKind == null, variant = ButtonVariant.Text,
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Sp.sm)) {
-            GhostButton(stringResource(R.string.sync_share), { share() }, icon = Lucide.ArrowUpFromLine, enabled = busyKind == null)
-            GhostButton(stringResource(R.string.sync_import), { filePicker.launch(arrayOf("*/*")) }, icon = Lucide.HardDrive, enabled = busyKind == null)
+            SaqrButton(stringResource(R.string.sync_share), { share() }, icon = Lucide.ArrowUpFromLine, enabled = busyKind == null, variant = ButtonVariant.Text)
+            SaqrButton(stringResource(R.string.sync_import), { filePicker.launch(arrayOf("*/*")) }, icon = Lucide.HardDrive, enabled = busyKind == null, variant = ButtonVariant.Text)
         }
         Text(stringResource(R.string.chat_backup_desc), style = Saqr.type.micro, color = c.text3)
         Row(horizontalArrangement = Arrangement.spacedBy(Sp.sm)) {
-            GhostButton(stringResource(R.string.chat_backup), {
+            SaqrButton(stringResource(R.string.chat_backup), {
                 if (com.ctodrs.saqrcode.data.SyncKit.passphraseProblem(pass) != null) errRes = R.string.sync_pass_short
                 else { errRes = null; chatSave.launch(com.ctodrs.saqrcode.data.ChatBackup.FILE_NAME) }
-            }, icon = Lucide.ArrowUpFromLine, enabled = busyKind == null)
-            GhostButton(stringResource(R.string.chat_restore), {
+            }, icon = Lucide.ArrowUpFromLine, enabled = busyKind == null, variant = ButtonVariant.Text)
+            SaqrButton(stringResource(R.string.chat_restore), {
                 if (com.ctodrs.saqrcode.data.SyncKit.passphraseProblem(pass) != null) errRes = R.string.sync_pass_short
                 else { errRes = null; chatOpen.launch(arrayOf("*/*")) }
-            }, icon = Lucide.HardDrive, enabled = busyKind == null)
+            }, icon = Lucide.HardDrive, enabled = busyKind == null, variant = ButtonVariant.Text)
         }
         chatMsg?.let { Text(it, style = Saqr.type.micro, color = c.text2, modifier = Modifier.polite()) }
         if (settings.accounts.github == null) {
@@ -282,7 +282,7 @@ internal fun SyncSection() {
                 )
                 Text(stringResource(R.string.sync_counts, p.settings.size, saved, cmds, packs), style = Saqr.type.micro, color = c.text2)
                 Text(stringResource(R.string.sync_apply_warn), style = Saqr.type.micro, color = c.warning)
-                PrimaryButton(stringResource(R.string.sync_apply), {
+                SaqrButton(stringResource(R.string.sync_apply), {
                     val a = com.ctodrs.saqrcode.data.SyncKit.apply(p, settings)
                     settings.syncAt = System.currentTimeMillis()
                     pending = null
@@ -296,7 +296,7 @@ internal fun SyncSection() {
             }
         }
         if (repoMissing) {
-            GhostButton(stringResource(R.string.sync_create_repo), { createAndPush() }, icon = Lucide.ExternalLink, enabled = busyKind == null)
+            SaqrButton(stringResource(R.string.sync_create_repo), { createAndPush() }, icon = Lucide.ExternalLink, enabled = busyKind == null, variant = ButtonVariant.Text)
         }
         errRes?.let { Text(stringResource(it), style = Saqr.type.caption, color = c.danger, modifier = Modifier.polite()) }
     }

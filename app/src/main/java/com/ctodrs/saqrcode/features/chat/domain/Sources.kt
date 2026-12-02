@@ -28,10 +28,10 @@ object Sources {
     }
 
     fun kindOf(tool: String): SourceRef.Kind? = when (tool) {
-        Tools.READ, Tools.LIST, Tools.WRITE, Tools.EDIT, Tools.MULTI_EDIT, Tools.MOVE, Tools.DELETE -> SourceRef.Kind.FILE
+        Tools.READ, Tools.LIST, Tools.WRITE, Tools.EDIT, Tools.MULTI_EDIT, Tools.MOVE, Tools.DELETE, Tools.DOCUMENT -> SourceRef.Kind.FILE
         Tools.RUN -> SourceRef.Kind.TERMINAL
         Tools.SEARCH, Tools.PROJECT_SEARCH, Tools.WEB_SEARCH -> if (tool == Tools.WEB_SEARCH) SourceRef.Kind.WEB else SourceRef.Kind.SEARCH
-        Tools.WEB_FETCH -> SourceRef.Kind.WEB
+        Tools.WEB_FETCH, Tools.BROWSER -> SourceRef.Kind.WEB
         Tools.GIT_STATUS, Tools.GIT_DIFF, Tools.GIT_LOG, Tools.GIT_COMMIT, Tools.GIT_BRANCH, Tools.GIT_PULL, Tools.GIT_PUSH -> SourceRef.Kind.GIT
         Tools.MEMORY_SAVE, Tools.MEMORY_FORGET -> SourceRef.Kind.MEMORY
         Tools.LINT, Tools.TESTS -> SourceRef.Kind.TESTS

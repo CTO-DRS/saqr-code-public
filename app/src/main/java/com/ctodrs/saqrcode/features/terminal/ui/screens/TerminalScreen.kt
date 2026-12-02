@@ -69,9 +69,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.SaqrApp
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrCard
 import com.ctodrs.saqrcode.designsystem.components.Spinner
+import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonSize
+import com.ctodrs.saqrcode.designsystem.components.buttons.IconButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrIconButton
 import com.ctodrs.saqrcode.designsystem.components.pressable
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
@@ -80,7 +83,6 @@ import com.ctodrs.saqrcode.designsystem.theme.Radius
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
 import com.ctodrs.saqrcode.designsystem.theme.Sp
 import com.ctodrs.saqrcode.features.ide.presentation.Workspace
-import com.ctodrs.saqrcode.features.terminal.ui.bars.ChromeIcon
 import com.ctodrs.saqrcode.features.terminal.ui.bars.EXTRA_KEYS
 import com.ctodrs.saqrcode.features.terminal.ui.bars.ExtraKey
 import com.ctodrs.saqrcode.services.terminal.LinuxEnv
@@ -184,7 +186,7 @@ fun TerminalContent(
                             color = if (error) c.danger else c.text2, maxLines = 2)
                     }
                     Spacer(Modifier.width(Sp.sm))
-                    if (installing) Spinner(22.dp) else PrimaryButton(stringResource(R.string.install), onInstall, icon = Lucide.Zap)
+                    if (installing) Spinner(22.dp) else SaqrButton(stringResource(R.string.install), onInstall, icon = Lucide.Zap)
                 }
             }
         }
@@ -218,11 +220,11 @@ fun TerminalContent(
                             SIcon(Lucide.Plus, size = 15.dp, tint = chromeText, contentDescription = stringResource(R.string.term_new_tab))
                         }
                     }
-                    ChromeIcon(Lucide.Minus, stringResource(R.string.term_smaller)) { onFont(fontSize - 1) }
-                    ChromeIcon(Lucide.Plus, stringResource(R.string.term_bigger)) { onFont(fontSize + 1) }
-                    ChromeIcon(Lucide.Copy, stringResource(R.string.copy), onCopyAll)
-                    ChromeIcon(Lucide.ClipboardPaste, stringResource(R.string.term_paste), onPaste)
-                    ChromeIcon(Lucide.RotateCcw, stringResource(R.string.restart_shell), onRestart)
+                    SaqrIconButton(Lucide.Minus, stringResource(R.string.term_smaller), onClick = { onFont(fontSize - 1) }, variant = IconButtonVariant.Ghost, size = ButtonSize.Small, tint = chromeText)
+                    SaqrIconButton(Lucide.Plus, stringResource(R.string.term_bigger), onClick = { onFont(fontSize + 1) }, variant = IconButtonVariant.Ghost, size = ButtonSize.Small, tint = chromeText)
+                    SaqrIconButton(Lucide.Copy, stringResource(R.string.copy), onClick = onCopyAll, variant = IconButtonVariant.Ghost, size = ButtonSize.Small, tint = chromeText)
+                    SaqrIconButton(Lucide.ClipboardPaste, stringResource(R.string.term_paste), onClick = onPaste, variant = IconButtonVariant.Ghost, size = ButtonSize.Small, tint = chromeText)
+                    SaqrIconButton(Lucide.RotateCcw, stringResource(R.string.restart_shell), onClick = onRestart, variant = IconButtonVariant.Ghost, size = ButtonSize.Small, tint = chromeText)
                 }
                 // ---- screen
                 val style = Saqr.type.monoSmall.copy(fontFamily = JetBrainsMono, fontSize = fontSize.sp, lineHeight = (fontSize * 1.3f).sp, color = Color(palette.fg))

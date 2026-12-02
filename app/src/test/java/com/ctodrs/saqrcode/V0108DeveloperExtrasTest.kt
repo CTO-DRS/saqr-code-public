@@ -69,7 +69,7 @@ class V0108DeveloperExtrasTest {
     @Test fun `check for updates button reports an available version`() {
         val json = """[{"tag_name":"v0.1.9-debug","html_url":"https://github.com/x/y/releases/tag/v0.1.9-debug"}]"""
         rule.setContent { SaqrTheme("dark") { DeveloperCard(versionName = "0.1.6", fetchReleases = { json }) } }
-        rule.onNodeWithContentDescription("تحقق من التحديثات").assertHeightIsAtLeast(48.dp).performClick()
+        rule.onButton("تحقق من التحديثات").assertHeightIsAtLeast(48.dp).performClick()
         rule.waitUntil(5000) { rule.onAllNodesWithTextCount("الإصدار 0.1.9 متاح") > 0 }
         rule.onNodeWithText("الإصدار 0.1.9 متاح").assertExists()
     }
@@ -77,3 +77,7 @@ class V0108DeveloperExtrasTest {
 
 private fun androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>.onAllNodesWithTextCount(t: String) =
     onAllNodes(androidx.compose.ui.test.hasText(t)).fetchSemanticsNodes().size
+
+/** A labelled SaqrButton: the clickable node whose merged text is [label]. */
+private fun androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>.onButton(label: String) =
+    onNode(androidx.compose.ui.test.hasText(label) and androidx.compose.ui.test.hasClickAction())

@@ -54,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.ctodrs.saqrcode.R
+import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.components.pressable
 import com.ctodrs.saqrcode.designsystem.icons.Brands
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
@@ -67,7 +69,7 @@ import com.ctodrs.saqrcode.features.developer.ui.components.DeveloperLinks
 import com.ctodrs.saqrcode.features.developer.ui.components.iconFor
 import com.ctodrs.saqrcode.features.developer.ui.components.labelFor
 import com.ctodrs.saqrcode.features.developer.ui.components.labelOf
-import com.ctodrs.saqrcode.shared.util.QrCode
+import com.ctodrs.saqrcode.features.developer.domain.QrCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -119,28 +121,14 @@ fun DeveloperLinkSheetContent(link: DeveloperLinks.Link, onOpen: () -> Unit, onC
         )
         Spacer(Modifier.height(18.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SheetButton(stringResource(R.string.dev_qr_open), Lucide.ExternalLink, true, Modifier.weight(1f), onOpen)
-            SheetButton(stringResource(R.string.dev_qr_copy), Lucide.Copy, false, Modifier.weight(1f), onCopy)
+            SaqrButton(stringResource(R.string.dev_qr_open), onClick = onOpen, modifier = Modifier.weight(1f), icon = Lucide.ExternalLink, variant = ButtonVariant.SheetPrimary)
+            SaqrButton(stringResource(R.string.dev_qr_copy), onClick = onCopy, modifier = Modifier.weight(1f), icon = Lucide.Copy, variant = ButtonVariant.Sheet)
         }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SheetButton(stringResource(R.string.dev_qr_share_link), Lucide.Share2, false, Modifier.weight(1f), onShareLink)
-            SheetButton(stringResource(R.string.dev_qr_share_img), Lucide.Image, false, Modifier.weight(1f), onShareQr)
+            SaqrButton(stringResource(R.string.dev_qr_share_link), onClick = onShareLink, modifier = Modifier.weight(1f), icon = Lucide.Share2, variant = ButtonVariant.Sheet)
+            SaqrButton(stringResource(R.string.dev_qr_share_img), onClick = onShareQr, modifier = Modifier.weight(1f), icon = Lucide.Image, variant = ButtonVariant.Sheet)
         }
-    }
-}
-@Composable
-internal fun SheetButton(text: String, icon: ImageVector, primary: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
-    val bg = if (primary) Brush.linearGradient(listOf(Color(0xFF6366F1), Color(0xFF8B5CF6))) else Brush.linearGradient(listOf(Color(0x1AFFFFFF), Color(0x1AFFFFFF)))
-    Row(
-        modifier.heightIn(min = 52.dp).clip(shape).background(bg).border(1.dp, Color(0x33FFFFFF), shape).pressable(onClick = onClick)
-            .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = text },
-        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
-    ) {
-        SIcon(icon, size = 18.dp, tint = Color.White)
-        Spacer(Modifier.width(8.dp))
-        Text(text, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), color = Color.White)
     }
 }
 /** White tile with a 2-module quiet zone; the matrix is drawn dark on white so every scanner reads it. */

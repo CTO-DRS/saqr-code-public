@@ -54,15 +54,13 @@ import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.SaqrApp
 import com.ctodrs.saqrcode.data.AccountStore
 import com.ctodrs.saqrcode.data.GitHubAccount
-import com.ctodrs.saqrcode.designsystem.components.GhostButton
-import com.ctodrs.saqrcode.designsystem.components.GlassIconButton
 import com.ctodrs.saqrcode.designsystem.components.Group
 import com.ctodrs.saqrcode.designsystem.components.LabeledIcon
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
 import com.ctodrs.saqrcode.designsystem.components.SectionLabel
 import com.ctodrs.saqrcode.designsystem.components.Segmented
 import com.ctodrs.saqrcode.designsystem.components.Tag
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrIconButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Radius
@@ -73,7 +71,7 @@ import com.ctodrs.saqrcode.features.accounts.ui.components.IdentityCard
 import com.ctodrs.saqrcode.features.accounts.ui.components.OtherHostsCard
 import com.ctodrs.saqrcode.services.git.GitHubApi
 import com.ctodrs.saqrcode.services.git.Redact
-import com.ctodrs.saqrcode.shared.components.errorLine
+import com.ctodrs.saqrcode.designsystem.components.errorLine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -153,7 +151,7 @@ fun AccountsScreen(onBack: () -> Unit) {
         onHostKind = { h, k -> settings.accounts.setHostKind(h, k); settings.accountsChanged() },
         onRemoveHost = { h -> settings.accounts.removeHost(h); settings.accountsChanged() },
     )
-    com.ctodrs.saqrcode.shared.components.PaywallDialog(
+    com.ctodrs.saqrcode.designsystem.components.PaywallDialog(
         show = hostGate, onDismiss = { hostGate = false }, onOpenPaywall = onBack,
     )
     AccountsContent(ui, onBack)
@@ -176,7 +174,7 @@ fun AccountsContent(ui: AccountsUi, onBack: () -> Unit) {
     val c = Saqr.colors
     Column(Modifier.fillMaxSize().background(c.bg)) {
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = Sp.md, vertical = Sp.md), verticalAlignment = Alignment.CenterVertically) {
-            GlassIconButton(Lucide.ArrowLeft, stringResource(R.string.back), onBack)
+            SaqrIconButton(Lucide.ArrowLeft, stringResource(R.string.back), onBack)
             Spacer(Modifier.width(Sp.md))
             Text(stringResource(R.string.accounts), style = Saqr.type.title1, color = c.text1)
         }

@@ -38,14 +38,12 @@ import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.BuildConfig
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.data.SettingsStore
-import com.ctodrs.saqrcode.designsystem.components.GhostButton
-import com.ctodrs.saqrcode.designsystem.components.GlassIconButton
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrCard
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
-import com.ctodrs.saqrcode.designsystem.components.SecondaryButton
 import com.ctodrs.saqrcode.designsystem.components.SectionLabel
 import com.ctodrs.saqrcode.designsystem.components.Tag
+import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
@@ -77,6 +75,7 @@ fun MerchantToolsCard(settings: SettingsStore) {
 
     var payLink by remember { mutableStateOf(settings.moyasarPayLink) }
     var secret by remember { mutableStateOf(settings.moyasarSecret() ?: "") }
+    var signingSeed by remember { mutableStateOf(settings.licenseSigningSeed() ?: "") }
     var email by remember { mutableStateOf("") }
     var invoice by remember { mutableStateOf<Moyasar.Invoice?>(null) }
     var token by remember { mutableStateOf("") }
@@ -98,16 +97,19 @@ fun MerchantToolsCard(settings: SettingsStore) {
             SaqrField(value = payLink, onChange = { payLink = it }, label = stringResource(R.string.merchant_pay_link))
             SaqrField(value = secret, onChange = { secret = it }, label = stringResource(R.string.merchant_secret),
                 mono = true, visual = PasswordVisualTransformation())
-            SecondaryButton(stringResource(R.string.merchant_save), {
+            SaqrField(value = signingSeed, onChange = { signingSeed = it }, label = stringResource(R.string.merchant_signing_key),
+                mono = true, visual = PasswordVisualTransformation())
+            SaqrButton(stringResource(R.string.merchant_save), {
                 settings.moyasarPayLink = payLink
                 settings.setMoyasarSecret(secret)
+                settings.setLicenseSigningSeed(signingSeed)
                 note = savedMsg
-            }, icon = Lucide.Check)
+            }, icon = Lucide.Check, variant = ButtonVariant.Secondary)
             SaqrField(value = email, onChange = { email = it }, label = stringResource(R.string.merchant_email), placeholder = "name@example.com")
             Row(horizontalArrangement = Arrangement.spacedBy(Sp.md)) {
                 Plans.CATALOG.forEach { plan ->
-                    GhostButton(stringResource(planTitleRes(plan.tier)), {
-                        val cl = client() ?: return@GhostButton
+                    SaqrButton(stringResource(planTitleRes(plan.tier)), {
+                        val cl = client() ?: return@SaqrButton
                         busy = true; token = ""
                         scope.launch {
                             val body = Moyasar.createInvoiceBody(
@@ -120,7 +122,7 @@ fun MerchantToolsCard(settings: SettingsStore) {
                                 .onFailure { note = it.message }
                             busy = false
                         }
-                    }, enabled = !busy)
+                    }, enabled = !busy, variant = ButtonVariant.Text)
                 }
             }
             invoice?.let { inv ->
@@ -128,13 +130,13 @@ fun MerchantToolsCard(settings: SettingsStore) {
                     Text("${inv.id}", style = Saqr.type.monoMicro, color = c.text3, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(stringResource(R.string.merchant_invoice_status, inv.status.name.lowercase()), style = Saqr.type.caption, color = c.text2)
                     if (inv.url.isNotBlank()) {
-                        GhostButton(stringResource(R.string.merchant_open_invoice), {
+                        SaqrButton(stringResource(R.string.merchant_open_invoice), {
                             runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(inv.url))) }
-                        }, icon = Lucide.ExternalLink)
+                        }, icon = Lucide.ExternalLink, variant = ButtonVariant.Text)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(Sp.md)) {
-                        GhostButton(stringResource(R.string.merchant_refresh), {
-                            val cl = client() ?: return@GhostButton
+                        SaqrButton(stringResource(R.string.merchant_refresh), {
+                            val cl = client() ?: return@SaqrButton
                             busy = true
                             scope.launch {
                                 cl.fetchInvoice(inv.id)
@@ -142,12 +144,15 @@ fun MerchantToolsCard(settings: SettingsStore) {
                                     .onFailure { note = it.message }
                                 busy = false
                             }
-                        }, icon = Lucide.RefreshCw, enabled = !busy)
+                        }, icon = Lucide.RefreshCw, enabled = !busy, variant = ButtonVariant.Text)
                         if (inv.status == Moyasar.InvoiceStatus.PAID && token.isBlank()) {
-                            GhostButton(stringResource(R.string.merchant_mint_token), {
-                                val key = Paywall.licenseKey()
-                                if (key == null) note = "no license key in this build"
-                                else {
+                            SaqrButton(stringResource(R.string.merchant_mint_token), {
+                                val key = settings.licenseSigningSeed()?.let { LicenseCodec.decodeKey(it) }
+                                val buildPub = Paywall.licensePublicKey()
+                                if (key == null) note = "Set the license signing key (64 hex) first"
+                                else if (buildPub == null || !LicenseCodec.publicKeyOf(key).contentEquals(buildPub)) {
+                                    note = "This signing key does not match the app's license public key"
+                                } else {
                                     val tierStr = when (inv.description.substringAfter("Saqr Code ", "pro")) {
                                         "student_monthly" -> LicenseCodec.TIER_STUDENT
                                         "lifetime" -> LicenseCodec.TIER_LIFETIME
@@ -157,14 +162,14 @@ fun MerchantToolsCard(settings: SettingsStore) {
                                     token = LicenseCodec.sign(tierStr, email.ifBlank { null }, inv.id, exp, System.currentTimeMillis(), key)
                                     note = tokenReady
                                 }
-                            }, icon = Lucide.KeyRound)
+                            }, icon = Lucide.KeyRound, variant = ButtonVariant.Text)
                         }
                     }
                     if (token.isNotBlank()) {
                         Text(token, style = Saqr.type.monoSmall, color = c.text1, maxLines = 6, overflow = TextOverflow.Ellipsis)
-                        SecondaryButton(stringResource(R.string.merchant_copy_token), {
+                        SaqrButton(stringResource(R.string.merchant_copy_token), {
                             clipboard.setText(AnnotatedString(token))
-                        }, icon = Lucide.Copy)
+                        }, icon = Lucide.Copy, variant = ButtonVariant.Secondary)
                     }
                 }
             }

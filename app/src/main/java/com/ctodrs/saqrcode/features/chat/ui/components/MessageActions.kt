@@ -38,6 +38,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
+import com.ctodrs.saqrcode.designsystem.components.buttons.IconButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrIconButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
@@ -49,16 +51,6 @@ import kotlinx.coroutines.delay
 /** Feedback on an answer: 0 none, 1 good, -1 bad. */
 object Feedback { const val NONE = 0; const val UP = 1; const val DOWN = -1 }
 
-/** One 48dp icon button of the message action bar: role, label and (optional) selected state for TalkBack. */
-@Composable
-private fun BarButton(icon: ImageVector, label: String, tint: androidx.compose.ui.graphics.Color, selected: Boolean? = null, onClick: () -> Unit) {
-    Box(
-        Modifier.size(48.dp).clip(CircleShape)
-            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
-            .semantics { if (selected != null) this.selected = selected },
-        contentAlignment = Alignment.Center,
-    ) { SIcon(icon, size = 18.dp, tint = tint, contentDescription = label) }
-}
 
 /**
  * Majlis per-message action bar: copy, good/bad answer, read aloud, share. Icons keep their order in RTL
@@ -76,26 +68,25 @@ fun MessageActionBar(
     var copied by remember { mutableStateOf(false) }
     LaunchedEffect(copied) { if (copied) { delay(1600); copied = false } }
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(0.dp)) {
-        BarButton(if (copied) Lucide.Check else Lucide.Copy, stringResource(if (copied) R.string.copied else R.string.copy), if (copied) c.success else c.text3) {
+        SaqrIconButton(if (copied) Lucide.Check else Lucide.Copy, stringResource(if (copied) R.string.copied else R.string.copy), onClick = {
             clipboard.setText(AnnotatedString(text)); copied = true
-        }
-        BarButton(Lucide.ThumbsUp, stringResource(R.string.msg_good), if (feedback == Feedback.UP) c.accentText else c.text3, feedback == Feedback.UP) {
+        }, variant = IconButtonVariant.Bar, tint = if (copied) c.success else c.text3)
+        SaqrIconButton(Lucide.ThumbsUp, stringResource(R.string.msg_good), onClick = {
             onFeedback(if (feedback == Feedback.UP) Feedback.NONE else Feedback.UP)
-        }
-        BarButton(Lucide.ThumbsDown, stringResource(R.string.msg_bad), if (feedback == Feedback.DOWN) c.danger else c.text3, feedback == Feedback.DOWN) {
+        }, variant = IconButtonVariant.Bar, selected = feedback == Feedback.UP, tint = if (feedback == Feedback.UP) c.accentText else c.text3)
+        SaqrIconButton(Lucide.ThumbsDown, stringResource(R.string.msg_bad), onClick = {
             onFeedback(if (feedback == Feedback.DOWN) Feedback.NONE else Feedback.DOWN)
-        }
+        }, variant = IconButtonVariant.Bar, selected = feedback == Feedback.DOWN, tint = if (feedback == Feedback.DOWN) c.danger else c.text3)
         if (onSpeak != null) {
-            BarButton(if (speaking) Lucide.Square else Lucide.Volume2, stringResource(if (speaking) R.string.stop_reading else R.string.read_aloud),
-                if (speaking) c.accentText else c.text3, speaking) { onSpeak() }
+            SaqrIconButton(if (speaking) Lucide.Square else Lucide.Volume2, stringResource(if (speaking) R.string.stop_reading else R.string.read_aloud), onClick = { onSpeak() }, variant = IconButtonVariant.Bar, selected = speaking, tint = if (speaking) c.accentText else c.text3)
         }
-        if (onRegenerate != null) BarButton(Lucide.RotateCcw, stringResource(R.string.msg_regenerate), c.text3) { onRegenerate() }
-        BarButton(Lucide.Share2, stringResource(R.string.skills_share), c.text3) {
+        if (onRegenerate != null) SaqrIconButton(Lucide.RotateCcw, stringResource(R.string.msg_regenerate), onClick = { onRegenerate() }, variant = IconButtonVariant.Bar, tint = c.text3)
+        SaqrIconButton(Lucide.Share2, stringResource(R.string.skills_share), onClick = {
             runCatching {
                 ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
-        }
+        }, variant = IconButtonVariant.Bar, tint = c.text3)
     }
 }
 

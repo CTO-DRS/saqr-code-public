@@ -16,10 +16,10 @@ import androidx.compose.ui.res.stringResource
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.designsystem.components.Group
 import com.ctodrs.saqrcode.designsystem.components.ListRow
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
 import com.ctodrs.saqrcode.designsystem.components.SaqrSwitch
-import com.ctodrs.saqrcode.designsystem.components.SecondaryButton
+import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
 import com.ctodrs.saqrcode.designsystem.theme.Sp
@@ -45,7 +45,7 @@ internal fun CloudSection(ui: AutonomyUi) {
                     SaqrField(cloudToken, { cloudToken = it.trim() }, label = stringResource(R.string.cloud_token),
                         placeholder = if (ui.cloudTokenSet) stringResource(R.string.cloud_token_saved) else null, mono = true,
                         supporting = stringResource(R.string.cloud_token_hint))
-                    PrimaryButton(stringResource(R.string.save), { ui.onCloudToken(cloudToken); cloudToken = "" })
+                    SaqrButton(stringResource(R.string.save), { ui.onCloudToken(cloudToken); cloudToken = "" })
                 }
             }
         }
@@ -66,13 +66,13 @@ private fun CloudSecretsGroup() {
             names.forEach { n ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Sp.sm)) {
                     Text(n, style = Saqr.type.body, color = Saqr.colors.text1, modifier = Modifier.weight(1f))
-                    SecondaryButton(stringResource(R.string.delete), { store.remove(n); names = store.list() })
+                    SaqrButton(stringResource(R.string.delete), { store.remove(n); names = store.list() }, variant = ButtonVariant.Secondary)
                 }
             }
             SaqrField(name, { name = it.uppercase().trim() }, label = stringResource(R.string.cloud_secret_name), placeholder = "NPM_TOKEN", mono = true, isError = !nameOk)
             SaqrField(value, { value = it.trim() }, label = stringResource(R.string.cloud_secret_value), mono = true,
                 visual = androidx.compose.ui.text.input.PasswordVisualTransformation())
-            PrimaryButton(stringResource(R.string.save), {
+            SaqrButton(stringResource(R.string.save), {
                 if (store.put(name, value)) { name = ""; value = ""; names = store.list() }
             })
         }

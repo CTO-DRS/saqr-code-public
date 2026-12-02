@@ -55,8 +55,22 @@ internal fun AgentSession.readLocal(name: String, a: JSONObject): String = when 
  * `confirmRiskyCommands` is on. Only the user's tap completes that card — the model has
  * no tool that can approve anything.
  */
+/** v0.1.96: app_control with an approval card for anything that changes the app or leaves it. */
+internal suspend fun AgentSession.appControlGated(a: JSONObject): String {
+    val target = hooks.appTarget ?: return "Error: app control is not available here."
+    if (AppControl.needsApproval(a)) {
+        val ar = java.util.Locale.getDefault().language == "ar"
+        val desc = AppControl.describe(a, ar)
+        val card = ChatItem.Approval(emptyList(), action = desc, actionKind = ChatItem.Approval.ActionKind.APP)
+        items += card
+        if (!awaitApproval(card, RunWait.Kind.COMMAND, desc)) return "The user REJECTED this app change. Nothing was changed; do not retry it. Ask what they would like instead."
+    }
+    return withContext(Dispatchers.IO) { AppControl.handle(a, target) }
+}
+
 internal suspend fun AgentSession.runCommandGated(a: JSONObject): Pair<String, AuditEntry.Decision> {
     val cmd = a.optString("command")
+    OwnerGuard.checkCommand(projectDir, cmd, settings.githubUser)?.let { return it to AuditEntry.Decision.BLOCKED }
     if (settings.confirmRiskyCommands) {
         val risk = CommandPolicy.assess(cmd)
         if (risk.needsApproval) {
@@ -110,6 +124,15 @@ internal suspend fun AgentSession.runTool(name: String, a: JSONObject): String =
         // v0.17: typed entries, file refs and the (opt-in) global layer; every layer refuses secrets
         name == Tools.MEMORY_SAVE -> MemoryEngine.save(a, memory, globalBank, settings.globalMemory, *memorySecrets())
         name == Tools.MEMORY_FORGET -> MemoryEngine.forget(a, memory, globalBank, settings.globalMemory)
+        // v0.1.94: the agent controls the app itself (safe settings + navigation)
+        name == Tools.APP -> hooks.appTarget?.let { AppControl.handle(a, it) } ?: "Error: app control is not available here."
+        // v0.1.92: finished documents (HTML page or A4 PDF) from Markdown
+        name == Tools.DOCUMENT -> makeDocument(a)
+        // v0.1.92: the agent's real browser (a headless WebView owned by the app)
+        name == Tools.BROWSER -> hooks.browse(a) ?: "Error: the browser is not available here."
+        // v0.1.92: scheduled tasks run later in this project's chat
+        name == Tools.SCHEDULE -> hooks.schedules?.let { Schedules.handle(a, projectName, it, System.currentTimeMillis(), hooks::armSchedule) }
+            ?: "Error: scheduling is not available here."
         else -> "Error: unknown tool $name"
     }
 }
@@ -158,5 +181,23 @@ internal suspend fun AgentSession.runProjectTests(timeoutSec: Long = 300): Strin
         appendLine("Runner: ${r.label} (${r.command})")
         append(if (res.timedOut) "[timed out]\n" else "[exit ${res.exitCode}]\n")
         append(res.output.ifBlank { "(no output)" })
+    }
+}
+
+/** v0.1.92 `make_document`: Markdown → styled HTML, or that page printed to an A4 PDF. */
+internal suspend fun AgentSession.makeDocument(a: JSONObject): String {
+    val path = a.optString("path").trim()
+    val ext = path.substringAfterLast('.', "").lowercase()
+    if (ext != "html" && ext != "htm" && ext != "pdf") return "Error: path must end with .html or .pdf."
+    val out = runCatching { Tools.resolve(projectDir, path) }.getOrElse { return "Error: " + it.message }
+    if (out.exists() && !a.optBoolean("overwrite")) return "Error: ${Tools.rel(projectDir, out)} already exists; pass overwrite=true to replace it."
+    val content = a.optString("content")
+    if (content.isBlank()) return "Error: content is empty."
+    val html = com.ctodrs.saqrcode.services.web.DocRender.page(a.optString("title").ifBlank { out.nameWithoutExtension }, content)
+    return if (ext == "pdf") {
+        hooks.printPdf(html, out) ?: "Error: PDF printing is not available here; make an .html page instead."
+    } else {
+        out.parentFile?.mkdirs(); out.writeText(html)
+        "Wrote ${Tools.rel(projectDir, out)} (${html.length / 1024 + 1} KB). The user can open it in the web preview."
     }
 }

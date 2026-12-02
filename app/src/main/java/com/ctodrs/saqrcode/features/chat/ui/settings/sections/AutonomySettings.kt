@@ -28,11 +28,11 @@ import com.ctodrs.saqrcode.data.SettingsStore
 import com.ctodrs.saqrcode.designsystem.components.Group
 import com.ctodrs.saqrcode.designsystem.components.LabeledIcon
 import com.ctodrs.saqrcode.designsystem.components.ListRow
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.RowDivider
 import com.ctodrs.saqrcode.designsystem.components.SaqrField
 import com.ctodrs.saqrcode.designsystem.components.SaqrSwitch
 import com.ctodrs.saqrcode.designsystem.components.SectionLabel
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
@@ -208,7 +208,7 @@ private fun BudgetEditor(ui: AutonomyUi) {
         SaqrField(cost, { cost = it.filter { ch -> ch.isDigit() || ch == '.' }.take(8); saved = false }, label = stringResource(R.string.budget_cost), mono = true,
             keyboard = KeyboardOptions(keyboardType = KeyboardType.Decimal))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            PrimaryButton(stringResource(R.string.save), {
+            SaqrButton(stringResource(R.string.save), {
                 ui.onBudgets(
                     Budgets.clampSteps(steps.toIntOrNull() ?: Budgets.DEFAULT_STEPS),
                     (minutes.toIntOrNull() ?: 0).coerceIn(0, 600),

@@ -62,7 +62,8 @@ import com.ctodrs.saqrcode.core.agent.StackDetector
 import com.ctodrs.saqrcode.core.agent.Tools
 import com.ctodrs.saqrcode.core.agent.Usage
 import com.ctodrs.saqrcode.core.agent.Vision
-import com.ctodrs.saqrcode.designsystem.components.PillIcon
+import com.ctodrs.saqrcode.designsystem.components.buttons.IconButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrIconButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Radius
@@ -89,10 +90,10 @@ import com.ctodrs.saqrcode.features.ide.ui.bars.IdeTopBar
 import com.ctodrs.saqrcode.features.ide.ui.bars.PaneTitle
 import com.ctodrs.saqrcode.features.terminal.ui.screens.TerminalPane
 import com.ctodrs.saqrcode.services.ai.Providers
-import com.ctodrs.saqrcode.shared.components.BatteryDialog
-import com.ctodrs.saqrcode.shared.components.CommandPaletteDialog
-import com.ctodrs.saqrcode.shared.components.PaletteKind
-import com.ctodrs.saqrcode.shared.components.PaletteLogic
+import com.ctodrs.saqrcode.designsystem.components.BatteryDialog
+import com.ctodrs.saqrcode.features.ide.ui.dialogs.CommandPaletteDialog
+import com.ctodrs.saqrcode.features.ide.domain.PaletteKind
+import com.ctodrs.saqrcode.features.ide.domain.PaletteLogic
 import com.ctodrs.saqrcode.shared.settings.SettingsKeys
 import com.ctodrs.saqrcode.shared.util.toast
 import kotlinx.coroutines.Dispatchers
@@ -106,7 +107,7 @@ internal fun ChatOverflow(onCheckpoints: () -> Unit, onUsage: () -> Unit, onNewC
     val c = Saqr.colors
     var open by remember { mutableStateOf(false) }
     Box {
-        PillIcon(Lucide.EllipsisVertical, stringResource(R.string.more), { open = true })
+        SaqrIconButton(Lucide.EllipsisVertical, stringResource(R.string.more), { open = true }, variant = IconButtonVariant.Ghost)
         androidx.compose.material3.DropdownMenu(open, { open = false }, Modifier.background(c.surface2)) {
             androidx.compose.material3.DropdownMenuItem(
                 text = { Text(stringResource(R.string.sessions), style = Saqr.type.label, color = c.text1) },

@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.core.agent.CoachSnapshot
 import com.ctodrs.saqrcode.core.agent.SaqrCoach
-import com.ctodrs.saqrcode.designsystem.components.GhostButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrCard
 import com.ctodrs.saqrcode.designsystem.components.SaqrSheet
 import com.ctodrs.saqrcode.designsystem.components.Tag
@@ -74,7 +73,8 @@ fun CoachCard(snap: CoachSnapshot, progress: Map<String, Long>, onClick: () -> U
                 }
                 SIcon(Lucide.ChevronRight, size = 18.dp, tint = c.text3)
             }
-        } else {
+        } else androidx.compose.foundation.layout.Column {
+            // v0.1.96: SaqrCard is a Box — without this Column the title, bar and step stacked on top of each other
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(40.dp).clip(CircleShape).background(c.accentSoft), contentAlignment = Alignment.Center) {
                     SIcon(Lucide.ListChecks, size = 20.dp, tint = c.accentText)

@@ -34,6 +34,11 @@ object AgentRuntime : RunHooks {
     /** Every project with a live turn (running or waiting for the user). */
     val state: StateFlow<List<RunInfo>> = _state
 
+    /** SAQR AI phase 1: the unified event log and the board the chat reads (folded on the main thread). */
+    val events = com.ctodrs.saqrcode.core.agent.orchestra.SaqrEventLog()
+    private val _board = MutableStateFlow(com.ctodrs.saqrcode.core.agent.orchestra.Board())
+    val board: StateFlow<com.ctodrs.saqrcode.core.agent.orchestra.Board> = _board
+
     /** Started activities; > 0 means the user is looking at the app. */
     @Volatile var visibleActivities = 0
     val appVisible get() = visibleActivities > 0
@@ -49,11 +54,84 @@ object AgentRuntime : RunHooks {
 
     private fun onMain(block: () -> Unit) { if (Looper.myLooper() == Looper.getMainLooper()) block() else main.post(block) }
 
-    override fun onTurnStart(project: String) = onMain { apply(machine.start(project, System.currentTimeMillis())) }
-    override fun onActivity(project: String, step: Int, activity: RunActivity) = onMain { apply(machine.activity(project, step, activity)) }
-    override fun onWaiting(project: String, wait: RunWait) = onMain { apply(machine.waiting(project, wait)) }
-    override fun onResumed(project: String) = onMain { apply(machine.resumed(project)) }
-    override fun onTurnEnd(project: String, outcome: RunOutcome) = onMain { apply(machine.finish(project, outcome)) }
+    override fun onTurnStart(project: String) = onMain {
+        apply(machine.start(project, System.currentTimeMillis()))
+        delegator.onTurnStart(project)?.let { apply(machine.bind(project, it.id)) } // SAQR AI phase 3
+    }
+    override fun onActivity(project: String, step: Int, activity: RunActivity) = onMain { apply(machine.activity(project, step, activity)); mirror(project) }
+    override fun onWaiting(project: String, wait: RunWait) = onMain {
+        apply(machine.waiting(project, wait))
+        delegator.onWaiting(project, wait.kind.name.lowercase(Locale.ROOT), wait.detail, System.currentTimeMillis())
+    }
+    override fun onResumed(project: String) = onMain { apply(machine.resumed(project)); delegator.onResumed(project, System.currentTimeMillis()) }
+    override fun onTurnEnd(project: String, outcome: RunOutcome) = onMain {
+        apply(machine.finish(project, outcome))
+        delegator.onTurnEnd(project, outcome.kind.name, outcome.summary, System.currentTimeMillis())
+    }
+    override fun onTask(project: String, taskId: String, goal: String, resumed: Boolean) =
+        onMain { apply(machine.task(project, taskId, goal, resumed, System.currentTimeMillis())); delegator.onTask(project, taskId) }
+    override fun onAgent(project: String, agent: String, subtaskId: String, title: String) =
+        onMain { apply(machine.agent(project, agent, subtaskId, title, System.currentTimeMillis())); mirror(project) }
+    override fun onGraph(project: String, graph: com.ctodrs.saqrcode.core.agent.TaskGraph) =
+        onMain { apply(machine.graph(project, graph, System.currentTimeMillis())); mirror(project) }
+
+    // ---- SAQR AI phase 3: delegations from the parent chat (durable ledger + the real project sessions)
+    private val _delegations = MutableStateFlow<List<com.ctodrs.saqrcode.core.agent.delegation.Delegation>>(emptyList())
+    val delegations: StateFlow<List<com.ctodrs.saqrcode.core.agent.delegation.Delegation>> = _delegations
+    val delegator: com.ctodrs.saqrcode.core.agent.delegation.Delegator by lazy {
+        com.ctodrs.saqrcode.core.agent.delegation.Delegator(
+            com.ctodrs.saqrcode.core.agent.delegation.TaskLedger(File(app.filesDir, "agent/ledger.json")),
+            DelegationPort(app), onChange = { _delegations.value = it },
+        ).also { it.recover() } // first use in this process: whatever was live belonged to a dead process
+    }
+
+    /** Mirror the bound run's agent/step/progress into its delegation (cheap; no-op for unbound turns). */
+    private fun mirror(project: String) {
+        val r = machine.get(project) ?: return
+        if (r.delegationId == null) return
+        delegator.onProgress(project, r.agent, r.stepTitle, r.progress)
+    }
+
+    /** Run [block] on the main thread and wait (≤ 5 s) for its value: delegation touches the sessions' state. */
+    fun <T> onMainBlocking(block: () -> T): T? {
+        if (Looper.myLooper() == Looper.getMainLooper()) return block()
+        val latch = java.util.concurrent.CountDownLatch(1)
+        var out: T? = null
+        main.post { try { out = block() } finally { latch.countDown() } }
+        latch.await(5, java.util.concurrent.TimeUnit.SECONDS)
+        return out
+    }
+
+    override fun parentNote(project: String, text: String): String? {
+        if (project != com.ctodrs.saqrcode.core.agent.delegation.ParentChat.NAME) return null
+        val done = com.ctodrs.saqrcode.core.agent.delegation.Briefs.report(delegator.ledger.takeUnreported())
+        val hint = if (text.trimStart().startsWith("/")) null else runCatching {
+            val projects = app.projects.list().map { it.name }
+            val recent = delegator.ledger.all().lastOrNull()?.project?.takeIf { it in projects } ?: projects.firstOrNull()
+            com.ctodrs.saqrcode.core.agent.routing.RouteHint.forParent(com.ctodrs.saqrcode.core.agent.routing.CapabilityRouter.route(
+                com.ctodrs.saqrcode.core.agent.routing.RouteContext(text, fromChat = true, projects = projects, recentProject = recent)))
+        }.getOrNull()
+        return listOfNotNull(done, hint).joinToString("\n\n").ifEmpty { null }
+    }
+
+    // ---- SAQR AI phase 5: the shared cloud computer and who controls it
+    override val cloudHub: com.ctodrs.saqrcode.core.agent.cloud.CloudHub by lazy {
+        com.ctodrs.saqrcode.core.agent.cloud.CloudHub(onState = { resource, st, detail ->
+            onMain {
+                val r = machine.get(resource)
+                apply(listOf(RunEffect.Emit(com.ctodrs.saqrcode.core.agent.orchestra.SaqrEvent.CloudStateChanged(
+                    resource, r?.key ?: "", st, detail.take(120), System.currentTimeMillis(), r?.delegationId))))
+            }
+        })
+    }
+
+    // v0.1.92 scheduled tasks
+    override val schedules: com.ctodrs.saqrcode.core.agent.ScheduleStore get() = ScheduleReceiver.store(app)
+    override suspend fun browse(args: org.json.JSONObject): String = com.ctodrs.saqrcode.services.web.AgentBrowser.act(app, args)
+    private val appControl by lazy { AppControlTarget(app) }
+    override val appTarget: com.ctodrs.saqrcode.core.agent.AppControl.Target get() = appControl
+    override suspend fun printPdf(html: String, out: java.io.File): String = com.ctodrs.saqrcode.services.web.DocumentMaker.pdf(app, html, out)
+    override fun armSchedule(task: com.ctodrs.saqrcode.core.agent.ScheduledTask) = ScheduleReceiver.arm(app, task)
 
     private fun apply(effects: List<RunEffect>) {
         _state.value = machine.all
@@ -68,6 +146,7 @@ object AgentRuntime : RunHooks {
             is RunEffect.PostAttention -> Notifs.attention(ctx, e.project, e.wait, lang())
             is RunEffect.ClearAttention -> Notifs.cancelAttention(ctx, e.project)
             is RunEffect.PostFinished -> if (!appVisible) Notifs.finished(ctx, e.project, e.outcome, lang())
+            is RunEffect.Emit -> { events.append(e.event); _board.value = com.ctodrs.saqrcode.core.agent.orchestra.AgentBoard.reduce(_board.value, e.event) }
         }
     }
 

@@ -65,11 +65,10 @@ import com.ctodrs.saqrcode.SaqrApp
 import com.ctodrs.saqrcode.designsystem.components.Chip
 import com.ctodrs.saqrcode.designsystem.components.DiffChip
 import com.ctodrs.saqrcode.designsystem.components.EmptyState
-import com.ctodrs.saqrcode.designsystem.components.GhostButton
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
-import com.ctodrs.saqrcode.designsystem.components.SecondaryButton
 import com.ctodrs.saqrcode.designsystem.components.Segmented
 import com.ctodrs.saqrcode.designsystem.components.Spinner
+import com.ctodrs.saqrcode.designsystem.components.buttons.IconButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrIconButton
 import com.ctodrs.saqrcode.designsystem.components.latinDigits
 import com.ctodrs.saqrcode.designsystem.components.pressable
 import com.ctodrs.saqrcode.designsystem.icons.FileTypeIcon
@@ -156,9 +155,9 @@ internal fun RepoHeader(state: GitUiState, a: GitActions) {
             }
             Spacer(Modifier.weight(1f))
             if (state.busy != null) { Spinner(18.dp); Spacer(Modifier.width(Sp.sm)) }
-            HeaderButton(Lucide.RefreshCw, stringResource(R.string.git_fetch), state.busy == null && origin != null, a.onFetch)
-            HeaderButton(Lucide.ArrowDownToLine, stringResource(R.string.git_pull), state.busy == null && origin != null, a.onPull)
-            HeaderButton(Lucide.ArrowUpFromLine, stringResource(R.string.git_push), state.busy == null && origin != null && s.hasCommits, a.onPush, accent = s.ahead > 0)
+            SaqrIconButton(Lucide.RefreshCw, stringResource(R.string.git_fetch), onClick = a.onFetch, modifier = Modifier.padding(start = Sp.xs), variant = IconButtonVariant.Header, enabled = state.busy == null && origin != null)
+            SaqrIconButton(Lucide.ArrowDownToLine, stringResource(R.string.git_pull), onClick = a.onPull, modifier = Modifier.padding(start = Sp.xs), variant = IconButtonVariant.Header, enabled = state.busy == null && origin != null)
+            SaqrIconButton(Lucide.ArrowUpFromLine, stringResource(R.string.git_push), onClick = a.onPush, modifier = Modifier.padding(start = Sp.xs), variant = IconButtonVariant.Header, enabled = state.busy == null && origin != null && s.hasCommits, active = s.ahead > 0)
         }
         Spacer(Modifier.height(Sp.sm))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -185,14 +184,4 @@ private fun SyncCount(icon: ImageVector, n: Int) {
         SIcon(icon, size = 12.dp, tint = c.text2)
         Text(n.toString(), style = Saqr.type.monoMicro, color = c.text1)
     }
-}
-@Composable
-private fun HeaderButton(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit, accent: Boolean = false) {
-    val c = Saqr.colors
-    Box(
-        Modifier.padding(start = 4.dp).minimumInteractiveComponentSize().size(38.dp).pressable(enabled, onClick).clip(CircleShape)
-            .background(if (accent && enabled) c.accent else c.surface2)
-            .border(1.dp, if (accent && enabled) c.accent else c.border, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) { SIcon(icon, size = 17.dp, tint = when { !enabled -> c.text3.copy(alpha = 0.5f); accent -> c.onAccent; else -> c.text1 }, contentDescription = label) }
 }

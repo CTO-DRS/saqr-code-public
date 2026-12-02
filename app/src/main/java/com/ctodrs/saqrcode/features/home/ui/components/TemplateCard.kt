@@ -54,8 +54,6 @@ import com.ctodrs.saqrcode.data.SaqrPack
 import com.ctodrs.saqrcode.data.SaqrPackCodec
 import com.ctodrs.saqrcode.data.Template
 import com.ctodrs.saqrcode.designsystem.components.FalconMark
-import com.ctodrs.saqrcode.designsystem.components.GlassIconButton
-import com.ctodrs.saqrcode.designsystem.components.PrimaryButton
 import com.ctodrs.saqrcode.designsystem.components.SaqrCard
 import com.ctodrs.saqrcode.designsystem.components.SectionLabel
 import com.ctodrs.saqrcode.designsystem.components.latinDigits
@@ -74,7 +72,7 @@ import com.ctodrs.saqrcode.features.home.presentation.templateGallery
 import com.ctodrs.saqrcode.features.home.presentation.toCard
 import com.ctodrs.saqrcode.features.home.ui.dialogs.CreatePackDialog
 import com.ctodrs.saqrcode.features.home.ui.dialogs.CreateProjectDialog
-import com.ctodrs.saqrcode.shared.components.PaywallDialog
+import com.ctodrs.saqrcode.designsystem.components.PaywallDialog
 
 @Composable
 internal fun TemplateCard(t: TemplateInfo, modifier: Modifier, onClick: () -> Unit) {

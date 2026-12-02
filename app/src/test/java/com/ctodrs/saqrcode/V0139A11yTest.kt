@@ -35,13 +35,13 @@ class V0139A11yTest {
     }
 
     @Test fun `segmented options announce as radio buttons with a selected state and a 48dp target`() {
-        val c = src("Components.kt")
+        val c = src("Inputs.kt")
         assertTrue(c.contains("Role.RadioButton"))
         assertTrue(c.contains("this.selected = sel"))
         assertTrue(!c.contains("heightIn(min = 36.dp).clip(RoundedCornerShape(Radius.sm - 3.dp))"))
     }
 
     @Test fun `text fields keep a 48dp minimum height`() {
-        assertTrue(src("Components.kt").contains("heightIn(min = 48.dp).clip(shape)"))
+        assertTrue(src("Inputs.kt").contains("heightIn(min = 48.dp).clip(shape)"))
     }
 }

@@ -11,6 +11,7 @@ import com.ctodrs.saqrcode.services.ai.StreamListener
 internal fun AgentSession.showGraph(g: TaskGraph, arabic: Boolean) {
     plan.clear(); plan.addAll(g.toPlanItems(arabic))
     markDirty()
+    hooks.onGraph(projectName, g) // SAQR AI phase 1: the unified chat's step chart
 }
 
 internal fun AgentSession.teamNotice(subtype: Int, text: String) {
@@ -39,7 +40,8 @@ internal suspend fun AgentSession.chiefLoop(llm: ModelClient, model: String): Ru
         hooks.onActivity(projectName, 0, RunActivity.forTool("chief", ""))
         var cls = Chief.classify(goal)
         if (cls.ambiguous) cls = classifyWithModel(goal) ?: cls
-        val sel = Chief.select(cls.intent, goal, enabled)
+        // SAQR AI phase 4: design / analysis requests get the Designer / Analyst
+        val sel = Chief.select(com.ctodrs.saqrcode.core.agent.routing.CapabilityRouter.teamIntent(cls, goal), goal, enabled)
         teamNotice(ChatItem.Notice.TEAM_SELECTED, sel.roles.joinToString(",") { it.id })
         if (sel.noTeam) {
             // a question: no team — the classic single loop answers it
@@ -67,6 +69,7 @@ internal suspend fun AgentSession.chiefLoop(llm: ModelClient, model: String): Ru
     val port = object : TeamPort {
         override suspend fun work(task: Subtask, context: String): WorkResult {
             teamNotice(ChatItem.Notice.TEAM_STARTED, "${task.role.id}|${task.title}")
+            hooks.onAgent(projectName, task.role.id, task.id, task.title) // SAQR AI phase 1
             return if (task.role.kind == AgentRole.Kind.READER) readerLoop(task, context, arabic) else workerLoop(task, context, arabic)
         }
         override suspend fun review(task: Subtask, context: String, diff: String): Reviewer.Report? = verdictCall(task, context, diff)

@@ -21,7 +21,7 @@ import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
 import com.ctodrs.saqrcode.features.build.presentation.BuildSettingsUi
 import com.ctodrs.saqrcode.features.build.ui.settings.sections.Aapt2MirrorEditor
-import com.ctodrs.saqrcode.shared.components.BatteryDialog
+import com.ctodrs.saqrcode.designsystem.components.BatteryDialog
 
 /** On-device build settings (route `settings:build`), opened from the Build pane's top bar or from Settings. */
 @Composable
