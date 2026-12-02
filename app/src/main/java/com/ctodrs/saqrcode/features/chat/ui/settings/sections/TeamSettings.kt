@@ -103,4 +103,6 @@ private fun roleDesc(role: AgentRole): Int = when (role) {
     AgentRole.OPTIMIZER -> R.string.role_optimizer_desc
     AgentRole.DOCUMENTATION -> R.string.role_documentation_desc
     AgentRole.DEPLOYMENT -> R.string.role_deployment_desc
+    AgentRole.DESIGNER -> R.string.role_designer_desc
+    AgentRole.ANALYST -> R.string.role_analyst_desc
 }

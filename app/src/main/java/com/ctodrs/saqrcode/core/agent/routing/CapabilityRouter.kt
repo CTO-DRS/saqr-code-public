@@ -250,6 +250,24 @@ object CapabilityRouter {
      * The project a request names: a whole-token match of a project name (case, spaces, dashes and
      * underscores ignored; ≥ 3 characters; a name of 7+ characters may also span words). Several matches → the longest; an exact tie → null (ask).
      */
+    /**
+     * SAQR AI phase 4: the intent a project's team runs with. The Chief's rules never return DESIGN or
+     * ANALYSIS, so a clear (non-ambiguous) change with design signals and no analysis signals becomes
+     * DESIGN (the Designer), and a clear question or research request with analysis signals becomes
+     * ANALYSIS (the read-only Analyst). Everything else keeps the Chief's own intent. Pure.
+     */
+    fun teamIntent(cls: Chief.Classification, request: String): Chief.Intent {
+        if (cls.ambiguous) return cls.intent
+        val t = norm(request)
+        val design = designEn.containsMatchIn(request) || has(t, designAr)
+        val analysis = analysisEn.containsMatchIn(request) || has(t, analysisAr)
+        return when {
+            cls.intent == Chief.Intent.EDIT && design && !analysis -> Chief.Intent.DESIGN
+            cls.intent in setOf(Chief.Intent.QUESTION, Chief.Intent.RESEARCH) && analysis && !design -> Chief.Intent.ANALYSIS
+            else -> cls.intent
+        }
+    }
+
     fun mentionedProject(request: String, projects: List<String>): String? {
         fun squash(s: String) = norm(s).replace(Regex("[\\s_\\-.]+"), "")
         val words = norm(request).split(Regex("[^\\p{L}\\p{N}_\\-.]+")).filter { it.isNotBlank() }

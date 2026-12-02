@@ -40,7 +40,8 @@ internal suspend fun AgentSession.chiefLoop(llm: ModelClient, model: String): Ru
         hooks.onActivity(projectName, 0, RunActivity.forTool("chief", ""))
         var cls = Chief.classify(goal)
         if (cls.ambiguous) cls = classifyWithModel(goal) ?: cls
-        val sel = Chief.select(cls.intent, goal, enabled)
+        // SAQR AI phase 4: design / analysis requests get the Designer / Analyst
+        val sel = Chief.select(com.ctodrs.saqrcode.core.agent.routing.CapabilityRouter.teamIntent(cls, goal), goal, enabled)
         teamNotice(ChatItem.Notice.TEAM_SELECTED, sel.roles.joinToString(",") { it.id })
         if (sel.noTeam) {
             // a question: no team — the classic single loop answers it

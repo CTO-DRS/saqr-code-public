@@ -25,6 +25,11 @@ internal suspend fun AgentSession.executeTools(calls: List<ToolCall>, bubble: Ch
         results[c.id] = AgentRoles.refusal(role, c.name)
         audit(c.name, ToolRegistry.riskOf(c.name, mcpSpecs) ?: Risk.HIGH, AuditEntry.Decision.BLOCKED, false, 0, "not allowed for role ${role.id}")
     }
+    fun scoped(c: ToolCall, path: String, why: String): Nothing {
+        audit(c.name, ToolRegistry.riskOf(c.name, mcpSpecs) ?: Risk.HIGH, AuditEntry.Decision.BLOCKED, false, 0,
+            "outside role ${role?.id} permissions: ${path.take(120)}")
+        throw IllegalArgumentException(why)
+    }
     val parsed = calls.filter { it.id !in refused }.map { c -> c to (runCatching { JSONObject(c.argsJson) }.getOrNull()) }
 
     // 1) Prepare all mutating calls of this turn as one batch.
@@ -38,9 +43,12 @@ internal suspend fun AgentSession.executeTools(calls: List<ToolCall>, bubble: Ch
             try {
                 val f = Tools.resolve(projectDir, a.optString("path"))
                 val rel = Tools.rel(projectDir, f)
+                // SAQR AI phase 4: a role's write permissions (Designer = interface files, Analyst = none)
+                RoleScope.writeRefusal(role, rel)?.let { scoped(c, rel, it) }
                 if (c.name == Tools.MOVE) {
                     val dst = Tools.resolve(projectDir, a.optString("to"))
                     val dstRel = Tools.rel(projectDir, dst)
+                    RoleScope.writeRefusal(role, dstRel)?.let { scoped(c, dstRel, it) }
                     val srcNow = changes[rel]?.after ?: if (f.isFile && changes[rel] == null) f.readText() else null
                     val dstTaken = changes[dstRel]?.let { it.after != null } ?: dst.exists()
                     Tools.moveProblem(rel, dstRel, srcNow != null, dstTaken)?.let { throw IllegalArgumentException(it) }

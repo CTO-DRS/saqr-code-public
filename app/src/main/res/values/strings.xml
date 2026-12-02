@@ -1352,4 +1352,8 @@
     <string name="computer_job_setup_ask">Prepare the cloud computer with a development environment (Node, Python, JDK) and confirm each one works.</string>
     <string name="computer_job_speed">Speed check</string>
     <string name="computer_job_speed_ask">Measure the cloud computer\'s internet speed and free disk space, and summarize in two lines.</string>
+    <string name="role_designer">Designer</string>
+    <string name="role_analyst">Analyst</string>
+    <string name="role_designer_desc">Designs the interface: screens, colours, theme and resources only (no logic, commands or pushes)</string>
+    <string name="role_analyst_desc">Analyses code, logs and data with evidence; read-only</string>
 </resources>

@@ -31,9 +31,9 @@ object Chief {
         APP_CONTROL("app_control", false),
         /** Work on the shared cloud computer. */
         CLOUD("cloud", false),
-        /** UI, colours, layout, user experience (DESIGNER from phase 4; Developer until then). */
+        /** UI, colours, layout, user experience (DESIGNER since phase 4; Developer when it is switched off). */
         DESIGN("design", false),
-        /** Data, reports, documents and PDFs (ANALYST from phase 4; Research until then). */
+        /** Data, reports, documents and PDFs (ANALYST since phase 4; Research when it is switched off). */
         ANALYSIS("analysis", false);
 
         companion object { fun from(id: String?) = entries.firstOrNull { it.id == id?.trim()?.lowercase() } }
@@ -163,8 +163,9 @@ question (wants an explanation or answer, no code change), edit (a change to exi
             }
             // SAQR AI phase 2: no team for the parent chat's own capabilities
             Intent.CHAT, Intent.APP_CONTROL, Intent.CLOUD -> return Selection(intent, emptyList(), emptyMap())
-            Intent.DESIGN -> { add(AgentRole.DEVELOPER, "builds the interface"); add(AgentRole.REVIEWER, "checks the change") }
-            Intent.ANALYSIS -> add(AgentRole.RESEARCH, "reads and analyses the material")
+            // SAQR AI phase 4: the specialised roles (fall back to Developer / Research when switched off, below)
+            Intent.DESIGN -> { add(AgentRole.DESIGNER, "designs and builds the interface"); add(AgentRole.REVIEWER, "checks the change") }
+            Intent.ANALYSIS -> add(AgentRole.ANALYST, "analyses the material with evidence")
         }
         val work = picked.keys.any { it.kind == AgentRole.Kind.WORKER }
         if (work && (securityEn.containsMatchIn(t) || ar(t, securityAr))) add(AgentRole.SECURITY, "touches auth, secrets, network or commands")
@@ -179,6 +180,8 @@ question (wants an explanation or answer, no code change), edit (a change to exi
             when {
                 r in enabled -> out.putIfAbsent(r, why)
                 r == AgentRole.DEBUGGER -> out.putIfAbsent(AgentRole.DEVELOPER, "fixes the bug (Debugger is switched off)")
+                r == AgentRole.DESIGNER -> out.putIfAbsent(AgentRole.DEVELOPER, "builds the interface (Designer is switched off)")
+                r == AgentRole.ANALYST && AgentRole.RESEARCH in enabled -> out.putIfAbsent(AgentRole.RESEARCH, "analyses the material (Analyst is switched off)")
             }
         }
         if (work && out.keys.none { it.kind == AgentRole.Kind.WORKER }) out[AgentRole.DEVELOPER] = "does the work"
@@ -200,12 +203,13 @@ question (wants an explanation or answer, no code change), edit (a change to exi
         val has = sel.roles.toSet()
         val pre = ArrayList<String>()
         if (AgentRole.RESEARCH in has) pre += add(AgentRole.RESEARCH, "Research what the task needs", "ابحث عمّا تحتاجه المهمة", emptyList())
+        if (AgentRole.ANALYST in has) pre += add(AgentRole.ANALYST, "Analyse the material", "حلّل المادة", emptyList())
         if (AgentRole.ARCHITECT in has) pre += add(AgentRole.ARCHITECT, "Design the solution", "صمّم الحل", pre.toList())
         val workers = ArrayList<String>()
         val main = sel.mainWorker
         if (main != null) workers += add(main,
-            if (main == AgentRole.DEBUGGER) "Find the root cause and fix it" else "Implement the request",
-            if (main == AgentRole.DEBUGGER) "اعثر على السبب الجذري وأصلحه" else "نفّذ الطلب", pre.toList())
+            when (main) { AgentRole.DEBUGGER -> "Find the root cause and fix it"; AgentRole.DESIGNER -> "Design and build the interface"; else -> "Implement the request" },
+            when (main) { AgentRole.DEBUGGER -> "اعثر على السبب الجذري وأصلحه"; AgentRole.DESIGNER -> "صمّم الواجهة ونفّذها"; else -> "نفّذ الطلب" }, pre.toList())
         val afterMain = workers.toList().ifEmpty { pre.toList() }
         if (AgentRole.OPTIMIZER in has) workers += add(AgentRole.OPTIMIZER, "Optimize the changed code", "حسّن أداء الكود المعدّل", afterMain)
         if (AgentRole.DOCUMENTATION in has) workers += add(AgentRole.DOCUMENTATION, "Update the documentation", "حدّث التوثيق", workers.toList().ifEmpty { afterMain })

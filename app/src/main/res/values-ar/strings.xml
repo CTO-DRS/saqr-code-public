@@ -1352,4 +1352,8 @@
     <string name="computer_job_setup_ask">جهّز الكمبيوتر السحابي ببيئة تطوير (Node وPython وJDK) وتأكد أن كل واحدة تعمل.</string>
     <string name="computer_job_speed">اختبار السرعة</string>
     <string name="computer_job_speed_ask">قِس سرعة الإنترنت والمساحة الفارغة في الكمبيوتر السحابي ولخّصها في سطرين.</string>
+    <string name="role_designer">المصمِّم</string>
+    <string name="role_analyst">المحلِّل</string>
+    <string name="role_designer_desc">يصمّم الواجهة: الشاشات والألوان والثيم والموارد فقط (بلا منطق ولا أوامر ولا دفع)</string>
+    <string name="role_analyst_desc">يحلّل الكود والسجلات والبيانات بالدليل؛ للقراءة فقط</string>
 </resources>
