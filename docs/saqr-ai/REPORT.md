@@ -191,3 +191,16 @@
 **Result:** private `01c7275`, public `7cd1c04`, release `v0.2.10-debug` (id 467253348, APK 18,392,693 bytes). Not phone-tested.
 
 **Limits:** needs-you comes only from Saqr's own `look` text, so it can miss or over-flag. Clipboard installs `xclip` with apt on first use (untested on the machine). Saving to the gallery needs Android 10+; older phones get the share sheet. The "clip" is a set of frames, not a video.
+
+
+## 0.2.11 / 150 — كمبيوتري السحابي (2026-12-03)
+
+**Why:** on the phone, «كمبيوتر صقر» looked unchanged after 0.2.9/0.2.10, because the live window only appeared once an agent had opened a machine.
+
+**Features:** always-visible start card «كمبيوتري السحابي» (one tap opens a user-driven machine with an empty work folder, window appears in place; «أطفئ» in its header; idle close after 5 min). Schedules room: pause / resume / run now / delete (two taps). Falcon arc «تحدّث» (speech → Saqr Chat). «الصق في الآلة» (phone clipboard → machine clipboard via xclip). `AppNav.promptTick` so an open chat takes a queued prompt.
+
+**Files:** `service/MyComputer.kt` (new), `CloudWindowUi.kt` (MyComputerStart, power button, clip push chip), `HorizonUi.kt` (SchedulesBody actions, SchedChip), `MainShell.kt` (voice arc action), `Schedules.kt` (`ScheduleStore.remove`, `setEnabled`; format unchanged), `CloudExtras.clipWrite`, `AppNav`, `IdeScreen`, 17 strings en+ar, `V0211Test`.
+
+**Tests:** CI run 47058126246 green (first candidate failed my own test assumption: an un-run one-off may resume; test corrected). Live machine check 2026-12-03: xclip installs on first use, write-then-read of Arabic text round-tripped. Not phone-tested.
+
+**Release:** `v0.2.11-debug` id 467396015, APK 18,417,241 B, public `2dfa4e4`, private `7b55f13`. Note: the v0.2.11 public push briefly added `.github/workflows/ci.yml`; removed in `2dfa4e4`.

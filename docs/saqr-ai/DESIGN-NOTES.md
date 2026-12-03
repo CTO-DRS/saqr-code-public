@@ -36,3 +36,9 @@ core/agent/memory/RoleMemory (namespaces .saqr/roles/<role>.json via MemoryBank.
 - Watching and asking (eye) need no control; anything that changes the machine (keys, typing, dock, clipboard read) needs the user's lease, same lock as phase 5.
 - Needs-you is raised only when the user does not already hold the wheel, and taking the wheel clears it.
 - Voice that is not a key or typing becomes a prompt for the project's own agent, never a direct action.
+
+
+## 0.2.11 — your own machine
+- The cloud window must be reachable without an agent: a start card holds its 4:3 place (dim surface, accent pill, accent pulse while booting; no gold).
+- The user's machine is a CloudHub resource `my-computer`, user holds the wheel from open; agents still see it as user-controlled.
+- Schedule actions are small pill chips under each row; delete asks for a second tap instead of a dialog.
