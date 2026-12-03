@@ -13,6 +13,9 @@ import org.json.JSONObject
 /** The parent conversation every delegation starts from (same name as features/home ChatSpace.NAME). */
 object ParentChat { const val NAME = ".saqr-chat" }
 
+/** SAQR AI phase 6 · one point on a task's timeline: [kind] is a [Timeline] constant, [detail] a short label. */
+data class Mark(val at: Long, val kind: String, val detail: String = "")
+
 data class ApprovalRecord(
     /** RunWait kind: approval, ask, command, plan… (lowercase). */
     val kind: String,
@@ -56,6 +59,8 @@ data class Delegation(
     val updatedAt: Long = createdAt,
     /** The parent chat has been told the outcome (so it is told once, even across restarts). */
     val reported: Boolean = false,
+    /** SAQR AI phase 6: what happened to this task, oldest first (capped; entries from before 0.2.4 have none). */
+    val timeline: List<Mark> = emptyList(),
 ) {
     enum class Status(val id: String) {
         QUEUED("queued"), RUNNING("running"), WAITING_APPROVAL("waiting_approval"), PAUSED("paused"),
@@ -95,7 +100,8 @@ object DelegationMachine {
 }
 
 object DelegationCodec {
-    const val VERSION = 1
+    /** 2 = phase 6 (timeline); version-1 files read unchanged (no timeline). */
+    const val VERSION = 2
 
     private fun list(a: JSONArray?) = (0 until (a?.length() ?: 0)).map { a!!.optString(it) }.filter { it.isNotEmpty() }
 
@@ -114,6 +120,9 @@ object DelegationCodec {
         .put("result", d.result.take(RESULT_CAP)).put("error", d.error.take(LINE_CAP))
         .put("childTaskId", d.childTaskId).put("attempts", d.attempts).put("epoch", d.epoch)
         .put("dedupe", d.dedupeKey).put("createdAt", d.createdAt).put("updatedAt", d.updatedAt).put("reported", d.reported)
+        .put("timeline", JSONArray().apply {
+            d.timeline.takeLast(Timeline.MAX).forEach { put(JSONObject().put("at", it.at).put("kind", it.kind).put("detail", it.detail.take(Timeline.DETAIL_CAP))) }
+        })
 
     /** Null for an entry too broken to trust (it is dropped, never guessed). */
     fun decode(o: JSONObject): Delegation? {
@@ -133,6 +142,10 @@ object DelegationCodec {
             attempts = o.optInt("attempts"), epoch = o.optInt("epoch"),
             dedupeKey = o.optString("dedupe").ifEmpty { TaskLedger.dedupeKey(project, o.optString("goal")) },
             createdAt = created, updatedAt = o.optLong("updatedAt", created), reported = o.optBoolean("reported"),
+            timeline = o.optJSONArray("timeline").let { tl ->
+                (0 until (tl?.length() ?: 0)).mapNotNull { i -> tl!!.optJSONObject(i)?.let { Mark(it.optLong("at"), it.optString("kind"), it.optString("detail")) } }
+                    .filter { it.at > 0 && it.kind.isNotEmpty() }
+            },
         )
     }
 

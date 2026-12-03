@@ -46,7 +46,7 @@ internal suspend fun AgentSession.workerLoop(t: Subtask, context: String, arabic
             val roleMcp = if (role.mcp) mcpSpecs else emptyList()
             val sys = withContext(Dispatchers.IO) {
                 SystemPrompt.build(projectDir, touched, linux.ready, false, roleMcp.map { it.name },
-                    memory = memoryBlock(context), untrusted = settings.untrustedMarking, riskyApproval = settings.confirmRiskyCommands,
+                    memory = memoryBlock(context) + roleMemoryBlock(role).let { if (it.isEmpty()) "" else "\n\n$it" }, untrusted = settings.untrustedMarking, riskyApproval = settings.confirmRiskyCommands,
                     skills = skillSection(role), learning = settings.learningMode) +
                     AgentRoles.systemSection(role, arabic)
             }
@@ -62,7 +62,7 @@ internal suspend fun AgentSession.workerLoop(t: Subtask, context: String, arabic
             if (turn.text.isNotBlank()) last = turn.text
             history += Msg.Assistant(turn.text, turn.toolCalls)
             markDirty()
-            if (turn.toolCalls.isEmpty()) return WorkResult(true, last.ifBlank { "(no report)" }, changes.toList())
+            if (turn.toolCalls.isEmpty()) return WorkResult(true, captureRoleNotes(role, last.ifBlank { "(no report)" }), changes.toList())
             executeTools(turn.toolCalls, bubble)
             loopPrints += LoopDetector.fingerprint(turn.toolCalls)
             if (loopPrints.size > LoopDetector.WINDOW) loopPrints.removeAt(0)
@@ -110,7 +110,7 @@ internal suspend fun AgentSession.readerLoop(t: Subtask, context: String, arabic
         val bubble = ChatItem.Assistant()
         items += bubble
         val sys = withContext(Dispatchers.IO) {
-            SystemPrompt.build(projectDir, touched, linux.ready, false, emptyList(), memory = memoryBlock(context),
+            SystemPrompt.build(projectDir, touched, linux.ready, false, emptyList(), memory = memoryBlock(context) + roleMemoryBlock(role).let { if (it.isEmpty()) "" else "\n\n$it" },
                 untrusted = settings.untrustedMarking, riskyApproval = false, skills = skillSection(role)) + AgentRoles.systemSection(role, arabic)
         }
         val (turn, usedModel) = completeStep(rl, rm, sys, h, if (finalCall) emptyList() else specs, bubble)
@@ -122,7 +122,7 @@ internal suspend fun AgentSession.readerLoop(t: Subtask, context: String, arabic
         h += Msg.Assistant(turn.text, turn.toolCalls)
         markDirty()
         if (turn.toolCalls.isEmpty() || finalCall) {
-            return if (last.isNotBlank()) WorkResult(true, last) else WorkResult(false, last, failure = "no report from the ${role.nameEn}")
+            return if (last.isNotBlank()) WorkResult(true, captureRoleNotes(role, last)) else WorkResult(false, last, failure = "no report from the ${role.nameEn}")
         }
         val results = object : HashMap<String, String>() {
             override fun put(key: String, value: String): String? { bubble.results[key] = value; return super.put(key, value) }

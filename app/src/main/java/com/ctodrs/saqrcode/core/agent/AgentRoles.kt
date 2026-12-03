@@ -165,6 +165,7 @@ object AgentRoles {
         appendLine("- You are one member of a team led by the Chief. Work only on YOUR SUBTASK below; other roles handle the rest.")
         appendLine("- You only have the tools in your tool list. ${if (role.readOnly) "You are read-only: never try to change files." else "File changes still go through the user's approval cards."}")
         RoleScope.promptLine(role)?.let { appendLine("- $it") }
+        if (com.ctodrs.saqrcode.core.agent.memory.RoleMemory.hasNamespace(role)) appendLine("- " + com.ctodrs.saqrcode.core.agent.memory.RoleMemory.promptLine()) // SAQR AI phase 6
         appendLine("- When finished, answer WITHOUT tool calls: that last message is your report to the Chief — at most 12 lines: what you did or found, files touched, anything left open.")
         appendLine("- Write the report in ${if (arabic) "Arabic" else "the user's language"}; code and file names stay in English.")
     }

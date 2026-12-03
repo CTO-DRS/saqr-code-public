@@ -56,6 +56,15 @@ internal fun AgentSession.memoryBlock(extra: String = ""): String {
     return MemoryEngine.block(memory, globalBank, cfg, if (cfg.relevance) recallQuery(extra) else "")
 }
 
+/** SAQR AI phase 6: the running role's private memory block ("" outside the team or when empty). */
+internal fun AgentSession.roleMemoryBlock(role: AgentRole): String =
+    runCatching { com.ctodrs.saqrcode.core.agent.memory.RoleMemory.block(role, com.ctodrs.saqrcode.core.agent.memory.RoleMemory.bank(projectDir, role)) }.getOrDefault("")
+
+/** SAQR AI phase 6: store the role's ROLE_NOTE lines in its namespace and return the report without them. */
+internal fun AgentSession.captureRoleNotes(role: AgentRole, report: String): String =
+    runCatching { com.ctodrs.saqrcode.core.agent.memory.RoleMemory.capture(com.ctodrs.saqrcode.core.agent.memory.RoleMemory.bank(projectDir, role), report, *memorySecrets()).first }
+        .getOrDefault(report)
+
 /** v0.17: the gate went FAILED → PASSED in this run — store (or reinforce) the error → solution lesson. */
 internal fun AgentSession.captureLesson() {
     if (!settings.memoryLessons) return
