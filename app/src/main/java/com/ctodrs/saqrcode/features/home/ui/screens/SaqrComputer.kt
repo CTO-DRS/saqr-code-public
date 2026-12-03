@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -79,6 +80,19 @@ fun SaqrComputer() {
         item { ComputerHero(ready, a.cloudTokenSet, usedSec, daily) }
         // SAQR AI phase 5: the machines the CloudHub has open, who controls them, live output and controls
         item { com.ctodrs.saqrcode.features.ide.ui.sections.CloudHubPane(null, inset = false) }
+        // the central task log: every delegation in the ledger, its timeline and controls
+        item {
+            val tasks by com.ctodrs.saqrcode.service.AgentRuntime.delegations.collectAsState()
+            val need = tasks.count { com.ctodrs.saqrcode.core.agent.delegation.TaskLog.matches(it, com.ctodrs.saqrcode.core.agent.delegation.TaskLog.Filter.ATTENTION) }
+            com.ctodrs.saqrcode.designsystem.components.SaqrCard {
+                com.ctodrs.saqrcode.designsystem.components.ListRow(
+                    title = stringResource(R.string.tasks_title),
+                    subtitle = if (need > 0) stringResource(R.string.tasks_need_n, need) else stringResource(R.string.tasks_count_n, tasks.size),
+                    icon = Lucide.ListChecks,
+                    onClick = { com.ctodrs.saqrcode.navigation.AppNav.go("tasks") },
+                )
+            }
+        }
         item { Text(stringResource(R.string.computer_jobs), style = Saqr.type.label.copy(fontWeight = FontWeight.SemiBold), color = c.text2) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(Sp.sm)) {

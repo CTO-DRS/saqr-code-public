@@ -114,6 +114,7 @@ class AppControlTarget(private val app: SaqrApp) : AppControl.Target {
             "code" -> "tab:code"
             "projects" -> "tab:projects"
             "computer" -> "tab:computer"
+            "tasks" -> "tasks"
             "settings" -> Routes.SETTINGS
             "accounts" -> Routes.ACCOUNTS
             "billing" -> SettingsKeys.BILLING
