@@ -57,11 +57,16 @@ fun IdeFrame(topBar: @Composable () -> Unit, content: @Composable (Dp) -> Unit) 
         Box(Modifier.fillMaxSize()) { content(TopBarHeight + statusBarHeight()) }
         Box(Modifier.fillMaxWidth().height(TopBarHeight + statusBarHeight() + 20.dp)
             .background(Brush.verticalGradient(0f to c.bg, 0.62f to c.bg.copy(alpha = 0.92f), 1f to Color.Transparent)))
-        Box(Modifier.statusBarsPadding()) { topBar() }
+        Box(if (LocalNoStatusInset.current) Modifier else Modifier.statusBarsPadding()) { topBar() }
     }
 }
+
+/** v0.2.8: true when something above (the chat's horizon strip) already sits under the status bar. */
+val LocalNoStatusInset = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 @Composable
 private fun statusBarHeight(): Dp {
+    if (LocalNoStatusInset.current) return 0.dp
     val insets = androidx.compose.foundation.layout.WindowInsets.statusBars
     val d = androidx.compose.ui.platform.LocalDensity.current
     return with(d) { insets.getTop(d).toDp() }

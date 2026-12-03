@@ -32,6 +32,12 @@ import com.ctodrs.saqrcode.features.ide.presentation.Workspace
  */
 @Composable
 fun TaskLogScreen(onBack: () -> Unit) {
+    SettingsPage(stringResource(R.string.tasks_title), onBack) { TaskLogBody() }
+}
+
+/** The log itself (also the «المهام» section of the command room, v0.2.8). */
+@Composable
+fun TaskLogBody() {
     val rt = AgentRuntime
     val all by rt.delegations.collectAsState()
     LaunchedEffect(Unit) { rt.delegator } // first sight: load the ledger (and recover after a restart)
@@ -42,7 +48,7 @@ fun TaskLogScreen(onBack: () -> Unit) {
     val shown = remember(all, f, text) { TaskLog.query(all, f, text) }
     val order = TaskLog.Filter.entries
     val names = listOf(R.string.tasks_attention, R.string.tasks_active, R.string.tasks_done, R.string.tasks_all)
-    SettingsPage(stringResource(R.string.tasks_title), onBack) {
+    androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.ctodrs.saqrcode.designsystem.theme.Sp.sm)) {
         Text(stringResource(R.string.tasks_sub), style = Saqr.type.bodySmall, color = Saqr.colors.text2)
         Segmented(order.mapIndexed { i, o -> stringResource(names[i]) + " " + (counts[o] ?: 0) }, order.indexOf(f), { filter = order[it] })
         SaqrField(text, { text = it }, placeholder = stringResource(R.string.tasks_search))

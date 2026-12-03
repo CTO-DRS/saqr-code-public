@@ -19,3 +19,8 @@ core/agent/cloud/CloudControl (pure leases+epochs, mayControl = classic loop or 
 
 ## Phase 6 DONE (v0.2.6/145, released after the separate 0.2.4 CrowLLM and 0.2.5 retry commits, 2026-12-03)
 core/agent/memory/RoleMemory (namespaces .saqr/roles/<role>.json via MemoryBank.shared; ROLE_NOTE lines captured from role reports in workerLoop/readerLoop and stripped; block injected only in that role's prompt; CHIEF/PLANNER none). delegation/Timeline + Mark, Delegation.timeline, DelegationCodec v2 (v1 compatible), TaskLedger appends marks on open/beginAttempt/update(diff)/recoverAfterRestart; history(), needsAttention(). DelegationCards timeline fold. Tests SaqrAiPhase6Test. Verdict roles (Reviewer/Security) have a namespace but no note capture (they do not use systemSection's report path).
+
+## After phases: 0.2.8/147 «الأفق» Horizon (2026-12-03)
+- User asked for one smart chat with only two bottom tabs (Saqr Chat, Saqr Computer), something distinctive, and no gold. Waiting state uses the theme accent pulse.
+- Old tabs are folded, not deleted: TAB_CODE/TAB_PROJECTS kept as constants and routes; MainShell maps them to the command room (ROOM_PROJECTS/ROOM_SHOWCASE).
+- The pinned project (AppNav.focus) is a hint in parentNote, never a forced route. IdeTopBar reads LocalNoStatusInset so the strip owns the status-bar inset.

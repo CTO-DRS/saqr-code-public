@@ -22,6 +22,21 @@ object AppNav {
     const val TAB_COMPUTER = 3 // v0.1.98 «كمبيوتر صقر»
     var tab by mutableIntStateOf(TAB_CHAT)
 
+    /**
+     * v0.2.8 «الأفق»: the bar shows only Saqr Chat and Saqr Computer. Saqr Code and Saqr Projects live
+     * in the command room pulled down from the chat's horizon; `tab:code` / `tab:projects` open it there.
+     */
+    const val ROOM_CLOSED = -1
+    const val ROOM_PROJECTS = 0
+    const val ROOM_SHOWCASE = 1
+    const val ROOM_TASKS = 2
+    const val ROOM_SCHEDULES = 3
+    var room by mutableIntStateOf(ROOM_CLOSED)
+    fun openRoom(section: Int) { tab = TAB_CHAT; room = section }
+
+    /** v0.2.8: the project the user pinned on the horizon (null = Saqr picks from the message). */
+    var focus by androidx.compose.runtime.mutableStateOf<String?>(null)
+
     /** v0.1.96: a request waiting for a project's chat to open (hand-off from Saqr Chat or the showcase). */
     private val prompts = ConcurrentHashMap<String, String>()
     fun queuePrompt(project: String, text: String) { prompts[project] = text }

@@ -1367,4 +1367,14 @@
     <string name="tasks_none">لا نتائج مطابقة.</string>
     <string name="tasks_need_n">%1$d تحتاجك</string>
     <string name="tasks_count_n">%1$d مهمة</string>
+    <string name="horizon_auto">تلقائي</string>
+    <string name="horizon_pinned">صقر يعمل على %1$s · المس للإلغاء</string>
+    <string name="room_title">غرفة القيادة</string>
+    <string name="room_back">العودة للمحادثة</string>
+    <string name="room_projects">المشاريع</string>
+    <string name="room_showcase">المعرض</string>
+    <string name="room_schedules">المجدولة</string>
+    <string name="room_schedules_sub">مهام يشغّلها صقر وحده. لتعديل أو إيقاف واحدة اطلب ذلك في المحادثة.</string>
+    <string name="room_schedules_empty">لا مهام مجدولة. اطلبها من صقر شات، مثل «كل صباح الساعة 8 افحص المستودع».</string>
+    <string name="arc_new_project">مشروع جديد</string>
 </resources>

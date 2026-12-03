@@ -107,11 +107,13 @@ object AgentRuntime : RunHooks {
         val done = com.ctodrs.saqrcode.core.agent.delegation.Briefs.report(delegator.ledger.takeUnreported())
         val hint = if (text.trimStart().startsWith("/")) null else runCatching {
             val projects = app.projects.list().map { it.name }
-            val recent = delegator.ledger.all().lastOrNull()?.project?.takeIf { it in projects } ?: projects.firstOrNull()
+            val recent = com.ctodrs.saqrcode.navigation.AppNav.focus?.takeIf { it in projects }
+                ?: delegator.ledger.all().lastOrNull()?.project?.takeIf { it in projects } ?: projects.firstOrNull()
             com.ctodrs.saqrcode.core.agent.routing.RouteHint.forParent(com.ctodrs.saqrcode.core.agent.routing.CapabilityRouter.route(
                 com.ctodrs.saqrcode.core.agent.routing.RouteContext(text, fromChat = true, projects = projects, recentProject = recent)))
         }.getOrNull()
-        return listOfNotNull(done, hint).joinToString("\n\n").ifEmpty { null }
+        val pinned = runCatching { com.ctodrs.saqrcode.core.agent.orchestra.Horizon.focusLine(com.ctodrs.saqrcode.navigation.AppNav.focus, app.projects.list().map { it.name }) }.getOrNull()
+        return listOfNotNull(done, pinned, hint).joinToString("\n\n").ifEmpty { null }
     }
 
     // ---- SAQR AI phase 5: the shared cloud computer and who controls it
