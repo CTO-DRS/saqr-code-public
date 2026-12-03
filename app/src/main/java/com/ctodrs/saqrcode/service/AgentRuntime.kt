@@ -120,6 +120,8 @@ object AgentRuntime : RunHooks {
     override val cloudHub: com.ctodrs.saqrcode.core.agent.cloud.CloudHub by lazy {
         com.ctodrs.saqrcode.core.agent.cloud.CloudHub(onState = { resource, st, detail ->
             onMain {
+                if (st == com.ctodrs.saqrcode.core.agent.cloud.CloudHub.NEEDS_USER)
+                    Notifs.cloudNeedsYou(app, resource, detail, lang())
                 val r = machine.get(resource)
                 apply(listOf(RunEffect.Emit(com.ctodrs.saqrcode.core.agent.orchestra.SaqrEvent.CloudStateChanged(
                     resource, r?.key ?: "", st, detail.take(120), System.currentTimeMillis(), r?.delegationId))))

@@ -26,6 +26,13 @@ class MainActivity : AppCompatActivity() {
     private val openRequest = mutableStateOf<String?>(null)
 
     private fun handle(intent: Intent?) {
+        // v0.2.10: "Saqr needs you" opens the cloud computer's live window full screen
+        intent?.getStringExtra(EXTRA_WINDOW)?.let { w ->
+            com.ctodrs.saqrcode.navigation.AppNav.tab = com.ctodrs.saqrcode.navigation.AppNav.TAB_COMPUTER
+            com.ctodrs.saqrcode.navigation.AppNav.windowFull = w
+            intent.removeExtra(EXTRA_WINDOW)
+            return
+        }
         val p = intent?.getStringExtra(EXTRA_PROJECT) ?: return
         openRequest.value = p + if (intent.action == ACTION_RESUME) "\u0000resume" else ""
         intent.removeExtra(EXTRA_PROJECT)
@@ -86,6 +93,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_PROJECT = "com.ctodrs.saqrcode.extra.PROJECT"
+        const val EXTRA_WINDOW = "com.ctodrs.saqrcode.extra.WINDOW"
         const val ACTION_OPEN = "com.ctodrs.saqrcode.action.OPEN_PROJECT"
         const val ACTION_RESUME = "com.ctodrs.saqrcode.action.RESUME_PROJECT"
     }

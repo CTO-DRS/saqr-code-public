@@ -1,5 +1,16 @@
 # Changelog · سجل التغييرات
 
+## [0.2.10] — 2026-12-03 — «النافذة» extras
+
+- **«عين الصقر» (Falcon eye):** circle any part of the cloud desktop and ask about it; the answer appears under the picture (the proxy's `look` with a bounded question). Needs no control.
+- **Voice over the screen:** say a key («اضغط إنتر», «نسخ», «انزل»…), «اكتب …» to type, or anything else to hand Saqr an instruction for that machine (opens its chat, the window keeps floating).
+- **Saqr needs you:** when Saqr's look at the desktop shows a sign-in, a verification code, a robot check or a confirmation, the window shows a banner and the phone gets a notification that opens the window full screen. Taking the wheel clears it.
+- **App dock:** open Chromium, a terminal, the file manager or the project folder on the machine (apps checked on the image).
+- **Shared clipboard:** paste from the phone (0.2.9) and now copy the machine's clipboard to the phone (installs `xclip` on first use; not on the image).
+- **Save / share:** save the current frame to Pictures/Saqr (Android 10+), share it, or share the rewind strip as a clip of frames.
+- **Machine panel:** today's cloud minutes ring, uptime, who drives, frames kept and about how many minutes of watching are left at this pace.
+- Pure `core/agent/cloud/CloudExtras.kt`; `CloudHub.userLook`, `needsYou`, `openedAt`, `userRun(label=)`; `Notifs.cloudNeedsYou`; `MainActivity.EXTRA_WINDOW`. Tests `CloudExtrasTest`.
+
 ## [0.2.9] — 2026-12-03 — «النافذة» · the cloud computer you can see and touch
 
 - **Live desktop picture** of the cloud machine in «كمبيوتر صقر» (frames from the proxy's `cu/screenshot`, 1024×768 PNG), one card per open machine. Paced to save cloud minutes: a quick frame right after an action, every 3 s while a command runs, 4 s → 20 s back-off while nothing changes, none when hidden or the app is in the background. Watching never opens a machine.

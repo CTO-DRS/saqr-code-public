@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -80,6 +81,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.ctodrs.saqrcode.R
 import com.ctodrs.saqrcode.core.agent.cloud.CloudHub
 import com.ctodrs.saqrcode.core.agent.cloud.CloudWindow
+import com.ctodrs.saqrcode.core.agent.cloud.CloudExtras
 import com.ctodrs.saqrcode.designsystem.components.SaqrCard
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
@@ -123,6 +125,11 @@ class WindowFeed(val resource: String) {
     var lastAction by mutableLongStateOf(0L)
     var stripVersion by mutableIntStateOf(0)
     val strip = CloudWindow.Filmstrip()
+    // v0.2.10 «عين الصقر»
+    var askMode by mutableStateOf(false)
+    var region by mutableStateOf<IntArray?>(null)
+    var answer by mutableStateOf<String?>(null)
+    var asking by mutableStateOf(false)
     internal var viewers = 0
     internal var job: Job? = null
     fun poke() { lastAction = System.currentTimeMillis() }
@@ -206,10 +213,14 @@ private fun CloudWindowCard(v: CloudHub.View) {
     SaqrCard {
         Column(Modifier.padding(Sp.md), verticalArrangement = Arrangement.spacedBy(Sp.sm)) {
             WindowHeader(v, feed, compact = false)
+            NeedsYouBanner(v)
             DesktopView(v, feed, Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(14.dp)))
             ActivityLine(v)
+            EyeAnswer(feed)
+            ExtrasBar(v, feed)
             if (v.userHasControl) KeyBar(feed)
             Filmstrip(feed)
+            MachinePanel(v, feed)
         }
     }
 }
@@ -278,6 +289,8 @@ private fun DesktopView(v: CloudHub.View, feed: WindowFeed, modifier: Modifier, 
     val rewind = RewindBus.pick[feed.resource]
     val ripple = remember { Animatable(1f) }
     var hint by remember { mutableStateOf(false) }
+    var dragA by remember { mutableStateOf(Offset.Zero) }
+    var dragB by remember { mutableStateOf(Offset.Zero) }
     val step = with(LocalDensity.current) { 56.dp.toPx() }
     LaunchedEffect(v.mark?.at) { if (v.mark != null) { ripple.snapTo(0f); ripple.animateTo(1f, tween(900)) } }
     LaunchedEffect(hint) { if (hint) { delay(1800); hint = false } }
@@ -292,7 +305,23 @@ private fun DesktopView(v: CloudHub.View, feed: WindowFeed, modifier: Modifier, 
         }
         Box(
             Modifier.fillMaxSize()
-                .then(if (!interactive) Modifier else Modifier
+                .then(if (!interactive || !feed.askMode) Modifier else Modifier
+                    .pointerInput(w, h) {
+                        detectDragGestures(
+                            onDragStart = { dragA = it; dragB = it },
+                            onDrag = { ch, d -> ch.consume(); dragB += d },
+                            onDragEnd = {
+                                val a = CloudWindow.toScreen(dragA.x, dragA.y, w, h, zoom, pan.x, pan.y)
+                                val b = CloudWindow.toScreen(dragB.x, dragB.y, w, h, zoom, pan.x, pan.y)
+                                if (a != null && b != null && !CloudExtras.tooSmall(a.first, a.second, b.first, b.second)) {
+                                    haptics.perform(HapticKind.CONFIRM)
+                                    feed.region = intArrayOf(a.first, a.second, b.first, b.second)
+                                }
+                                dragA = Offset.Zero; dragB = Offset.Zero
+                            },
+                        )
+                    })
+                .then(if (!interactive || feed.askMode) Modifier else Modifier
                     .pointerInput(v.userHasControl, w, h) {
                         detectTapGestures(
                             onTap = { send("click", it) },
@@ -346,6 +375,19 @@ private fun DesktopView(v: CloudHub.View, feed: WindowFeed, modifier: Modifier, 
                         drawCircle(c.accent.copy(alpha = 0.35f * (1f - ripple.value)), 7.dp.toPx(), Offset(x, y))
                     }
                 }
+            }
+        }
+        if (feed.askMode && dragA != dragB) {
+            Canvas(Modifier.fillMaxSize()) {
+                val tl = Offset(minOf(dragA.x, dragB.x), minOf(dragA.y, dragB.y))
+                val sz = androidx.compose.ui.geometry.Size(kotlin.math.abs(dragB.x - dragA.x), kotlin.math.abs(dragB.y - dragA.y))
+                drawRoundRect(c.accent.copy(alpha = 0.18f), tl, sz, androidx.compose.ui.geometry.CornerRadius(12.dp.toPx()))
+                drawRoundRect(c.accent, tl, sz, androidx.compose.ui.geometry.CornerRadius(12.dp.toPx()), style = Stroke(2.dp.toPx()))
+            }
+        }
+        if (feed.askMode && interactive) {
+            Box(Modifier.align(Alignment.TopCenter).padding(8.dp).clip(RoundedCornerShape(50)).background(c.accent).padding(horizontal = 12.dp, vertical = 5.dp)) {
+                Text(stringResource(R.string.eye_hint), style = Saqr.type.caption, color = c.onAccent)
             }
         }
         // chips over the picture: rewind state, zoom reset, "take control" hint
@@ -524,14 +566,260 @@ fun FullCloudWindow(resource: String) {
         Row(Modifier.fillMaxSize().background(Color.Black).systemBarsPadding().padding(6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DesktopView(v, feed, Modifier.weight(1f).fillMaxSize().clip(RoundedCornerShape(10.dp)))
             Column(
-                Modifier.width(250.dp).fillMaxSize().clip(RoundedCornerShape(14.dp)).background(c.bg).padding(Sp.sm),
+                Modifier.width(260.dp).fillMaxSize().clip(RoundedCornerShape(14.dp)).background(c.bg).padding(Sp.sm)
+                    .verticalScroll(androidx.compose.foundation.rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(Sp.sm),
             ) {
                 WindowHeader(v, feed, compact = true, onClose = close)
+                NeedsYouBanner(v)
                 ActivityLine(v)
+                EyeAnswer(feed)
+                ExtrasBar(v, feed)
                 if (v.userHasControl) KeyBar(feed)
                 Filmstrip(feed)
             }
         }
+    }
+}
+
+
+// ====================================================================== v0.2.10 extras
+
+/** Saqr reached something only you should do (sign-in, code, captcha, a decision). */
+@Composable
+private fun NeedsYouBanner(v: CloudHub.View) {
+    if (v.needsYou.isBlank() || v.userHasControl) return
+    val c = Saqr.colors
+    val text = stringResource(when (v.needsYou) {
+        "login" -> R.string.needs_login; "code" -> R.string.needs_code; "captcha" -> R.string.needs_captcha; else -> R.string.needs_decision
+    })
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.accentSoft).border(1.dp, c.accent.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+            .clickable { AgentRuntime.cloudHub.userTake(v.resource) }.padding(Sp.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SIcon(Lucide.Bell, size = 16.dp, tint = c.accentText)
+        Spacer(Modifier.width(8.dp))
+        Text(text, style = Saqr.type.bodySmall, color = c.text1, modifier = Modifier.weight(1f))
+    }
+}
+
+/** The tools row: eye, voice, dock, clipboard, share, save. */
+@Composable
+private fun ExtrasBar(v: CloudHub.View, feed: WindowFeed) {
+    val c = Saqr.colors
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var dock by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(note) { if (note != null) { delay(2500); note = null } }
+    val needWheel = stringResource(R.string.window_take_hint)
+    val voiceLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+    ) { res ->
+        val said = res.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() ?: return@rememberLauncherForActivityResult
+        when (val cmd = CloudExtras.voice(said)) {
+            is CloudExtras.Voice.Key -> if (v.userHasControl) act(scope, feed, "key", JSONObject().put("key", cmd.key)) else note = needWheel
+            is CloudExtras.Voice.Type -> if (v.userHasControl) act(scope, feed, "type", JSONObject().put("text", cmd.text.take(500))) else note = needWheel
+            is CloudExtras.Voice.Ask -> {
+                AppNav.queuePrompt(v.resource, CloudExtras.voicePrompt(cmd.text))
+                AppNav.windowFull = null
+                AppNav.windowFloat = v.resource
+                AppNav.go("project:" + v.resource)
+            }
+            null -> {}
+        }
+    }
+    val sent = stringResource(R.string.extras_done)
+    val noClip = stringResource(R.string.clip_empty)
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            item { ToolChip(Lucide.ScanEye, R.string.eye_title, active = feed.askMode) { feed.askMode = !feed.askMode; feed.region = null } }
+            item {
+                ToolChip(Lucide.Mic, R.string.voice_title) {
+                    val i = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                        .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                        .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, AgentRuntime.lang())
+                    runCatching { voiceLauncher.launch(i) }.onFailure { note = ctx.getString(R.string.voice_missing) }
+                }
+            }
+            item { ToolChip(Lucide.Layers, R.string.dock_title, active = dock) { dock = !dock } }
+            item {
+                ToolChip(Lucide.Copy, R.string.clip_pull) {
+                    if (!v.userHasControl) { note = needWheel; return@ToolChip }
+                    scope.launch {
+                        note = ctx.getString(R.string.extras_working)
+                        val r = withContext(Dispatchers.IO) { AgentRuntime.cloudHub.userRun(v.resource, CloudExtras.CLIP_READ, 120, "clipboard → phone") }
+                        val t = CloudExtras.clipFrom(r)
+                        if (t != null) {
+                            (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)?.setPrimaryClip(android.content.ClipData.newPlainText("Saqr cloud", t))
+                            note = sent
+                        } else note = noClip
+                    }
+                }
+            }
+            item { ToolChip(Lucide.Share2, R.string.snap_share) { WindowShots.share(ctx, feed, all = false) } }
+            item { ToolChip(Lucide.Image, R.string.snap_clip) { WindowShots.share(ctx, feed, all = true) } }
+            item { ToolChip(Lucide.ArrowDownToLine, R.string.snap_save) { note = ctx.getString(if (WindowShots.save(ctx, feed)) R.string.snap_saved else R.string.snap_failed) } }
+        }
+        if (dock) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                CloudExtras.DOCK.forEach { app ->
+                    val icon = when (app.id) { "browser" -> Lucide.Globe; "terminal" -> Lucide.SquareTerminal; "files" -> Lucide.Folder; else -> Lucide.FolderOpen }
+                    val label = when (app.id) { "browser" -> R.string.dock_browser; "terminal" -> R.string.dock_terminal; "files" -> R.string.dock_files; else -> R.string.dock_project }
+                    ToolChip(icon, label) {
+                        if (!v.userHasControl) { note = needWheel; return@ToolChip }
+                        feed.poke()
+                        scope.launch { withContext(Dispatchers.IO) { AgentRuntime.cloudHub.userRun(v.resource, app.command, 30, "open ${app.label}") }; feed.poke() }
+                        dock = false
+                    }
+                }
+            }
+        }
+        note?.let { Text(it, style = Saqr.type.caption, color = c.accentText) }
+    }
+    // «عين الصقر»: a circled area waits for its question
+    feed.region?.let { r -> EyeAskDialog(v, feed, r) }
+}
+
+@Composable
+private fun ToolChip(icon: androidx.compose.ui.graphics.vector.ImageVector, label: Int, active: Boolean = false, onClick: () -> Unit) {
+    val c = Saqr.colors
+    Row(
+        Modifier.clip(RoundedCornerShape(50)).background(if (active) c.accentSoft else c.surface2)
+            .border(1.dp, if (active) c.accent.copy(alpha = 0.6f) else c.border, RoundedCornerShape(50))
+            .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SIcon(icon, size = 14.dp, tint = if (active) c.accentText else c.text1)
+        Spacer(Modifier.width(5.dp))
+        Text(stringResource(label), style = Saqr.type.caption, color = if (active) c.accentText else c.text1, maxLines = 1)
+    }
+}
+
+@Composable
+private fun EyeAskDialog(v: CloudHub.View, feed: WindowFeed, r: IntArray) {
+    val c = Saqr.colors
+    val scope = rememberCoroutineScope()
+    val def = stringResource(R.string.eye_default)
+    var q by remember { mutableStateOf("") }
+    Dialog(onDismissRequest = { feed.region = null }) {
+        Column(Modifier.clip(RoundedCornerShape(20.dp)).background(c.surface1).padding(Sp.md), verticalArrangement = Arrangement.spacedBy(Sp.sm)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SIcon(Lucide.ScanEye, size = 18.dp, tint = c.accentText)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.eye_title), style = Saqr.type.label.copy(fontWeight = FontWeight.SemiBold), color = c.text1)
+            }
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface2).padding(10.dp)) {
+                if (q.isEmpty()) Text(def, style = Saqr.type.bodySmall, color = c.text3)
+                BasicTextField(q, { q = it }, textStyle = Saqr.type.bodySmall.copy(color = c.text1), cursorBrush = SolidColor(c.accent), modifier = Modifier.fillMaxWidth())
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Spacer(Modifier.weight(1f))
+                Text(stringResource(R.string.window_close), style = Saqr.type.label, color = c.text2,
+                    modifier = Modifier.clip(RoundedCornerShape(50)).clickable { feed.region = null }.padding(horizontal = 12.dp, vertical = 8.dp))
+                Text(stringResource(R.string.eye_ask), style = Saqr.type.label.copy(fontWeight = FontWeight.SemiBold), color = c.onAccent,
+                    modifier = Modifier.clip(RoundedCornerShape(50)).background(c.accent).clickable {
+                        val ask = CloudExtras.regionAsk(r[0], r[1], r[2], r[3], q.ifBlank { def })
+                        feed.region = null; feed.askMode = false; feed.asking = true; feed.answer = null
+                        scope.launch {
+                            val a = withContext(Dispatchers.IO) { AgentRuntime.cloudHub.userLook(v.resource, ask) }
+                            feed.answer = a.substringBefore("\n(Coordinates are estimates").trim(); feed.asking = false
+                        }
+                    }.padding(horizontal = 14.dp, vertical = 8.dp))
+            }
+        }
+    }
+}
+
+/** The eye's answer under the picture. */
+@Composable
+private fun EyeAnswer(feed: WindowFeed) {
+    val c = Saqr.colors
+    if (!feed.asking && feed.answer == null) return
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surface2).border(1.dp, c.border, RoundedCornerShape(14.dp)).padding(Sp.sm),
+        verticalAlignment = Alignment.Top,
+    ) {
+        SIcon(Lucide.ScanEye, size = 16.dp, tint = c.accentText)
+        Spacer(Modifier.width(8.dp))
+        Text(if (feed.asking) stringResource(R.string.eye_looking) else feed.answer.orEmpty(), style = Saqr.type.bodySmall, color = c.text1, modifier = Modifier.weight(1f))
+        if (!feed.asking) SIcon(Lucide.X, size = 14.dp, tint = c.text2, modifier = Modifier.clickable { feed.answer = null }, contentDescription = stringResource(R.string.window_close))
+    }
+}
+
+/** Machine panel: quota ring, uptime, who drives, frames and watching time left. */
+@Composable
+private fun MachinePanel(v: CloudHub.View, feed: WindowFeed) {
+    val c = Saqr.colors
+    val app = com.ctodrs.saqrcode.SaqrApp.instance
+    val daily = app.settings.cloudDailyMinutes
+    val used = remember(feed.frameAt / 30_000) {
+        runCatching { com.ctodrs.saqrcode.services.cloud.CloudLedger(java.io.File(app.filesDir, "usage/cloud_usage.json")).usedSecondsToday() }.getOrDefault(0L)
+    }
+    val frac = CloudExtras.quota(used, daily)
+    val (hh, mm) = CloudExtras.uptime(v.openedAt, System.currentTimeMillis() + 0 * feed.frameAt)
+    val left = CloudExtras.watchMinutesLeft(used, daily, if (v.running) CloudWindow.Pace.RUNNING_MS else CloudWindow.Pace.WATCH_MS)
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surface1).border(1.dp, c.border, RoundedCornerShape(14.dp)).padding(Sp.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(46.dp), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxSize()) {
+                drawArc(c.border, -90f, 360f, false, style = Stroke(5.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                drawArc(c.accent, -90f, 360f * frac, false, style = Stroke(5.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
+            }
+            Text("${(frac * 100).toInt()}%", style = Saqr.type.caption.copy(fontWeight = FontWeight.SemiBold), color = c.text1)
+        }
+        Spacer(Modifier.width(Sp.sm))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(stringResource(R.string.panel_minutes, (used / 60).toInt(), daily), style = Saqr.type.caption.copy(fontWeight = FontWeight.SemiBold), color = c.text1)
+            Text(stringResource(R.string.panel_uptime, hh, mm), style = Saqr.type.caption, color = c.text2)
+            Text(
+                stringResource(R.string.panel_driver, if (v.userHasControl) stringResource(R.string.panel_you) else if (v.controller.isNotBlank()) stringResource(R.string.panel_saqr) else stringResource(R.string.panel_nobody)),
+                style = Saqr.type.caption, color = c.text2,
+            )
+            Text(stringResource(R.string.panel_watch_left, left, feed.strip.frames.size), style = Saqr.type.caption, color = c.text3)
+        }
+    }
+}
+
+/** Save the current frame to the gallery, or share it / the rewind strip. */
+object WindowShots {
+    private fun latest(feed: WindowFeed): ByteArray? = (RewindBus.pick[feed.resource] ?: feed.strip.frames.lastOrNull())?.bytes
+
+    fun save(ctx: Context, feed: WindowFeed): Boolean {
+        val bytes = latest(feed) ?: return false
+        val name = "saqr-cloud-${System.currentTimeMillis()}.png"
+        return runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                val values = android.content.ContentValues().apply {
+                    put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, name)
+                    put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png")
+                    put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Saqr")
+                }
+                val uri = ctx.contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return false
+                ctx.contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: return false
+                true
+            } else {
+                // Android 8–9: no gallery write without a storage permission; hand it to the share sheet instead
+                share(ctx, feed, all = false); true
+            }
+        }.getOrDefault(false)
+    }
+
+    fun share(ctx: Context, feed: WindowFeed, all: Boolean) {
+        val frames = if (all) feed.strip.frames else listOfNotNull((RewindBus.pick[feed.resource] ?: feed.strip.frames.lastOrNull()))
+        if (frames.isEmpty()) return
+        val dir = java.io.File(ctx.cacheDir, "window").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
+        val uris = ArrayList<android.net.Uri>()
+        frames.forEachIndexed { i, f ->
+            val file = java.io.File(dir, "saqr-cloud-${i + 1}.png").apply { writeBytes(f.bytes) }
+            uris += androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".files", file)
+        }
+        val send = if (uris.size == 1) android.content.Intent(android.content.Intent.ACTION_SEND).putExtra(android.content.Intent.EXTRA_STREAM, uris[0])
+            else android.content.Intent(android.content.Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(android.content.Intent.EXTRA_STREAM, uris)
+        send.setType("image/png").addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        runCatching { ctx.startActivity(android.content.Intent.createChooser(send, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 }
