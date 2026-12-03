@@ -307,7 +307,10 @@ private fun SchedulesBody() {
     val c = Saqr.colors
     val ctx = LocalContext.current
     val now = remember { System.currentTimeMillis() }
-    val list = remember { runCatching { ScheduleReceiver.store(ctx).all() }.getOrDefault(emptyList()).sortedBy { Schedules.nextFire(it, now) ?: Long.MAX_VALUE } }
+    var tick by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val store = remember { ScheduleReceiver.store(ctx) }
+    val list = remember(tick) { runCatching { store.all() }.getOrDefault(emptyList()).sortedBy { Schedules.nextFire(it, now) ?: Long.MAX_VALUE } }
+    var confirm by remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(start = Sp.lg, end = Sp.lg, bottom = Sp.lg + LocalShellBarSpace.current),
@@ -316,13 +319,53 @@ private fun SchedulesBody() {
         Text(stringResource(R.string.room_schedules_sub), style = Saqr.type.bodySmall, color = c.text2)
         if (list.isEmpty()) Text(stringResource(R.string.room_schedules_empty), style = Saqr.type.bodySmall, color = c.text3)
         list.forEach { t ->
+            val live = Schedules.nextFire(t, System.currentTimeMillis()) != null
             SaqrCard {
-                ListRow(
-                    title = t.prompt.take(80), subtitle = Schedules.describe(t, now) + " · " + t.project,
-                    icon = Lucide.Clock, iconTint = if (t.enabled) c.accentText else c.text3,
-                )
+                Column {
+                    ListRow(
+                        title = t.prompt.take(80), subtitle = Schedules.describe(t, now) + " · " + t.project,
+                        icon = Lucide.Clock, iconTint = if (live) c.accentText else c.text3,
+                    )
+                    // v0.2.11: manage schedules right here (pause / resume, run now, delete)
+                    Row(Modifier.padding(start = Sp.lg, end = Sp.lg, bottom = Sp.sm), horizontalArrangement = Arrangement.spacedBy(Sp.xs)) {
+                        if (t.enabled) SchedChip(Lucide.Pause, R.string.sched_pause) {
+                            store.setEnabled(t.id, false, System.currentTimeMillis())?.let { ScheduleReceiver.arm(ctx, it) }; tick++
+                        } else SchedChip(Lucide.Play, R.string.sched_resume) {
+                            store.setEnabled(t.id, true, System.currentTimeMillis())?.let { ScheduleReceiver.arm(ctx, it) }; tick++
+                        }
+                        SchedChip(Lucide.Zap, R.string.sched_run_now) {
+                            AppNav.queuePrompt(t.project, t.prompt)
+                            AppNav.room = AppNav.ROOM_CLOSED
+                            if (t.project == com.ctodrs.saqrcode.features.home.domain.ChatSpace.NAME) AppNav.tab = AppNav.TAB_CHAT
+                            else AppNav.go("project:" + t.project)
+                        }
+                        Spacer(Modifier.weight(1f))
+                        SchedChip(Lucide.Trash2, if (confirm == t.id) R.string.sched_delete_sure else R.string.sched_delete, danger = true) {
+                            if (confirm != t.id) confirm = t.id
+                            else {
+                                store.remove(t.id)?.let { ScheduleReceiver.arm(ctx, it.copy(enabled = false)) }
+                                confirm = null; tick++
+                            }
+                        }
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun SchedChip(icon: ImageVector, label: Int, danger: Boolean = false, onClick: () -> Unit) {
+    val c = Saqr.colors
+    val tint = if (danger) c.danger else c.text1
+    Row(
+        Modifier.clip(RoundedCornerShape(50)).background(c.surface2).border(1.dp, c.border, RoundedCornerShape(50))
+            .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SIcon(icon, size = 14.dp, tint = tint)
+        Spacer(Modifier.width(5.dp))
+        Text(stringResource(label), style = Saqr.type.caption, color = tint, maxLines = 1)
     }
 }
 

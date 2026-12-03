@@ -30,3 +30,9 @@ core/agent/memory/RoleMemory (namespaces .saqr/roles/<role>.json via MemoryBank.
 - One `WindowFeed` per machine shared by card, mini window and full screen, so frames are fetched once; it stops when no surface shows it and skips frames while the app is in the background.
 - Watching never opens a machine and needs no control; every input goes through `CloudHub.userDesktop`, which requires the user's lease (phase-5 lock), bypasses `execute` so it never queues behind a command, and is logged.
 - Agent click points travel as `agentCall(point=)` → `View.mark`; the ripple uses the theme accent (no gold).
+
+
+## «النافذة» extras (v0.2.10)
+- Watching and asking (eye) need no control; anything that changes the machine (keys, typing, dock, clipboard read) needs the user's lease, same lock as phase 5.
+- Needs-you is raised only when the user does not already hold the wheel, and taking the wheel clears it.
+- Voice that is not a key or typing becomes a prompt for the project's own agent, never a direct action.

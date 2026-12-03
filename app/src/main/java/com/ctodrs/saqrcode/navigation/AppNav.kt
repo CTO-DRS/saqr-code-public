@@ -43,6 +43,8 @@ object AppNav {
 
     /** v0.1.96: a request waiting for a project's chat to open (hand-off from Saqr Chat or the showcase). */
     private val prompts = ConcurrentHashMap<String, String>()
-    fun queuePrompt(project: String, text: String) { prompts[project] = text }
+    /** v0.2.11: bumps on every queued prompt so an already-open chat takes it too. */
+    var promptTick by mutableIntStateOf(0)
+    fun queuePrompt(project: String, text: String) { prompts[project] = text; promptTick++ }
     fun takePrompt(project: String): String? = prompts.remove(project)
 }

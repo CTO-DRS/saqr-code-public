@@ -1427,4 +1427,21 @@
     <string name="panel_saqr">Saqr</string>
     <string name="panel_nobody">nobody</string>
     <string name="panel_watch_left">≈%1$d min of watching left · %2$d frames</string>
+    <string name="my_computer">My cloud computer</string>
+    <string name="my_computer_sub">A live desktop you drive yourself</string>
+    <string name="my_computer_start">Turn on</string>
+    <string name="my_computer_booting">Starting the machine&#8230; (up to a minute)</string>
+    <string name="my_computer_off">Turn off</string>
+    <string name="my_computer_need_cloud">Turn on the cloud workspace below first.</string>
+    <string name="my_computer_failed">Could not start:</string>
+    <string name="my_computer_note">Uses your daily cloud minutes while it is on; it turns itself off after 5 idle minutes.</string>
+    <string name="sched_pause">Pause</string>
+    <string name="sched_resume">Resume</string>
+    <string name="sched_run_now">Run now</string>
+    <string name="sched_delete">Delete</string>
+    <string name="sched_delete_sure">Tap again to delete</string>
+    <string name="arc_voice">Speak</string>
+    <string name="clip_push">Paste to machine</string>
+    <string name="clip_pushed">The machine clipboard has it; press ctrl+v there.</string>
+    <string name="clip_phone_empty">The phone clipboard is empty.</string>
 </resources>

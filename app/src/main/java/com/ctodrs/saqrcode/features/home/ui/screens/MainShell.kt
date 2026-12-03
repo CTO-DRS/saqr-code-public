@@ -110,8 +110,25 @@ fun MainShell(
     var arc by remember { androidx.compose.runtime.mutableStateOf<FalconArcState?>(null) }
     var shellCoords by remember { androidx.compose.runtime.mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
     val haptics = com.ctodrs.saqrcode.designsystem.theme.rememberSaqrHaptics()
+    // v0.2.11: «تحدّث» in the falcon arc — speak a request straight into Saqr Chat
+    val voice = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+    ) { res ->
+        val said = res.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim()
+        if (!said.isNullOrEmpty()) {
+            AppNav.room = AppNav.ROOM_CLOSED; AppNav.tab = AppNav.TAB_CHAT
+            AppNav.queuePrompt(com.ctodrs.saqrcode.features.home.domain.ChatSpace.NAME, said)
+        }
+    }
+    val ctxVoice = androidx.compose.ui.platform.LocalContext.current
     val actions = remember {
         listOf(
+            ArcAction(Lucide.Mic, R.string.arc_voice) {
+                val i = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, com.ctodrs.saqrcode.service.AgentRuntime.lang())
+                runCatching { voice.launch(i) }.onFailure { android.widget.Toast.makeText(ctxVoice, R.string.voice_missing, android.widget.Toast.LENGTH_SHORT).show() }
+            },
             ArcAction(Lucide.FolderPlus, R.string.arc_new_project) { AppNav.openRoom(AppNav.ROOM_PROJECTS) },
             ArcAction(Lucide.Image, R.string.room_showcase) { AppNav.openRoom(AppNav.ROOM_SHOWCASE) },
             ArcAction(Lucide.ListChecks, R.string.tasks_title) { AppNav.openRoom(AppNav.ROOM_TASKS) },

@@ -1,5 +1,14 @@
 # Changelog · سجل التغييرات
 
+## [0.2.11] — 2026-12-03 — your own cloud computer
+
+- **«كمبيوتري السحابي»:** «كمبيوتر صقر» now always shows a start card. One tap turns on a cloud machine you drive yourself (you hold the wheel from the start, its folder is empty so no project is uploaded) and the live window appears in place. Turn it off from its header; it also turns off after 5 idle minutes. Before this, the window only appeared after an agent opened a machine, so the tab looked unchanged.
+- **Schedules in the command room:** pause, resume, run now and delete (tap twice) on every scheduled task.
+- **Falcon arc «تحدّث»:** speak a request straight into Saqr Chat.
+- **Clipboard both ways:** «الصق في الآلة» puts the phone's clipboard in the machine's clipboard (safe for Arabic and long text). Copy from the machine verified on a live machine (xclip installs on first use).
+- A prompt queued for an already-open chat is now taken at once (`AppNav.promptTick`).
+- Tests `V0211Test`.
+
 ## [0.2.10] — 2026-12-03 — «النافذة» extras
 
 - **«عين الصقر» (Falcon eye):** circle any part of the cloud desktop and ask about it; the answer appears under the picture (the proxy's `look` with a bounded question). Needs no control.
