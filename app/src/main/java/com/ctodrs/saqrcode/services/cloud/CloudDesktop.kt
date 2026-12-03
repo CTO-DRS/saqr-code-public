@@ -5,6 +5,8 @@ import org.json.JSONObject
 /** v0.1.80 · Live desktop on the cloud machine: the agent looks (text description), clicks, types, presses keys. */
 interface DesktopCapable {
     suspend fun desktop(action: String, args: JSONObject): String
+    /** v0.2.9: the current desktop picture (PNG), or null when the desktop is not running. */
+    suspend fun frame(): ByteArray? = null
 }
 
 object CloudDesktop {
@@ -31,5 +33,14 @@ object CloudDesktop {
         response.has("error") -> "Error: " + response.optString("detail").ifBlank { response.optString("error") }
         action == "look" -> response.optString("description").ifBlank { "(nothing described)" } + "\n(Coordinates are estimates on a ${W}x$H screen; look again after each click.)"
         else -> "ok"
+    }
+
+    /** v0.2.9: the proxy's GET cu/screenshot reply {"screenshot": base64 PNG} → PNG bytes, or null. */
+    fun parseFrame(json: JSONObject): ByteArray? {
+        val raw = json.optString("screenshot").ifBlank { return null }.substringAfter("base64,")
+        val bytes = runCatching { java.util.Base64.getMimeDecoder().decode(raw) }.getOrNull() ?: return null
+        val png = bytes.size > 8 && bytes[0] == 0x89.toByte() && bytes[1] == 'P'.code.toByte() && bytes[2] == 'N'.code.toByte()
+        val jpg = bytes.size > 3 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte()
+        return if (png || jpg) bytes else null
     }
 }

@@ -79,6 +79,8 @@ fun SaqrComputer() {
         }
         item { ComputerHero(ready, a.cloudTokenSet, usedSec, daily) }
         // SAQR AI phase 5: the machines the CloudHub has open, who controls them, live output and controls
+        // v0.2.9 «النافذة»: each open machine's live desktop you can touch
+        item { androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.ctodrs.saqrcode.designsystem.theme.Sp.md)) { CloudWindowCards() } }
         item { com.ctodrs.saqrcode.features.ide.ui.sections.CloudHubPane(null, inset = false) }
         // the central task log: every delegation in the ledger, its timeline and controls
         item {

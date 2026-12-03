@@ -35,6 +35,10 @@ object AppNav {
     fun openRoom(section: Int) { tab = TAB_CHAT; room = section }
 
     /** v0.2.8: the project the user pinned on the horizon (null = Saqr picks from the message). */
+    /** v0.2.9 «النافذة»: the machine shown in the floating mini window / full screen (null = none). */
+    var windowFloat by androidx.compose.runtime.mutableStateOf<String?>(null)
+    var windowFull by androidx.compose.runtime.mutableStateOf<String?>(null)
+
     var focus by androidx.compose.runtime.mutableStateOf<String?>(null)
 
     /** v0.1.96: a request waiting for a project's chat to open (hand-off from Saqr Chat or the showcase). */

@@ -1377,4 +1377,22 @@
     <string name="room_schedules_sub">Tasks Saqr runs on its own. To change or stop one, ask in the chat.</string>
     <string name="room_schedules_empty">No scheduled tasks. Ask Saqr Chat, e.g. “every morning at 8 check my repo”.</string>
     <string name="arc_new_project">New project</string>
+    <string name="window_title">Cloud desktop</string>
+    <string name="window_you_drive">You are driving · touch is the mouse</string>
+    <string name="window_saqr_drives">Saqr is driving · watching live</string>
+    <string name="window_watching">Watching</string>
+    <string name="window_take">Take the wheel</string>
+    <string name="window_hand_back">Hand back to Saqr</string>
+    <string name="window_float">Float</string>
+    <string name="window_full">Full screen</string>
+    <string name="window_close">Close</string>
+    <string name="window_start">Start the desktop</string>
+    <string name="window_no_desktop">No desktop running yet. Take the wheel and start it, or ask Saqr to use it.</string>
+    <string name="window_loading">Getting the picture&#8230;</string>
+    <string name="window_live">Live</string>
+    <string name="window_take_hint">Take the wheel first to touch the screen</string>
+    <string name="window_type_hint">Type on the machine&#8230;</string>
+    <string name="window_paste">Paste from the phone</string>
+    <string name="window_send">Send</string>
+    <string name="window_rewind">Rewind</string>
 </resources>
