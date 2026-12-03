@@ -166,6 +166,30 @@ object Notifs {
         runCatching { NotificationManagerCompat.from(ctx).notify(4200 + (project.hashCode() and 0xFF), n) }
     }
 
+    /** v0.2.10: Saqr reached something on the cloud desktop only the user should do; tapping opens the live window. */
+    @SuppressLint("MissingPermission") // checked by canPost()
+    fun cloudNeedsYou(ctx: Context, project: String, why: String, lang: String) {
+        if (!canPost(ctx)) return
+        ensureChannels(ctx, lang)
+        val ar = lang == "ar"
+        val body = when (why) {
+            "login" -> if (ar) "صفحة تسجيل دخول على كمبيوتر السحابة. خذ القيادة وأدخل بياناتك بنفسك." else "A sign-in page on the cloud computer. Take the wheel and sign in yourself."
+            "code" -> if (ar) "يُطلب رمز تحقق على كمبيوتر السحابة." else "A verification code is needed on the cloud computer."
+            "captcha" -> if (ar) "اختبار «لست روبوتاً» على كمبيوتر السحابة يحتاجك." else "An \"I'm not a robot\" check on the cloud computer needs you."
+            else -> if (ar) "صقر يحتاج قرارك على كمبيوتر السحابة." else "Saqr needs your decision on the cloud computer."
+        }
+        val i = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .setAction(MainActivity.ACTION_OPEN).putExtra(MainActivity.EXTRA_WINDOW, project)
+        val pi = PendingIntent.getActivity(ctx, 9 + (project.hashCode() and 0xFFF) * 16, i, IMMUTABLE)
+        val n = NotificationCompat.Builder(ctx, CH_ATTENTION)
+            .setSmallIcon(R.drawable.ic_stat_saqr).setColor(GOLD)
+            .setContentTitle(if (ar) "صقر يحتاجك · $project" else "Saqr needs you · $project").setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setAutoCancel(true).setContentIntent(pi)
+            .build()
+        runCatching { NotificationManagerCompat.from(ctx).notify(4400 + (project.hashCode() and 0xFF), n) }
+    }
+
     fun cancelResumeOffer(ctx: Context) = NotificationManagerCompat.from(ctx).cancel(ID_RESUME)
 
     // ---- v0.13.4: hands-free dictation

@@ -24,3 +24,9 @@ core/agent/memory/RoleMemory (namespaces .saqr/roles/<role>.json via MemoryBank.
 - User asked for one smart chat with only two bottom tabs (Saqr Chat, Saqr Computer), something distinctive, and no gold. Waiting state uses the theme accent pulse.
 - Old tabs are folded, not deleted: TAB_CODE/TAB_PROJECTS kept as constants and routes; MainShell maps them to the command room (ROOM_PROJECTS/ROOM_SHOWCASE).
 - The pinned project (AppNav.focus) is a hint in parentNote, never a forced route. IdeTopBar reads LocalNoStatusInset so the strip owns the status-bar inset.
+
+
+## «النافذة» (v0.2.9)
+- One `WindowFeed` per machine shared by card, mini window and full screen, so frames are fetched once; it stops when no surface shows it and skips frames while the app is in the background.
+- Watching never opens a machine and needs no control; every input goes through `CloudHub.userDesktop`, which requires the user's lease (phase-5 lock), bypasses `execute` so it never queues behind a command, and is logged.
+- Agent click points travel as `agentCall(point=)` → `View.mark`; the ripple uses the theme accent (no gold).

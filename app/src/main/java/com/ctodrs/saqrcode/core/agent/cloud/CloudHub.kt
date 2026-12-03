@@ -44,6 +44,10 @@ class CloudHub(
         val lastResult: String = "",
         /** v0.2.9: the newest desktop click (Saqr's or the user's), for the window's ripple. */
         val mark: Mark? = null,
+        /** v0.2.10: when the machine opened (panel uptime). */
+        val openedAt: Long = 0,
+        /** v0.2.10: why Saqr needs the user on the desktop ("login", "code", "captcha", "decision"), "" = nothing. */
+        val needsYou: String = "",
     ) {
         val userHasControl get() = controllerKind == CloudControl.Kind.USER
         val running get() = status == Status.RUNNING
@@ -80,7 +84,7 @@ class CloudHub(
     /** The shared workspace of [resource], created once by [create] (null = not connected). */
     fun attach(resource: String, create: () -> CloudWorkspace?): CloudWorkspace? {
         val ws = synchronized(lock) { workspaces[resource] ?: create()?.also { workspaces[resource] = it } } ?: return null
-        if ((view(resource)?.status ?: Status.CLOSED) == Status.CLOSED) { update(resource) { it.copy(status = Status.IDLE) }; refresh(resource) }
+        if ((view(resource)?.status ?: Status.CLOSED) == Status.CLOSED) { update(resource) { it.copy(status = Status.IDLE, openedAt = clock(), needsYou = "") }; refresh(resource) }
         return ws
     }
 
@@ -119,6 +123,7 @@ class CloudHub(
     /** The user takes control now (the agent stops at its next safe point). */
     fun userTake(resource: String): CloudControl.Lease {
         val l = control.takeByUser(resource)
+        clearNeedsYou(resource)
         refresh(resource)
         onState(resource, "user_control", "")
         return l
@@ -134,13 +139,13 @@ class CloudHub(
     }
 
     /** A command the user runs while holding control. */
-    suspend fun userRun(resource: String, command: String, timeoutSec: Int? = null): String {
+    suspend fun userRun(resource: String, command: String, timeoutSec: Int? = null, label: String? = null): String {
         val cmd = command.trim()
         if (cmd.isEmpty()) return "Error: the command is empty."
         val ws = workspace(resource) ?: return "Error: the cloud computer is not open."
         val l = control.holder(resource)?.takeIf { it.kind == CloudControl.Kind.USER } ?: return "Error: take control first."
         control.renew(l)
-        return execute(resource, ws, cmd, false) { w, on -> w.run(cmd, timeoutSec, on) }
+        return execute(resource, ws, label ?: cmd, false) { w, on -> w.run(cmd, timeoutSec, on) }
     }
 
     /**
@@ -157,6 +162,20 @@ class CloudHub(
         control.record(resource, "desktop $action", USER)
         return ws.desktop(action, args)
     }
+
+    /**
+     * v0.2.10 «عين الصقر»: the user asks about (part of) the screen. Read-only, so it needs no control;
+     * it refuses while a command runs rather than racing it.
+     */
+    suspend fun userLook(resource: String, ask: String): String {
+        val ws = workspace(resource) ?: return "Error: the cloud computer is not open."
+        if (synchronized(lock) { resource in jobs }) return "Error: Saqr is busy on the machine; ask again in a moment."
+        control.record(resource, "desktop look", USER)
+        return ws.desktop("look", org.json.JSONObject().put("ask", ask.take(300)))
+    }
+
+    /** The user has seen the "needs you" note (opened the window or took control). */
+    fun clearNeedsYou(resource: String) { if (view(resource)?.needsYou?.isNotEmpty() == true) update(resource) { it.copy(needsYou = "") } }
 
     /** v0.2.9: the live window's picture; anyone may watch, nothing opens a machine for it. */
     suspend fun frame(resource: String): ByteArray? = workspace(resource)?.frame()
@@ -208,6 +227,11 @@ class CloudHub(
             }
             refresh(resource)
             onState(resource, "idle", if (result == STOPPED_NOTE) "stopped" else "")
+            val need = if (desktop) CloudExtras.needsYou(result) else null
+            if (need != null && view(resource)?.userHasControl != true) {
+                update(resource) { it.copy(needsYou = need) }
+                onState(resource, NEEDS_USER, need)
+            }
         }
     }
 
@@ -240,6 +264,7 @@ class CloudHub(
         const val RESULT_CAP = 1_500
         const val LABEL_CAP = 160
         const val USER = "user"
+        const val NEEDS_USER = "needs_user"
         const val PUSH_MS = 300L
         const val STOPPED_NOTE = "Stopped by the user. The command was cancelled on the cloud computer."
         const val PREEMPTED_NOTE = "Note: the user has taken control of the cloud computer. Stop using cloud tools now; report where you stopped."

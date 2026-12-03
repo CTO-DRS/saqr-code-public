@@ -161,3 +161,18 @@
 - **المنطق النقي:** `core/agent/orchestra/Horizon.kt` (`rings` و`headline` و`badge` و`focusLine`). لا مخزن ولا مكتبة جديدة. `AppNav.focus` و`AppNav.room` حالة في الذاكرة فقط.
 - **الاختبارات:** `HorizonTest` (5). المرشّح `65ff131`، CI run 47023258334 نجح (اختبارات الوحدة، R8، Lint). محاولتان قبلها فشلتا في الترجمة (استيرادات) وأُصلحتا. لم يُجرَّب على الهاتف.
 - **الحدود:** حذف مهمة مجدولة من الغرفة غير متاح بعد (عبر المحادثة). قائمة المشاريع في الأفق حتى 12 حلقة.
+
+
+## v0.2.9 / 148 — «النافذة» (the cloud computer you can see and touch)
+
+**Files:** `core/agent/cloud/CloudWindow.kt` (new, pure: touch→desktop mapping, frame pacing, rewind filmstrip, scroll keys, key bar), `features/home/ui/screens/CloudWindowUi.kt` (new: live feed shared per machine, card, floating mini window, full-screen landscape), `core/agent/cloud/CloudHub.kt` (`userDesktop`, `frame`, `Mark`, `agentCall(point=)`), `services/cloud/CloudWorkspace.kt` (`frame()` never opens a machine), `services/cloud/CloudDesktop.kt` (`DesktopCapable.frame`, `parseFrame`), `ProxyCloudProvider.kt` (GET `cu/screenshot`), `AgentSessionDeviceTools.kt` (click point), `AppNav` (`windowFloat`, `windowFull`), `MainShell.kt`, `SaqrComputer.kt`, strings `window_*` (en + ar).
+
+**Features:** real desktop picture; tap/double-tap/long-press = click/double/right click; vertical swipe = scroll via arrow keys; pinch zoom + pan; Saqr's clicks ripple in the theme colour with a caption; take / hand back on the window; rewind (24 distinct frames); smart key bar + type line + paste from phone; floating window over every tab; full screen landscape.
+
+**Verified against the live proxy (probe install, 2026-12-03):** `GET /s/:id/cu/screenshot` → `{"screenshot": base64 PNG}` ≈ 115 KB, 1024×768. POST is refused (`bad method`). No compressed, scroll, move or drag routes.
+
+**Tests:** `CloudWindowTest` (5) inside the green unit-test step of candidate `90da618` (run 47031339356). First candidate `e4c0674` failed only `V0102TouchTargetGuardTest` (32dp icon buttons), fixed with `minimumInteractiveComponentSize`.
+
+**Result:** private `eb1ef26`, public `ccea049`, release `v0.2.9-debug` (id 467240538, APK 18,343,449 bytes). Not phone-tested.
+
+**Limits:** not video; frames cost cloud seconds (pacing 0.7 s after an action, 3 s while running, 4→20 s back-off when unchanged, none in background). Scroll is keys, not a wheel. Only machines an agent opened are shown.
