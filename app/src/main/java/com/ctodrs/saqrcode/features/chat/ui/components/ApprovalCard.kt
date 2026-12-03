@@ -53,6 +53,10 @@ internal fun ApprovalCard(item: ChatItem.Approval, onDecide: (ChatItem.Approval,
                         ChatItem.Approval.ActionKind.COMMAND -> R.string.command_review_title to R.string.command_review_sub // v0.15
                         ChatItem.Approval.ActionKind.PUSH -> R.string.push_review_title to R.string.push_review_sub
                         ChatItem.Approval.ActionKind.APP -> R.string.app_review_title to R.string.app_review_sub // v0.1.96
+                        // v0.2.12: phone, device and cloud cards speak the app's language
+                        ChatItem.Approval.ActionKind.PHONE -> R.string.phone_review_title to R.string.phone_review_sub
+                        ChatItem.Approval.ActionKind.DEVICE -> R.string.device_review_title to R.string.device_review_sub
+                        ChatItem.Approval.ActionKind.CLOUD -> R.string.cloud_review_title to R.string.cloud_review_sub
                     }
                     Text(stringResource(title), style = Saqr.type.title3, color = c.text1)
                     Text(stringResource(sub), style = Saqr.type.caption, color = c.text2)
@@ -83,7 +87,9 @@ internal fun ActionDecisionRow(item: ChatItem.Approval) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         val icon = when (item.actionKind) {
             ChatItem.Approval.ActionKind.COMMIT -> Lucide.GitCommitHorizontal
-            ChatItem.Approval.ActionKind.COMMAND -> Lucide.SquareTerminal
+            ChatItem.Approval.ActionKind.COMMAND, ChatItem.Approval.ActionKind.DEVICE -> Lucide.SquareTerminal
+            ChatItem.Approval.ActionKind.PHONE -> Lucide.Smartphone
+            ChatItem.Approval.ActionKind.CLOUD -> Lucide.CloudUpload
             ChatItem.Approval.ActionKind.PUSH -> Lucide.ArrowUpFromLine
             ChatItem.Approval.ActionKind.APP -> Lucide.Settings
         }

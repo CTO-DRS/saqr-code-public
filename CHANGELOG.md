@@ -1,5 +1,21 @@
 # Changelog · سجل التغييرات
 
+## [0.2.12] — 2026-12-03 — assistant manners · آداب المساعد
+
+- **Questions are answered, not acted on:** a capability, information or opinion question («هل تستطيع بناء تطبيق؟»، «وش رأيك…»، "can you build an app?", "how does…?") now runs with read-only tools only — no file changes, commands or cards, and no plan-first, team, Chief or delegation. Real requests («ابني لي تطبيق ويب»، «سوّ صفحة دخول»، "can you add a login button?") work as before. Shared classifier `core/agent/routing/TurnIntent`, also used by `CapabilityRouter`.
+- **Cards in the user's language:** an ask_user card with no Arabic in an Arabic chat goes back to the model once to be rewritten; phone, device and cloud approval cards get their own localized titles (ar + en).
+- **Read before edit:** an existing file must be read in the session before it is edited or rewritten; removing more than 30% of a file's lines (5+ lines) or deleting a non-empty file always asks on the approval card, even for one file.
+- **Right verifier:** `node file.js` on browser JavaScript (DOM code or a script an HTML page loads) is refused; `node --check` is allowed.
+- **Run brake:** without Linux, commands that need node/npm/python/apk/git… are not run and one notice says how to install Linux from the Terminal tab; after two failing run/install commands in a row (run_command, cloud_run, device_run) the model gets one tool-less step to summarise and offer options. phone_do and Android pages through app_control only run when the user asked for a phone action.
+- **System prompt «How to work»:** answer first, question vs command, ask rarely with defaults, read before edit, match the check to the target, confirm risky actions, honest failures with alternatives, at most two retries, no filler, honour MEMORY and AGENTS.md.
+- New `RunBrake`, `EditGuard`, `UserLanguage`, `AgentSessionGuards`; tests `V0212Test`, `V0212LoopTest`.
+
+- **الأسئلة تُجاب ولا تُنفَّذ:** سؤال القدرة أو المعلومة أو الرأي («هل تستطيع بناء تطبيق؟»، «وش رأيك…») يعمل بأدوات قراءة فقط: لا تعديل ملفات ولا أوامر ولا بطاقات، ولا خطة أولًا ولا فريق ولا تفويض. الطلبات الفعلية («ابني لي تطبيق ويب»، «سوّ صفحة دخول») تعمل كما هي.
+- **البطاقات بلغة المستخدم:** بطاقة ask_user بلا عربية في محادثة عربية تُعاد للنموذج مرة ليعيد كتابتها، وبطاقات الموافقة للجوال والجهاز والسحابة صارت بعناوين مترجمة.
+- **اقرأ قبل أن تعدّل:** لا يُعدَّل ملف موجود قبل قراءته في الجلسة، وحذف أكثر من 30% من أسطر ملف (5 أسطر فأكثر) أو حذف ملف غير فارغ يطلب موافقتك دائمًا حتى لملف واحد.
+- **فحص مناسب:** لا يُشغَّل `node` على JavaScript المتصفح، ويُسمح بـ `node --check`.
+- **مكابح التصعيد:** بلا Linux لا تُشغَّل أوامر node/npm/python/apk/git ويظهر تنبيه واحد بطريقة تثبيت Linux من تبويب الطرفية، وبعد فشل أمرين متتاليين يتوقف الوكيل ويلخّص ما جرّبه مع خيارات. لا يُستخدم phone_do وصفحات أندرويد في app_control إلا لطلب يخص الجوال.
+
 ## [0.2.11] — 2026-12-03 — your own cloud computer
 
 - **«كمبيوتري السحابي»:** «كمبيوتر صقر» now always shows a start card. One tap turns on a cloud machine you drive yourself (you hold the wheel from the start, its folder is empty so no project is uploaded) and the live window appears in place. Turn it off from its header; it also turns off after 5 idle minutes. Before this, the window only appeared after an agent opened a machine, so the tab looked unchanged.

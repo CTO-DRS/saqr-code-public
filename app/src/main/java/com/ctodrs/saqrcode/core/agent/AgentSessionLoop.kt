@@ -23,14 +23,16 @@ internal suspend fun AgentSession.loop(): RunOutcome {
     }
     // v0.18: installed skills named by the user (or, opt-in, the most relevant ones) join this run
     attachSkills(currentUser?.text.orEmpty())
+    // v0.2.12: a question or small talk is answered, not planned, staffed or acted on
+    val answer = answerOnly
     // v0.1.9 plan mode: show the plan and wait for the user's edit/approval before any work
-    if (settings.planFirst && stepBase == 0 && !planReview(model)) {
+    if (settings.planFirst && stepBase == 0 && !answer && !planReview(model)) {
         items += ChatItem.Notice("⏹", kind = ChatItem.Notice.Kind.STOPPED)
         return RunOutcome(RunOutcome.Kind.STOPPED)
     }
     // v0.16 Chief mode: the Chief staffs the request with the minimum set of roles
-    if (settings.agentMode == "team" && settings.chiefMode && !chiefSolo) return chiefLoop(llm, model)
-    val team = settings.agentMode == "team" && !chiefSolo
+    if (settings.agentMode == "team" && settings.chiefMode && !chiefSolo && !answer) return chiefLoop(llm, model)
+    val team = settings.agentMode == "team" && !chiefSolo && !answer
     var lastText = ""
     // v0.8 team mode: plan first (cheap model), then code; MCP tools connect once per turn
     if (team && stepBase == 0) runPlanner()
@@ -75,7 +77,7 @@ internal suspend fun AgentSession.loop(): RunOutcome {
         val inputChars = sys.length + history.sumOf { size(it) }
         contextTokens = (inputChars / 3.6).toInt()
         // only the newest image turns carry their pixels; older ones say "[image omitted]"
-        val (turn, usedModel) = completeStep(llm, model, sys, ImagePruner.prune(history), if (currentUser?.let { SmallTalk.isSmallTalk(it.text, it.images.isNotEmpty()) } == true) emptyList() else specs(), bubble)
+        val (turn, usedModel) = completeStep(llm, model, sys, ImagePruner.prune(history), turnSpecs(), bubble)
         val used = turn.usage ?: UsageParser.estimate(inputChars, turn.text.length + turn.toolCalls.sumOf { it.argsJson.length + it.name.length })
         if (!used.estimated && used.input > 0) contextTokens = used.input.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         recordUsage(usedModel, used)
@@ -89,11 +91,19 @@ internal suspend fun AgentSession.loop(): RunOutcome {
         history += Msg.Assistant(turn.text, turn.toolCalls)
         markDirty()
         if (turn.toolCalls.isEmpty()) {
+            // v0.2.12: after the brake the summary is the end of the run (no completion-gate rounds)
+            if (brakeEngaged) return RunOutcome(RunOutcome.Kind.STOPPED, NotifText.summary(lastText), verification)
             // v0.15 completion gate: a run that changed files is checked before it may finish
             if (completionGate()) continue
             return RunOutcome(RunOutcome.Kind.DONE, NotifText.summary(lastText), verification)
         }
         executeTools(turn.toolCalls, bubble)
+
+        // v0.2.12 escalation brake: repeated command failures end the run after one tool-less summary step
+        if (brakeEngaged) {
+            if (brakeStep()) continue
+            return RunOutcome(RunOutcome.Kind.STOPPED, NotifText.summary(lastText), verification)
+        }
 
         // v0.7: loop guard — nudge once, then stop before burning tokens in circles
         // v0.15: + cycles, repeated identical failures and no-progress streaks (smartLoopGuard)

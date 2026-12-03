@@ -1444,4 +1444,13 @@
     <string name="clip_push">الصق في الآلة</string>
     <string name="clip_pushed">صار في حافظة الآلة؛ اضغط ctrl+v هناك.</string>
     <string name="clip_phone_empty">حافظة الهاتف فارغة.</string>
+    <!-- v0.2.12 assistant manners: localized approval cards and the escalation brake -->
+    <string name="phone_review_title">الموافقة على إجراء في الجوال</string>
+    <string name="phone_review_sub">يريد الوكيل تنفيذ هذا على جوالك. لن يُرسل أو يتصل أو يغيّر شيئًا حتى توافق.</string>
+    <string name="device_review_title">الموافقة على أمر في الجوال</string>
+    <string name="device_review_sub">يريد الوكيل تشغيل هذا الأمر على جوالك نفسه.</string>
+    <string name="cloud_review_title">استخدام الحاسوب السحابي؟</string>
+    <string name="cloud_review_sub">لهذه المحادثة فقط وضمن دقائقك السحابية اليومية. تُنسخ ملفات المشروع إلى الحاسوب السحابي، ولا تُنسخ أسرارك أبدًا.</string>
+    <string name="notice_guard_linux">يحتاج %1$s إلى بيئة Linux، وهي غير مثبّتة بعد. لتثبيتها افتح تبويب الطرفية واضغط «تثبيت Alpine Linux»، ثم أرسل طلبك مرة أخرى.</string>
+    <string name="notice_guard_brake">توقفت بعد فشل أمرين متتاليين بدل تجربة حلول التفافية أخرى. الرد التالي يوضح ما جُرّب والخيارات المتاحة لك.</string>
 </resources>

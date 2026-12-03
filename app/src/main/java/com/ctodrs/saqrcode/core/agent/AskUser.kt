@@ -71,7 +71,8 @@ object AskUserTool {
                 .put("default", JSONObject().put("description", "Pre-selected option id (single/confirm: 'yes'|'no'), list of ids (multi) or text")))
             .put("required", JSONArray(listOf("id", "prompt", "kind")))
         ToolSpec(Tools.ASK,
-            "Ask the user up to 4 short structured questions on an in-chat card and WAIT for the answers. Use only when the user's decision materially changes the work " +
+            "Ask the user up to 4 short structured questions on an in-chat card and WAIT for the answers. Write the title, questions and options in the user's language (Arabic when they write Arabic). " +
+                "Use only when the user's decision materially changes the work " +
                 "(stack/platform, design direction, scope). Mark a recommended option and give sensible defaults. The result is " +
                 "{\"answers\":{questionId: value}} or {\"skipped\":true} (then proceed with your recommended defaults).",
             JSONObject().put("type", "object")
@@ -80,6 +81,20 @@ object AskUserTool {
                     .put("questions", JSONObject().put("type", "array").put("items", question))
                     .put("submit_label", p("string", "Submit button text (default: Approve)")))
                 .put("required", JSONArray(listOf("questions"))))
+    }
+
+    // ------------------------------------------------------------------ language (v0.2.12)
+
+    /**
+     * The card must speak the user's language: when they write Arabic, the title (if any) and every question need
+     * Arabic text (option labels may keep technical names such as "React"). Returns the error for the model, or null.
+     */
+    fun languageProblem(req: AskRequest, lang: UserLanguage.Lang): String? {
+        if (lang != UserLanguage.Lang.ARABIC) return null
+        val texts = listOfNotNull(req.title?.takeIf { it.isNotBlank() }) + req.questions.map { it.prompt }
+        if (texts.all { UserLanguage.hasArabic(it) }) return null
+        return "Error: the card was not shown. The user writes in Arabic, but this ask_user card is in another language. " +
+            "Rewrite the title, every question and the option labels and descriptions in Arabic (technical names like React or Kotlin may stay), then call ask_user again."
     }
 
     // ------------------------------------------------------------------ parsing

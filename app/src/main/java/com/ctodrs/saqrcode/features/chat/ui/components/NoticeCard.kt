@@ -128,6 +128,9 @@ internal fun NoticeCard(item: ChatItem.Notice) {
             })
             ChatItem.Notice.Kind.FALLBACK -> stringResource(R.string.notice_fallback, item.text)
             ChatItem.Notice.Kind.TEAM -> teamNoticeText(item)
+            // v0.2.12 escalation brake
+            ChatItem.Notice.Kind.GUARD -> if (item.count == ChatItem.Notice.GUARD_LINUX) stringResource(R.string.notice_guard_linux, item.text)
+                else stringResource(R.string.notice_guard_brake)
             ChatItem.Notice.Kind.ERROR -> ErrorExplainer.fromOrdinal(item.count)?.takeIf { it != ErrorExplainer.Kind.OTHER }?.let {
                 stringResource(errorExplanationRes(it) ?: R.string.err_tls) + "\n\n" + item.text
             } ?: item.text

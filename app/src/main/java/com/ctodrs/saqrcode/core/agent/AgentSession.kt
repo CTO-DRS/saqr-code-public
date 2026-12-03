@@ -138,6 +138,21 @@ class AgentSession(
     /** v0.18: installed skills attached to this run (null = not chosen yet this run). */
     internal var runSkills: List<com.ctodrs.saqrcode.core.agent.skills.SkillRuntime.Attached>? = null
 
+    // ---- v0.2.12 assistant manners (TurnIntent, EditGuard, RunBrake)
+    /** Files the agent read or wrote in this session: only these existing files may be edited (cleared when files may have changed under it). */
+    internal val knownFiles: MutableSet<String> = java.util.Collections.synchronizedSet(LinkedHashSet())
+    /** What the current user message asks for: a QUESTION turn gets read-only tools, SMALL_TALK none. */
+    internal var turnIntent = com.ctodrs.saqrcode.core.agent.routing.TurnIntent.Kind.TASK
+    /** Failing run/install commands in a row this run (reset by a successful command or an applied file change). */
+    internal var failedRuns = 0
+    /** The brake engaged: the next step has no tools and must summarise; [brakeNoted] = that step was asked for. */
+    internal var brakeEngaged = false
+    internal var brakeNoted = false
+    /** The "Linux is not installed" notice was shown this run. */
+    internal var linuxNoticeShown = false
+    /** An ask_user card was sent back once this run for being in the wrong language. */
+    internal var askLangRetried = false
+
     // ---- v0.8 planner / MCP / review cost
     /** v0.8/v0.11: this turn's MCP connections (HTTP + stdio) and the tools they expose. */
     internal val mcp = McpConnections(settings, linux, projectDir)
@@ -349,6 +364,7 @@ class AgentSession(
     /** Revert the project to just before [point]'s turn (and drop it and every newer checkpoint). */
     fun restoreCheckpoint(point: Checkpoints.Point): Checkpoints.Plan {
         val plan = checkpoints.restore(point)
+        knownFiles.clear() // v0.2.12: restored files must be read again before any edit
         val remaining = checkpoints.list().map { it.id }.toSet()
         items.filterIsInstance<ChatItem.User>().forEach { if (it.checkpointId != null && it.checkpointId !in remaining) it.checkpointId = null }
         items += ChatItem.Notice(point.prompt, kind = ChatItem.Notice.Kind.RESTORED, count = plan.changedCount)

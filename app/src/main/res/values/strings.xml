@@ -1444,4 +1444,13 @@
     <string name="clip_push">Paste to machine</string>
     <string name="clip_pushed">The machine clipboard has it; press ctrl+v there.</string>
     <string name="clip_phone_empty">The phone clipboard is empty.</string>
+    <!-- v0.2.12 assistant manners: localized approval cards and the escalation brake -->
+    <string name="phone_review_title">Approve a phone action</string>
+    <string name="phone_review_sub">The agent wants to do this on your phone. Nothing is sent, called or changed until you approve.</string>
+    <string name="device_review_title">Approve a phone command</string>
+    <string name="device_review_sub">The agent wants to run this command on your phone itself.</string>
+    <string name="cloud_review_title">Use the cloud computer?</string>
+    <string name="cloud_review_sub">For this chat only, within your daily cloud minutes. Project files are copied to the cloud computer; your secrets never are.</string>
+    <string name="notice_guard_linux">%1$s needs the Linux environment, which is not installed yet. To install it, open the Terminal tab and tap “Install Alpine Linux”, then send your request again.</string>
+    <string name="notice_guard_brake">I stopped after two failed commands in a row instead of trying more workarounds. The reply below says what was tried and your options.</string>
 </resources>

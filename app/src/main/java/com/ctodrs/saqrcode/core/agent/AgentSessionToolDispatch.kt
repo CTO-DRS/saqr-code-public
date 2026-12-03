@@ -30,7 +30,14 @@ internal suspend fun AgentSession.executeTools(calls: List<ToolCall>, bubble: Ch
             "outside role ${role?.id} permissions: ${path.take(120)}")
         throw IllegalArgumentException(why)
     }
-    val parsed = calls.filter { it.id !in refused }.map { c -> c to (runCatching { JSONObject(c.argsJson) }.getOrNull()) }
+    // v0.2.12 turn guards: a question changes nothing, the brake stops everything, phone actions only when asked for
+    val guarded = HashSet<String>()
+    for (c in calls) if (c.id !in refused) guardRefusal(c)?.let { msg ->
+        results[c.id] = msg
+        guarded += c.id
+        audit(c.name, ToolRegistry.riskOf(c.name, mcpSpecs) ?: Risk.HIGH, AuditEntry.Decision.BLOCKED, false, 0, "turn guard")
+    }
+    val parsed = calls.filter { it.id !in refused && it.id !in guarded }.map { c -> c to (runCatching { JSONObject(c.argsJson) }.getOrNull()) }
 
     // 1) Prepare all mutating calls of this turn as one batch.
     val changes = LinkedHashMap<String, FileChange>() // path -> cumulative change
@@ -63,6 +70,9 @@ internal suspend fun AgentSession.executeTools(calls: List<ToolCall>, bubble: Ch
                     continue
                 }
                 val prev = changes[rel]
+                // v0.2.12: an existing file is read (or written) in this session before it changes
+                val unread = if (prev == null) EditGuard.unreadProblem(c.name, rel, f.isFile, rel in knownFiles) else null
+                if (unread != null) { results[c.id] = unread; continue }
                 val current = if (prev != null) prev.after else if (f.isFile) f.readText() else null
                 val after: String? = when (c.name) {
                     Tools.WRITE -> a.optString("content")
@@ -87,7 +97,8 @@ internal suspend fun AgentSession.executeTools(calls: List<ToolCall>, bubble: Ch
 
     var fileDecision = AuditEntry.Decision.AUTO
     if (changes.isNotEmpty()) {
-        val needApproval = settings.approveAll || changes.size >= 2
+        // v0.2.12: rewriting or deleting a large share of an existing file asks first, even for one file
+        val needApproval = settings.approveAll || changes.size >= 2 || EditGuard.needsApproval(changes.values)
         if (needApproval) fileDecision = AuditEntry.Decision.APPROVED
         val first = changes.values.first()
         hooks.onActivity(projectName, step, RunActivity(when { first.isDelete -> RunActivity.Kind.DELETE; first.isNew -> RunActivity.Kind.WRITE; else -> RunActivity.Kind.EDIT },
@@ -111,6 +122,7 @@ internal suspend fun AgentSession.executeTools(calls: List<ToolCall>, bubble: Ch
             }
             if (point != null && user != null) user.checkpointId = point.id
             touched += changes.keys
+            noteApplied(changes.values) // v0.2.12: written files are known; the brake's failure count starts over
             turnTouched += changes.keys // v0.15: the completion gate checks runs that changed files
             if (gateFail != null) fixFiles += changes.keys // v0.17: the fix that turns the gate green becomes a lesson
             projectIndex.invalidate() // v0.17: files changed → next index build re-checks memory file refs
@@ -174,6 +186,12 @@ internal suspend fun AgentSession.runOne(c: ToolCall, a: JSONObject?, results: M
         return
     }
     if (c.name == Tools.ASK) {
+        // v0.2.12: a card in the wrong language goes back to the model once instead of reaching the user
+        askLanguageProblem(a)?.let { problem ->
+            results[c.id] = problem
+            audit(c.name, Risk.SAFE, AuditEntry.Decision.BLOCKED, false, 0, "ask_user language")
+            return
+        }
         val t0 = System.currentTimeMillis()
         results[c.id] = askUser(a, c.id)
         audit(c.name, Risk.SAFE, AuditEntry.Decision.AUTO, true, System.currentTimeMillis() - t0, "ask_user")
@@ -194,12 +212,16 @@ internal suspend fun AgentSession.runOne(c: ToolCall, a: JSONObject?, results: M
             c.name == Tools.GIT_COMMIT -> gitCommit(args).also { if (!it.startsWith("Error")) decision = approvalDecision(it) }
             c.name == Tools.PHONE_DO -> phoneDo(args).also { decision = if (it.startsWith("The user REJECTED")) AuditEntry.Decision.REJECTED else AuditEntry.Decision.AUTO }
             c.name == Tools.SCREEN_READ -> screenRead().also { decision = if (it.startsWith("The user REJECTED")) AuditEntry.Decision.REJECTED else AuditEntry.Decision.AUTO }
-            c.name == Tools.DEVICE_RUN -> runDevice(args).also { decision = if (it.startsWith("The user REJECTED")) AuditEntry.Decision.REJECTED else AuditEntry.Decision.AUTO }
-            c.name in Tools.CLOUD -> runCloud(c.name, args).also { decision = if (it.startsWith("The user REJECTED")) AuditEntry.Decision.REJECTED else AuditEntry.Decision.AUTO }
+            // v0.2.12: device and cloud commands count toward the escalation brake like run_command
+            c.name == Tools.DEVICE_RUN -> runDevice(args).also { decision = if (it.startsWith("The user REJECTED")) AuditEntry.Decision.REJECTED else AuditEntry.Decision.AUTO; countRun(it) }
+            c.name in Tools.CLOUD -> runCloud(c.name, args).also {
+                decision = if (it.startsWith("The user REJECTED")) AuditEntry.Decision.REJECTED else AuditEntry.Decision.AUTO
+                if (c.name == Tools.CLOUD_RUN && decision != AuditEntry.Decision.REJECTED) countRun(it)
+            }
             // v0.1.96: app changes wait for the user's tap (reading and in-app navigation do not)
             c.name == Tools.APP -> appControlGated(args).also { decision = if (it.startsWith("The user REJECTED")) AuditEntry.Decision.REJECTED else AuditEntry.Decision.AUTO }
             c.name == Tools.RUN -> {
-                val (o, d) = runCommandGated(args)
+                val (o, d) = guardedRun(args) // v0.2.12: verifier sanity, Linux check and the failure brake
                 if (d != AuditEntry.Decision.REJECTED && d != AuditEntry.Decision.BLOCKED) runCommands++
                 decision = d; o
             }
