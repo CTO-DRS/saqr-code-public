@@ -51,7 +51,7 @@ class TaskLedger(
         var id = newId()
         while (id in items) id = newId()
         val d = Delegation(id = id, parent = parent, project = project, goal = goal.trim(), requirements = requirements, constraints = constraints,
-            intent = intent, roles = roles, dedupeKey = key, createdAt = now)
+            intent = intent, roles = roles, dedupeKey = key, createdAt = now, timeline = listOf(Mark(now, Timeline.CREATED, intent)))
         items[id] = d
         prune()
         save()
@@ -68,7 +68,9 @@ class TaskLedger(
         val d = items[id] ?: return null
         if (epoch != null && epoch != d.epoch) return null
         if (to != null && !DelegationMachine.allowed(d.status, to)) return null
-        val n = change(d).copy(id = d.id, status = to ?: d.status, epoch = d.epoch, updatedAt = clock())
+        val now = clock()
+        val c = change(d).copy(id = d.id, status = to ?: d.status, epoch = d.epoch, updatedAt = now)
+        val n = c.copy(timeline = Timeline.append(c.timeline, Timeline.diff(d, c, now)))
         items[id] = n
         save()
         return n
@@ -83,7 +85,9 @@ class TaskLedger(
         val d = items[id] ?: return null
         if (d.status.live || d.status == Delegation.Status.COMPLETED || d.status == Delegation.Status.CANCELLED) return null
         if (d.attempts >= MAX_ATTEMPTS) return null
-        val n = d.copy(status = Delegation.Status.RUNNING, epoch = d.epoch + 1, attempts = d.attempts + 1, error = "", childTaskId = "", updatedAt = clock())
+        val now = clock()
+        val n = d.copy(status = Delegation.Status.RUNNING, epoch = d.epoch + 1, attempts = d.attempts + 1, error = "", childTaskId = "", updatedAt = now,
+            timeline = Timeline.append(d.timeline, listOf(Mark(now, Timeline.ATTEMPT, (d.attempts + 1).toString()))))
         items[id] = n
         save()
         return n
@@ -95,7 +99,8 @@ class TaskLedger(
         val now = clock()
         val hit = items.values.filter { it.status.live }
         hit.forEach { items[it.id] = it.copy(status = Delegation.Status.INTERRUPTED, updatedAt = now,
-            approvals = it.approvals.map { a -> if (a.pending) a.copy(resolvedAt = now) else a }) }
+            approvals = it.approvals.map { a -> if (a.pending) a.copy(resolvedAt = now) else a },
+            timeline = Timeline.append(it.timeline, listOf(Mark(now, Timeline.INTERRUPTED, "app restarted")))) }
         if (hit.isNotEmpty()) save()
         return hit.map { items[it.id]!! }
     }
@@ -108,6 +113,20 @@ class TaskLedger(
         out.forEach { items[it.id] = it.copy(reported = true) }
         save()
         return out
+    }
+
+    /** SAQR AI phase 6: the central log — [project]'s tasks newest first (every project when null). */
+    @Synchronized fun history(project: String? = null, limit: Int = 50): List<Delegation> {
+        load(); return items.values.filter { project == null || it.project == project }.sortedByDescending { it.updatedAt }.take(limit)
+    }
+
+    /** SAQR AI phase 6: tasks that need the user (failed, interrupted, waiting, paused), newest first. */
+    @Synchronized fun needsAttention(): List<Delegation> {
+        load()
+        return items.values.filter {
+            it.status == Delegation.Status.FAILED || it.status == Delegation.Status.INTERRUPTED ||
+                it.status == Delegation.Status.WAITING_APPROVAL || it.status == Delegation.Status.PAUSED
+        }.sortedByDescending { it.updatedAt }
     }
 
     // ---------------------------------------------------------------- storage

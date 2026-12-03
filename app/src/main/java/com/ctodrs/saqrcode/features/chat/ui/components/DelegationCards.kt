@@ -11,6 +11,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -21,6 +26,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.ctodrs.saqrcode.core.agent.delegation.Delegation
 import com.ctodrs.saqrcode.core.agent.delegation.DelegationView
+import com.ctodrs.saqrcode.core.agent.delegation.Timeline
 import com.ctodrs.saqrcode.core.agent.orchestra.AgentState
 import com.ctodrs.saqrcode.core.agent.orchestra.AgentStates
 import com.ctodrs.saqrcode.designsystem.components.ProgressLine
@@ -91,6 +97,15 @@ private fun DelegationCard(d: Delegation, inline: Boolean, onAction: (Delegation
             Text(d.goal, style = Saqr.type.caption, color = c.text2, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (detail.isNotBlank()) Text(detail, style = Saqr.type.micro, color = c.text3, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (d.progress >= 0 && !d.status.terminal) ProgressLine(d.progress / 100f, Modifier.fillMaxWidth().padding(top = Sp.xs))
+            // SAQR AI phase 6: the task's timeline from the ledger, folded by default
+            if (d.timeline.isNotEmpty()) {
+                var open by remember(d.id) { mutableStateOf(false) }
+                Text((if (arabic) "الخط الزمني (" else "Timeline (") + d.timeline.size + ")" + if (open) " ▴" else " ▾",
+                    style = Saqr.type.micro, color = c.accentText, modifier = Modifier.padding(top = Sp.xs).clickable { open = !open })
+                if (open) d.timeline.takeLast(8).forEach { m ->
+                    Text(timeOf(m.at) + "  " + Timeline.label(m, arabic), style = Saqr.type.micro, color = c.text3, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
             val actions = DelegationView.actions(d, inline)
             if (actions.isNotEmpty()) Row(Modifier.padding(top = Sp.xs), horizontalArrangement = Arrangement.spacedBy(Sp.xs)) {
                 actions.forEach { a ->
@@ -102,3 +117,5 @@ private fun DelegationCard(d: Delegation, inline: Boolean, onAction: (Delegation
         }
     }
 }
+
+private fun timeOf(at: Long): String = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date(at))
