@@ -42,10 +42,15 @@ class CloudHub(
         val output: String = "",
         val desktop: String = "",
         val lastResult: String = "",
+        /** v0.2.9: the newest desktop click (Saqr's or the user's), for the window's ripple. */
+        val mark: Mark? = null,
     ) {
         val userHasControl get() = controllerKind == CloudControl.Kind.USER
         val running get() = status == Status.RUNNING
     }
+
+    /** v0.2.9 «النافذة»: where a desktop click landed (1024×768), who made it and what it was for. */
+    data class Mark(val x: Int, val y: Int, val by: String, val label: String, val at: Long)
 
     private val lock = Any()
     private val workspaces = HashMap<String, CloudWorkspace>()
@@ -96,6 +101,8 @@ class CloudHub(
      */
     suspend fun agentCall(
         resource: String, who: String, role: AgentRole?, label: String, desktop: Boolean = false,
+        /** v0.2.9: a desktop click's point, so the user's window shows where Saqr clicked. */
+        point: Pair<Int, Int>? = null,
         block: suspend (CloudWorkspace, (String) -> Unit) -> String,
     ): String {
         sweepIdle()
@@ -104,6 +111,7 @@ class CloudHub(
         if (g is CloudControl.Grant.Denied) { refresh(resource); return CloudControl.refusal(g) }
         val lease = (g as CloudControl.Grant.Ok).lease
         refresh(resource)
+        if (point != null) update(resource) { it.copy(mark = Mark(point.first, point.second, who, ws.redactLine(label).take(LABEL_CAP), clock())) }
         val out = execute(resource, ws, label, desktop, block)
         return if (control.valid(lease)) out else "$out\n\n$PREEMPTED_NOTE"
     }
@@ -134,6 +142,24 @@ class CloudHub(
         control.renew(l)
         return execute(resource, ws, cmd, false) { w, on -> w.run(cmd, timeoutSec, on) }
     }
+
+    /**
+     * v0.2.9 «النافذة»: a desktop action the user makes from the live window (click, type, key, start) while
+     * holding control. It does not go through [execute], so it never waits behind or blocks a command.
+     */
+    suspend fun userDesktop(resource: String, action: String, args: org.json.JSONObject): String {
+        val ws = workspace(resource) ?: return "Error: the cloud computer is not open."
+        val l = control.holder(resource)?.takeIf { it.kind == CloudControl.Kind.USER } ?: return "Error: take control first."
+        control.renew(l)
+        if (action == "click") update(resource) {
+            it.copy(mark = Mark(args.optInt("x"), args.optInt("y"), USER, "", clock()))
+        }
+        control.record(resource, "desktop $action", USER)
+        return ws.desktop(action, args)
+    }
+
+    /** v0.2.9: the live window's picture; anyone may watch, nothing opens a machine for it. */
+    suspend fun frame(resource: String): ByteArray? = workspace(resource)?.frame()
 
     /** Stops the running command (user's Stop button); logged. */
     fun stop(resource: String): Boolean {
@@ -213,6 +239,7 @@ class CloudHub(
         const val LIVE_CAP = 4_000
         const val RESULT_CAP = 1_500
         const val LABEL_CAP = 160
+        const val USER = "user"
         const val PUSH_MS = 300L
         const val STOPPED_NOTE = "Stopped by the user. The command was cancelled on the cloud computer."
         const val PREEMPTED_NOTE = "Note: the user has taken control of the cloud computer. Stop using cloud tools now; report where you stopped."

@@ -1,5 +1,16 @@
 # Changelog · سجل التغييرات
 
+## [0.2.9] — 2026-12-03 — «النافذة» · the cloud computer you can see and touch
+
+- **Live desktop picture** of the cloud machine in «كمبيوتر صقر» (frames from the proxy's `cu/screenshot`, 1024×768 PNG), one card per open machine. Paced to save cloud minutes: a quick frame right after an action, every 3 s while a command runs, 4 s → 20 s back-off while nothing changes, none when hidden or the app is in the background. Watching never opens a machine.
+- **Touch is the mouse:** tap = click exactly there, double-tap = double click, long-press = right click, vertical swipe = scroll (arrow keys; the proxy has no scroll route), pinch = zoom and pan.
+- **Watch Saqr work:** its desktop clicks ripple in the theme colour where they land, with a line saying what it is doing.
+- **Take the wheel / hand back** on the window itself (phase-5 control lock). Input only works while you hold it; otherwise a hint says so.
+- **Rewind:** filmstrip of the last 24 distinct frames with time and what was happening; tap one to look back, «مباشر» to return.
+- **Smart key bar:** Enter, Esc, Tab, ⌫, arrows, Ctrl+C/V/A/L/T/W, PgUp/PgDn, a text line that types on the machine, and paste from the phone's clipboard.
+- **Two more places:** a draggable floating mini window over every tab, and full screen in landscape with the controls on the side.
+- Pure logic `core/agent/cloud/CloudWindow.kt`; `CloudHub.userDesktop`, `frame`, `Mark`; `CloudWorkspace.frame`; `CloudDesktop.parseFrame`. Tests `CloudWindowTest`.
+
 ## [0.2.8] — 2026-12-03 — «الأفق» · Horizon: one room
 
 - The bottom bar keeps only **Saqr Chat** and **Saqr Computer**. Saqr Code and Saqr Projects move into the **command room**; `tab:code` / `tab:projects` (and the agent's `app_control`) open it there. No screen removed.

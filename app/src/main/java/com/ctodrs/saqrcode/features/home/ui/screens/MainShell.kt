@@ -159,6 +159,9 @@ fun MainShell(
                 onPick = { i -> arc = null; haptics.perform(com.ctodrs.saqrcode.designsystem.theme.HapticKind.CONFIRM); actions[i].run() },
                 onDismiss = { arc = null })
         }
+        // v0.2.9 «النافذة»: the cloud desktop floating over every tab, or full screen
+        AppNav.windowFloat?.let { FloatingCloudWindow(it) }
+        AppNav.windowFull?.let { FullCloudWindow(it) }
     }
 }
 

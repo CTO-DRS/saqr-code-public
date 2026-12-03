@@ -54,7 +54,8 @@ internal suspend fun AgentSession.runCloud(name: String, a: JSONObject): String 
         }
     }
     return withContext(Dispatchers.IO) {
-        if (hub != null) hub.agentCall(projectName, projectName, currentRole, what, name == Tools.CLOUD_DESKTOP, exec)
+        val point = if (name == Tools.CLOUD_DESKTOP && a.optString("action") == "click" && a.has("x") && a.has("y")) a.optInt("x") to a.optInt("y") else null
+        if (hub != null) hub.agentCall(projectName, projectName, currentRole, what, name == Tools.CLOUD_DESKTOP, point, exec)
         else exec(ws) {}
     }
 }

@@ -60,6 +60,9 @@ class ProxyCloudProvider(private val baseUrl: String, private val token: String)
             return CloudDesktop.describe(action, r)
         }
 
+        override suspend fun frame(): ByteArray? =
+            CloudDesktop.parseFrame(call("GET", "/s/$id/cu/screenshot", null, null, 30_000))
+
         override suspend fun close() {
             if (closed) return
             closed = true

@@ -43,6 +43,18 @@ class CloudWorkspace(
         (sb as? DesktopCapable)?.let { redact(it.desktop(action, args)) } ?: "Error: this cloud machine has no desktop."
     }
 
+    /**
+     * v0.2.9 «النافذة»: the desktop's current picture for the live window. Never opens a machine (null when
+     * none is open or it has no desktop) and, like every cloud call, counts against the daily limit.
+     */
+    suspend fun frame(): ByteArray? {
+        val sb = sandbox ?: return null
+        if (sb !is DesktopCapable || ledger.remainingSeconds(limits) <= 0) return null
+        val start = clock()
+        return try { sb.frame().also { lastUsedAt = clock() } } catch (e: CloudException) { null } catch (e: java.io.IOException) { null }
+        finally { ledger.add(((clock() - start) + 999) / 1000) }
+    }
+
     /** Detects the project's test command from its files and runs it. */
     suspend fun test(timeoutSec: Int?, onLine: (String) -> Unit = {}): String {
         val names = projectDir.walkTopDown().maxDepth(2).filter { it.isFile }.map { it.name }.toSet()

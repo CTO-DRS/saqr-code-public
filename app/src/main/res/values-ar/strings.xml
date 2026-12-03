@@ -1377,4 +1377,22 @@
     <string name="room_schedules_sub">مهام يشغّلها صقر وحده. لتعديل أو إيقاف واحدة اطلب ذلك في المحادثة.</string>
     <string name="room_schedules_empty">لا مهام مجدولة. اطلبها من صقر شات، مثل «كل صباح الساعة 8 افحص المستودع».</string>
     <string name="arc_new_project">مشروع جديد</string>
+    <string name="window_title">سطح المكتب السحابي</string>
+    <string name="window_you_drive">أنت تقود · اللمس هو الماوس</string>
+    <string name="window_saqr_drives">صقر يقود · مشاهدة حية</string>
+    <string name="window_watching">مشاهدة</string>
+    <string name="window_take">خذ القيادة</string>
+    <string name="window_hand_back">أعدها لصقر</string>
+    <string name="window_float">عائمة</string>
+    <string name="window_full">ملء الشاشة</string>
+    <string name="window_close">إغلاق</string>
+    <string name="window_start">شغّل سطح المكتب</string>
+    <string name="window_no_desktop">لا يعمل سطح مكتب بعد. خذ القيادة وشغّله، أو اطلب من صقر استخدامه.</string>
+    <string name="window_loading">جارٍ جلب الصورة&#8230;</string>
+    <string name="window_live">مباشر</string>
+    <string name="window_take_hint">خذ القيادة أولاً لتلمس الشاشة</string>
+    <string name="window_type_hint">اكتب على الآلة&#8230;</string>
+    <string name="window_paste">الصق من الهاتف</string>
+    <string name="window_send">إرسال</string>
+    <string name="window_rewind">شريط الزمن</string>
 </resources>
