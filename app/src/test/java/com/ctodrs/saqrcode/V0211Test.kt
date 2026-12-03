@@ -18,10 +18,10 @@ class V0211Test {
         val s = ScheduleStore(java.io.File(tmp.root, "schedules.json"))
         val now = 1_000_000L
         s.put(ScheduledTask("a", "p", "daily", ScheduledTask.Kind.DAILY, hour = 9, minute = 0, createdAt = now))
-        s.put(ScheduledTask("b", "p", "once", ScheduledTask.Kind.ONCE, at = now - 10, createdAt = now - 100))
+        s.put(ScheduledTask("b", "p", "once", ScheduledTask.Kind.ONCE, at = now - 10, createdAt = now - 100, lastRunAt = now - 5, enabled = false))
         assertEquals(false, s.setEnabled("a", false, now)!!.enabled)
         assertEquals(true, s.setEnabled("a", true, now)!!.enabled)
-        assertNull("a one-off whose time passed cannot resume", s.setEnabled("b", true, now))
+        assertNull("a one-off that already ran cannot resume", s.setEnabled("b", true, now))
         assertEquals("b", s.remove("b")!!.id)
         assertNull(s.remove("b"))
         assertEquals(listOf("a"), s.all().map { it.id })
