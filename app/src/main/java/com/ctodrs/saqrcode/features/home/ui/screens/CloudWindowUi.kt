@@ -658,7 +658,7 @@ private fun ExtrasBar(v: CloudHub.View, feed: WindowFeed) {
                     }
                 }
             }
-            item { ToolChip(Lucide.Share, R.string.snap_share) { WindowShots.share(ctx, feed, all = false) } }
+            item { ToolChip(Lucide.Share2, R.string.snap_share) { WindowShots.share(ctx, feed, all = false) } }
             item { ToolChip(Lucide.Image, R.string.snap_clip) { WindowShots.share(ctx, feed, all = true) } }
             item { ToolChip(Lucide.ArrowDownToLine, R.string.snap_save) { note = ctx.getString(if (WindowShots.save(ctx, feed)) R.string.snap_saved else R.string.snap_failed) } }
         }
