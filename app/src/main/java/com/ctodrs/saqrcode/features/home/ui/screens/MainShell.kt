@@ -49,6 +49,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -93,24 +96,68 @@ fun MainShell(
     // [LocalShellBarSpace] at the end of its list so the last card can still scroll clear of it.
     val navBottom = with(density) { WindowInsets.navigationBars.getBottom(this).toDp() }
     val barSpace = if (showBar) SHELL_BAR_HEIGHT + SHELL_BAR_GAP + navBottom + Sp.sm else 0.dp
-    Box(Modifier.fillMaxSize().background(c.bg)) {
+    // v0.2.8: the old Code / Projects tabs (tab:code, tab:projects, older callers) now open the command room
+    LaunchedEffect(AppNav.tab) {
+        when (AppNav.tab) {
+            AppNav.TAB_CODE -> AppNav.openRoom(AppNav.ROOM_PROJECTS)
+            AppNav.TAB_PROJECTS -> AppNav.openRoom(AppNav.ROOM_SHOWCASE)
+        }
+    }
+    val roomOpen = AppNav.room != AppNav.ROOM_CLOSED && AppNav.tab == AppNav.TAB_CHAT
+    androidx.activity.compose.BackHandler(enabled = roomOpen) { AppNav.room = AppNav.ROOM_CLOSED }
+    // the falcon arc (long-press the chat tab): where the press started and where the finger is now
+    var arc by remember { androidx.compose.runtime.mutableStateOf<FalconArcState?>(null) }
+    var shellCoords by remember { androidx.compose.runtime.mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
+    val haptics = com.ctodrs.saqrcode.designsystem.theme.rememberSaqrHaptics()
+    val actions = remember {
+        listOf(
+            ArcAction(Lucide.FolderPlus, R.string.arc_new_project) { AppNav.openRoom(AppNav.ROOM_PROJECTS) },
+            ArcAction(Lucide.Image, R.string.room_showcase) { AppNav.openRoom(AppNav.ROOM_SHOWCASE) },
+            ArcAction(Lucide.ListChecks, R.string.tasks_title) { AppNav.openRoom(AppNav.ROOM_TASKS) },
+            ArcAction(Lucide.Clock, R.string.room_schedules) { AppNav.openRoom(AppNav.ROOM_SCHEDULES) },
+            ArcAction(Lucide.Cpu, R.string.shell_computer) { AppNav.room = AppNav.ROOM_CLOSED; AppNav.tab = AppNav.TAB_COMPUTER },
+        )
+    }
+    Box(Modifier.fillMaxSize().background(c.bg).onGloballyPositioned { shellCoords = it }) {
         CompositionLocalProvider(LocalShellBarSpace provides barSpace) {
             Box(Modifier.fillMaxSize().then(if (showBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
                 when (AppNav.tab) {
-                    // the chat keeps its composer above the bar
-                    AppNav.TAB_CHAT -> Box(Modifier.fillMaxSize().padding(bottom = barSpace)) {
-                        IdeScreen(
-                            projectName = ChatSpace.NAME, onBack = {}, onSettings = onSettings, onAccounts = onAccounts,
-                            onPaywall = onPaywall, onFeatureSettings = onFeatureSettings, chatMode = true,
-                        )
-                    }
-                    AppNav.TAB_PROJECTS -> ProjectsShowcase(onOpen = onOpenProject, onAskChat = { AppNav.tab = AppNav.TAB_CHAT })
                     AppNav.TAB_COMPUTER -> SaqrComputer()
-                    else -> HomeScreen(onOpen = onOpenProject, onSettings = onSettings, onPaywall = onPaywall)
+                    // v0.2.8 «الأفق»: the one room — live project rings over the conversation that runs the app
+                    else -> Column(Modifier.fillMaxSize().padding(bottom = barSpace)) {
+                        HorizonStrip(onOpenProject = onOpenProject, onPullDown = { AppNav.openRoom(AppNav.ROOM_PROJECTS) })
+                        Box(Modifier.weight(1f).fillMaxWidth()) {
+                            CompositionLocalProvider(com.ctodrs.saqrcode.features.ide.ui.bars.LocalNoStatusInset provides true) {
+                                IdeScreen(
+                                    projectName = ChatSpace.NAME, onBack = {}, onSettings = onSettings, onAccounts = onAccounts,
+                                    onPaywall = onPaywall, onFeatureSettings = onFeatureSettings, chatMode = true,
+                                )
+                            }
+                        }
+                    }
+                }
+                AnimatedVisibility(
+                    roomOpen,
+                    enter = androidx.compose.animation.expandVertically(spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow), expandFrom = Alignment.Top) + fadeIn(),
+                    exit = androidx.compose.animation.shrinkVertically(tween(220), shrinkTowards = Alignment.Top) + fadeOut(tween(180)),
+                ) {
+                    CommandRoom(onOpenProject = onOpenProject, onSettings = onSettings, onPaywall = onPaywall, onClose = { AppNav.room = AppNav.ROOM_CLOSED })
                 }
             }
         }
-        AnimatedVisibility(showBar, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) { ShellBar() }
+        AnimatedVisibility(showBar, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) {
+            ShellBar(
+                onArcStart = { anchor -> haptics.perform(com.ctodrs.saqrcode.designsystem.theme.HapticKind.HEAVY); arc = FalconArcState(anchor, anchor, -1) },
+                onArcMove = { p -> arc = arc?.let { a -> a.copy(finger = p) } },
+                onArcEnd = { arc?.let { a -> if (a.hover >= 0) { arc = null; actions[a.hover].run() } else arc = a.copy(held = false) } },
+                shell = { shellCoords },
+            )
+        }
+        arc?.let { a ->
+            FalconArc(a, actions, onHover = { i -> if (i != a.hover) { if (i >= 0) haptics.perform(com.ctodrs.saqrcode.designsystem.theme.HapticKind.TICK); arc = a.copy(hover = i) } },
+                onPick = { i -> arc = null; haptics.perform(com.ctodrs.saqrcode.designsystem.theme.HapticKind.CONFIRM); actions[i].run() },
+                onDismiss = { arc = null })
+        }
     }
 }
 
@@ -125,7 +172,12 @@ private val SHELL_BAR_GAP = 10.dp
  * a project's agent works, amber when one waits for you; a dot on «صقر شات» when the chat waits).
  */
 @Composable
-private fun ShellBar() {
+private fun ShellBar(
+    onArcStart: (androidx.compose.ui.geometry.Offset) -> Unit,
+    onArcMove: (androidx.compose.ui.geometry.Offset) -> Unit,
+    onArcEnd: () -> Unit,
+    shell: () -> androidx.compose.ui.layout.LayoutCoordinates?,
+) {
     val c = Saqr.colors
     val runs by com.ctodrs.saqrcode.service.AgentRuntime.state.collectAsState()
     val codeRuns = runs.filter { it.project != ChatSpace.NAME }
@@ -134,7 +186,12 @@ private fun ShellBar() {
         codeRuns.isNotEmpty() -> Badge.WORKING
         else -> Badge.NONE
     }
-    val chatBadge = runs.firstOrNull { it.project == ChatSpace.NAME }?.let { if (it.waiting) Badge.WAITING else Badge.NONE } ?: Badge.NONE
+    // v0.2.8: one room for chat + projects, so its dot carries both
+    val chatBadge = when {
+        runs.any { it.waiting } -> Badge.WAITING
+        codeBadge == Badge.WORKING -> Badge.WORKING
+        else -> Badge.NONE
+    }
     // v0.1.98: a green dot on «كمبيوتر صقر» while the cloud computer is switched on and has a token
     val st = SaqrApp.instance.settings
     val sv by st.version.collectAsState()
@@ -150,8 +207,9 @@ private fun ShellBar() {
                 .background(Brush.verticalGradient(listOf(c.surface2.copy(alpha = 0.97f), c.surface1.copy(alpha = 0.97f))))
                 .border(1.dp, Brush.verticalGradient(listOf(c.accent.copy(alpha = 0.35f), c.border.copy(alpha = 0.25f))), shape),
         ) {
-            val tabW = maxWidth / 4
-            val x by animateDpAsState(tabW * AppNav.tab, spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow), label = "shellPill")
+            val tabW = maxWidth / 2
+            val slot = if (AppNav.tab == AppNav.TAB_COMPUTER) 1 else 0
+            val x by animateDpAsState(tabW * slot, spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow), label = "shellPill")
             // the sliding light pill (Modifier.offset mirrors itself in RTL, like the Row)
             Box(Modifier.offset(x = x).width(tabW).fillMaxHeight().padding(6.dp)) {
                 Box(
@@ -164,11 +222,24 @@ private fun ShellBar() {
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 val pick: (Int) -> Unit = { t ->
                     haptics.perform(if (t == AppNav.tab) com.ctodrs.saqrcode.designsystem.theme.HapticKind.POP else com.ctodrs.saqrcode.designsystem.theme.HapticKind.TICK)
+                    AppNav.room = AppNav.ROOM_CLOSED
                     AppNav.tab = t
                 }
-                ShellTab(AppNav.TAB_CHAT, Lucide.MessagesSquare, R.string.shell_chat, chatBadge, pick)
-                ShellTab(AppNav.TAB_CODE, Lucide.CodeXml, R.string.shell_code, codeBadge, pick)
-                ShellTab(AppNav.TAB_PROJECTS, Lucide.FolderOpen, R.string.shell_projects, Badge.NONE, pick)
+                var tabCoords by remember { androidx.compose.runtime.mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
+                fun toShell(local: androidx.compose.ui.geometry.Offset): androidx.compose.ui.geometry.Offset {
+                    val s = shell(); val t = tabCoords
+                    return if (s != null && t != null && t.isAttached && s.isAttached) s.localPositionOf(t, local) else local
+                }
+                ShellTab(
+                    AppNav.TAB_CHAT, Lucide.MessagesSquare, R.string.shell_chat, chatBadge, pick,
+                    Modifier.onGloballyPositioned { tabCoords = it }.pointerInput(Unit) {
+                        detectDragGesturesAfterLongPress(
+                            onDragStart = { onArcStart(toShell(androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f))); onArcMove(toShell(it)) },
+                            onDrag = { change, _ -> change.consume(); onArcMove(toShell(change.position)) },
+                            onDragEnd = onArcEnd, onDragCancel = onArcEnd,
+                        )
+                    },
+                )
                 ShellTab(AppNav.TAB_COMPUTER, Lucide.Cpu, R.string.shell_computer, computerBadge, pick)
             }
         }
@@ -178,16 +249,16 @@ private fun ShellBar() {
 private enum class Badge { NONE, WORKING, WAITING }
 
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.ShellTab(tab: Int, icon: ImageVector, label: Int, badge: Badge, onPick: (Int) -> Unit) {
+private fun androidx.compose.foundation.layout.RowScope.ShellTab(tab: Int, icon: ImageVector, label: Int, badge: Badge, onPick: (Int) -> Unit, extra: Modifier = Modifier) {
     val c = Saqr.colors
-    val on = AppNav.tab == tab
+    val on = if (tab == AppNav.TAB_COMPUTER) AppNav.tab == tab else AppNav.tab != AppNav.TAB_COMPUTER
     val scale by animateFloatAsState(if (on) 1.14f else 1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium), label = "tabIcon")
     val lift by animateDpAsState(if (on) (-1).dp else 1.dp, spring(dampingRatio = 0.6f), label = "tabLift")
     val tint by animateColorAsState(if (on) c.accentText else c.text3, label = "tabTint")
     val text by animateColorAsState(if (on) c.text1 else c.text3, label = "tabText")
     val name = stringResource(label)
     Column(
-        Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(22.dp))
+        Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(22.dp)).then(extra)
             .pressable(role = Role.Tab, onClickLabel = name, onClick = { onPick(tab) })
             .semantics { selected = on },
         horizontalAlignment = Alignment.CenterHorizontally,

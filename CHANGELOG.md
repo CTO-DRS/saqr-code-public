@@ -1,5 +1,13 @@
 # Changelog · سجل التغييرات
 
+## [0.2.8] — 2026-12-03 — «الأفق» · Horizon: one room
+
+- The bottom bar keeps only **Saqr Chat** and **Saqr Computer**. Saqr Code and Saqr Projects move into the **command room**; `tab:code` / `tab:projects` (and the agent's `app_control`) open it there. No screen removed.
+- **Horizon strip** on top of Saqr Chat: a live ring per project (fills with progress, a comet circles while it works with no plan, pulses in the theme colour when it waits for you, red when it stalled, green when done), a word under each ring, most urgent first. Tap pins the project for the chat («تلقائي» = Saqr picks), long-press opens it. The pin reaches the parent chat as a routing hint.
+- **Command room**: pull the strip down (or tap its handle) — greeting by the hour + one-line summary, sections Projects · Showcase · Tasks · Scheduled; pull up or Back to return.
+- **Falcon arc**: long-press the chat tab and slide to an action (new project, showcase, tasks, scheduled, computer); release on it, or let go and tap.
+- Pure logic `core/agent/orchestra/Horizon.kt`, tests `HorizonTest`.
+
 ## [0.2.7] — 2026-12-03 — Task log screen · شاشة سجل المهام
 
 - New central task log (`features/tasks/ui/TaskLogScreen.kt`, route `settings:tasks`): every delegation in the ledger with filters (needs you, running, done, all) and their counts, Arabic-aware search, each task's timeline, and the same controls as the chat cards (approve, open, stop, resume, retry, cancel).

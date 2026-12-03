@@ -103,7 +103,12 @@ fun SaqrNavHost(
         when {
             r == Routes.HOME -> screen = Routes.HOME
             r.startsWith("tab:") -> {
-                AppNav.tab = when (r.removePrefix("tab:")) { "code" -> AppNav.TAB_CODE; "projects" -> AppNav.TAB_PROJECTS; "computer" -> AppNav.TAB_COMPUTER; else -> AppNav.TAB_CHAT }
+                when (r.removePrefix("tab:")) { // v0.2.8: code / projects open the command room
+                    "code" -> AppNav.openRoom(AppNav.ROOM_PROJECTS)
+                    "projects" -> AppNav.openRoom(AppNav.ROOM_SHOWCASE)
+                    "computer" -> { AppNav.room = AppNav.ROOM_CLOSED; AppNav.tab = AppNav.TAB_COMPUTER }
+                    else -> { AppNav.room = AppNav.ROOM_CLOSED; AppNav.tab = AppNav.TAB_CHAT }
+                }
                 screen = Routes.HOME
             }
             r == Routes.SETTINGS -> { if (screen != Routes.SETTINGS) returnTo = screen; screen = Routes.SETTINGS }
