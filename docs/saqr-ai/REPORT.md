@@ -176,3 +176,18 @@
 **Result:** private `eb1ef26`, public `ccea049`, release `v0.2.9-debug` (id 467240538, APK 18,343,449 bytes). Not phone-tested.
 
 **Limits:** not video; frames cost cloud seconds (pacing 0.7 s after an action, 3 s while running, 4→20 s back-off when unchanged, none in background). Scroll is keys, not a wheel. Only machines an agent opened are shown.
+
+
+## v0.2.10 / 149 — «النافذة» extras (items 6–12)
+
+**Files:** `core/agent/cloud/CloudExtras.kt` (new, pure), `features/home/ui/screens/CloudWindowUi.kt` (ExtrasBar, EyeAskDialog, EyeAnswer, NeedsYouBanner, MachinePanel, WindowShots), `core/agent/cloud/CloudHub.kt` (`userLook`, `needsYou`, `openedAt`, `NEEDS_USER`, `userRun(label=)`), `service/Notifs.kt` (`cloudNeedsYou`), `service/AgentRuntime.kt` (posts it), `MainActivity.kt` (`EXTRA_WINDOW` → full window), `res/xml/file_paths.xml` (`window/`), 32 strings (en + ar).
+
+**Features:** 6 «عين الصقر» circle-to-ask · 7 voice over the screen (keys, «اكتب …», or an instruction to the project's Saqr) · 8 "Saqr needs you" (sign-in, code, robot check, decision) banner + notification · 9 app dock (Chromium, terminal, files, project folder) · 10 machine clipboard → phone · 11 save frame to Pictures/Saqr, share frame, share the rewind strip · 12 machine panel (quota ring, uptime, driver, frames, watching minutes left).
+
+**Verified on a live machine (probe, 2026-12-03):** image has chromium, xfce4-terminal, thunar, xdg-open on Xvfb :0 (1024×768, xfce); no xdotool, xclip or xsel. The proxy's exec path loses `$VAR`, so dock and clipboard commands go as `echo <base64> | base64 -d | bash`.
+
+**Tests:** `CloudExtrasTest` (6) in candidate `9197581`, run 47033784601 green. First candidate failed to compile (`Lucide.Share` → `Share2`). The opt-in screenshot step still fails only the old `editor`/`files`.
+
+**Result:** private `01c7275`, public `7cd1c04`, release `v0.2.10-debug` (id 467253348, APK 18,392,693 bytes). Not phone-tested.
+
+**Limits:** needs-you comes only from Saqr's own `look` text, so it can miss or over-flag. Clipboard installs `xclip` with apt on first use (untested on the machine). Saving to the gallery needs Android 10+; older phones get the share sheet. The "clip" is a set of frames, not a video.
