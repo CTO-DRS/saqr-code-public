@@ -1427,4 +1427,21 @@
     <string name="panel_saqr">صقر</string>
     <string name="panel_nobody">لا أحد</string>
     <string name="panel_watch_left">≈%1$d د مشاهدة متبقية · %2$d لقطة</string>
+    <string name="my_computer">كمبيوتري السحابي</string>
+    <string name="my_computer_sub">سطح مكتب حي تقوده بنفسك</string>
+    <string name="my_computer_start">شغّل</string>
+    <string name="my_computer_booting">جارٍ تشغيل الآلة&#8230; (حتى دقيقة)</string>
+    <string name="my_computer_off">أطفئ</string>
+    <string name="my_computer_need_cloud">فعّل مساحة العمل السحابية بالأسفل أولاً.</string>
+    <string name="my_computer_failed">تعذّر التشغيل:</string>
+    <string name="my_computer_note">يستهلك دقائقك السحابية اليومية وهو يعمل، ويُطفأ وحده بعد 5 دقائق خمول.</string>
+    <string name="sched_pause">إيقاف مؤقت</string>
+    <string name="sched_resume">استئناف</string>
+    <string name="sched_run_now">شغّل الآن</string>
+    <string name="sched_delete">حذف</string>
+    <string name="sched_delete_sure">اضغط مجدداً للحذف</string>
+    <string name="arc_voice">تحدّث</string>
+    <string name="clip_push">الصق في الآلة</string>
+    <string name="clip_pushed">صار في حافظة الآلة؛ اضغط ctrl+v هناك.</string>
+    <string name="clip_phone_empty">حافظة الهاتف فارغة.</string>
 </resources>

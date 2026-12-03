@@ -113,6 +113,18 @@ object CloudExtras {
             "echo '<<CLIP'; timeout 5 xclip -o -selection clipboard 2>/dev/null | head -c 20000; echo; echo 'CLIP>>'"
     )
 
+    /**
+     * v0.2.11: puts [text] in the machine's clipboard (phone → machine), so long or Arabic text pastes with ctrl+v
+     * instead of being typed key by key. xclip keeps serving the selection in the background (checked on a live machine).
+     */
+    fun clipWrite(text: String): String {
+        val b64 = java.util.Base64.getEncoder().encodeToString(text.take(20_000).toByteArray())
+        return script(
+            "export DISPLAY=:0; command -v xclip >/dev/null || (sudo apt-get install -y -qq xclip >/dev/null 2>&1 || (sudo apt-get update -qq >/dev/null 2>&1 && sudo apt-get install -y -qq xclip >/dev/null 2>&1)); " +
+                "(echo $b64 | base64 -d | xclip -selection clipboard) >/dev/null 2>&1 </dev/null & disown; sleep 0.5; echo copied"
+        )
+    }
+
     /** The clipboard text out of a cloud command's result, or null (none / tool missing). */
     fun clipFrom(result: String): String? {
         val a = result.indexOf("<<CLIP"); val b = result.lastIndexOf("CLIP>>")

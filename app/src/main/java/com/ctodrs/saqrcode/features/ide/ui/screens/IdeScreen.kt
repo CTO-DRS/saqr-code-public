@@ -231,7 +231,7 @@ fun IdeScreen(
 
     // v0.1.96: Saqr Chat stays on the conversation; a request handed off to this project runs on arrival
     LaunchedEffect(chatMode) { if (chatMode) ws.tab = Pane.AGENT }
-    LaunchedEffect(projectName) {
+    LaunchedEffect(projectName, AppNav.promptTick) {
         AppNav.takePrompt(projectName)?.let { req ->
             ws.tab = Pane.AGENT
             if (!ws.agent.enqueue(req)) submit(req)

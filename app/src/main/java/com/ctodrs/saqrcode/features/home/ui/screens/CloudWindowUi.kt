@@ -8,6 +8,10 @@ import android.content.pm.ActivityInfo
 import android.graphics.BitmapFactory
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -202,7 +206,9 @@ private fun act(scope: CoroutineScope, feed: WindowFeed, action: String, args: J
 @Composable
 fun CloudWindowCards() {
     val views by AgentRuntime.cloudHub.views.collectAsState()
-    val open = views.values.filter { it.status != CloudHub.Status.CLOSED }.sortedBy { it.resource }
+    val open = views.values.filter { it.status != CloudHub.Status.CLOSED }.sortedBy { it.resource != com.ctodrs.saqrcode.service.MyComputer.NAME }
+    // v0.2.11: your own computer can be opened from here, without asking an agent first
+    if (open.none { it.resource == com.ctodrs.saqrcode.service.MyComputer.NAME }) MyComputerStart()
     open.forEach { v -> CloudWindowCard(v) }
 }
 
@@ -233,7 +239,7 @@ private fun WindowHeader(v: CloudHub.View, feed: WindowFeed, compact: Boolean, o
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Sp.xs)) {
         Box(Modifier.size(8.dp).clip(CircleShape).background(if (v.running) c.accent else c.success))
         Column(Modifier.weight(1f)) {
-            Text(v.resource.ifBlank { stringResource(R.string.window_title) }, style = Saqr.type.label.copy(fontWeight = FontWeight.SemiBold), color = c.text1, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (v.resource == com.ctodrs.saqrcode.service.MyComputer.NAME) stringResource(R.string.my_computer) else v.resource.ifBlank { stringResource(R.string.window_title) }, style = Saqr.type.label.copy(fontWeight = FontWeight.SemiBold), color = c.text1, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 when {
                     v.userHasControl -> stringResource(R.string.window_you_drive)
@@ -261,6 +267,9 @@ private fun WindowHeader(v: CloudHub.View, feed: WindowFeed, compact: Boolean, o
         if (!compact) {
             HeaderIcon(Lucide.Minus, R.string.window_float) { AppNav.windowFloat = v.resource }
             HeaderIcon(Lucide.ExternalLink, R.string.window_full) { AppNav.windowFull = v.resource }
+            if (v.resource == com.ctodrs.saqrcode.service.MyComputer.NAME) HeaderIcon(Lucide.Square, R.string.my_computer_off) {
+                scope.launch { withContext(Dispatchers.IO) { com.ctodrs.saqrcode.service.MyComputer.shutDown() } }
+            }
         }
         if (onClose != null) HeaderIcon(Lucide.X, R.string.window_close, onClose)
         if (feed.missing && v.userHasControl) {
@@ -658,6 +667,18 @@ private fun ExtrasBar(v: CloudHub.View, feed: WindowFeed) {
                     }
                 }
             }
+            item {
+                ToolChip(Lucide.ClipboardPaste, R.string.clip_push) {
+                    if (!v.userHasControl) { note = needWheel; return@ToolChip }
+                    val t = (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)?.primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString()
+                    if (t.isNullOrEmpty()) { note = ctx.getString(R.string.clip_phone_empty); return@ToolChip }
+                    scope.launch {
+                        note = ctx.getString(R.string.extras_working)
+                        val r = withContext(Dispatchers.IO) { AgentRuntime.cloudHub.userRun(v.resource, CloudExtras.clipWrite(t), 120, "phone clipboard → machine") }
+                        note = ctx.getString(if (r.contains("copied")) R.string.clip_pushed else R.string.snap_failed)
+                    }
+                }
+            }
             item { ToolChip(Lucide.Share2, R.string.snap_share) { WindowShots.share(ctx, feed, all = false) } }
             item { ToolChip(Lucide.Image, R.string.snap_clip) { WindowShots.share(ctx, feed, all = true) } }
             item { ToolChip(Lucide.ArrowDownToLine, R.string.snap_save) { note = ctx.getString(if (WindowShots.save(ctx, feed)) R.string.snap_saved else R.string.snap_failed) } }
@@ -821,5 +842,68 @@ object WindowShots {
             else android.content.Intent(android.content.Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(android.content.Intent.EXTRA_STREAM, uris)
         send.setType("image/png").addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
         runCatching { ctx.startActivity(android.content.Intent.createChooser(send, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
+}
+
+
+/** v0.2.11: the start card for your own cloud computer, always visible in «كمبيوتر صقر». */
+@Composable
+private fun MyComputerStart() {
+    val c = Saqr.colors
+    val scope = rememberCoroutineScope()
+    val haptics = rememberSaqrHaptics()
+    var busy by remember { mutableStateOf(false) }
+    var err by remember { mutableStateOf<String?>(null) }
+    val blocked = com.ctodrs.saqrcode.service.MyComputer.blocked()
+    val off = stringResource(R.string.my_computer_need_cloud)
+    val failed = stringResource(R.string.my_computer_failed)
+    SaqrCard {
+        Column(Modifier.padding(Sp.md), verticalArrangement = Arrangement.spacedBy(Sp.sm)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(c.accentSoft), contentAlignment = Alignment.Center) {
+                    SIcon(Lucide.Smartphone, size = 22.dp, tint = c.accentText)
+                }
+                Spacer(Modifier.width(Sp.sm))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.my_computer), style = Saqr.type.label.copy(fontWeight = FontWeight.SemiBold), color = c.text1)
+                    Text(stringResource(R.string.my_computer_sub), style = Saqr.type.caption, color = c.text2)
+                }
+            }
+            // a dim desktop placeholder so the window's place is visible before it opens
+            Box(
+                Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(14.dp)).background(c.surface2)
+                    .border(1.dp, c.border, RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Sp.sm)) {
+                    if (busy) {
+                        val t = rememberInfiniteTransition(label = "boot")
+                        val a by t.animateFloat(0.35f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "boot_a")
+                        Box(Modifier.size(14.dp).clip(CircleShape).background(c.accent.copy(alpha = a)))
+                        Text(stringResource(R.string.my_computer_booting), style = Saqr.type.bodySmall, color = c.text2)
+                    } else {
+                        SIcon(Lucide.Cpu, size = 34.dp, tint = c.text3)
+                        Text(
+                            stringResource(R.string.my_computer_start),
+                            style = Saqr.type.label.copy(fontWeight = FontWeight.SemiBold), color = c.onAccent,
+                            modifier = Modifier.clip(RoundedCornerShape(50)).background(if (blocked == null) c.accent else c.text3)
+                                .clickable {
+                                    if (blocked != null) { err = off; return@clickable }
+                                    haptics.perform(HapticKind.CONFIRM)
+                                    busy = true; err = null
+                                    scope.launch {
+                                        val r = withContext(Dispatchers.IO) { runCatching { com.ctodrs.saqrcode.service.MyComputer.open() }.getOrElse { "Error: " + it.message } }
+                                        busy = false
+                                        if (r.startsWith("Error")) err = failed + " " + r.removePrefix("Error:").trim().take(120)
+                                    }
+                                }
+                                .padding(horizontal = Sp.lg, vertical = 10.dp),
+                        )
+                    }
+                }
+            }
+            Text(stringResource(R.string.my_computer_note), style = Saqr.type.caption, color = c.text3)
+            err?.let { Text(it, style = Saqr.type.caption, color = c.danger) }
+        }
     }
 }

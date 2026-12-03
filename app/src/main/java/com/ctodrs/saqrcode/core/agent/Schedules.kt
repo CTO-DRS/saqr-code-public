@@ -174,6 +174,20 @@ class ScheduleStore(private val file: File) {
         write(rest + t)
     }
 
+    /** v0.2.11: deletes a task for good (the room's delete). */
+    @Synchronized fun remove(id: String): ScheduledTask? {
+        val list = all(); val t = list.firstOrNull { it.id == id } ?: return null
+        write(list.filter { it.id != id }); return t
+    }
+
+    /** v0.2.11: pause or resume from the room; resuming a one-off whose time passed is refused. */
+    @Synchronized fun setEnabled(id: String, on: Boolean, now: Long): ScheduledTask? {
+        val t = get(id) ?: return null
+        val n = t.copy(enabled = on)
+        if (on && Schedules.nextFire(n, now) == null) return null
+        put(n); return n
+    }
+
     /** Drops tasks that will never fire again and are older than a week. */
     @Synchronized fun prune(now: Long) = write(all().filter { Schedules.nextFire(it, now) != null || now - maxOf(it.lastRunAt, it.createdAt) < 7 * 86_400_000L })
 
