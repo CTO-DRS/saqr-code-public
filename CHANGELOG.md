@@ -1,5 +1,12 @@
 # Changelog · سجل التغييرات
 
+## [0.2.6] — 2026-12-03 — SAQR AI phase 6: role memory and the task timeline · ذاكرة الأدوار والخط الزمني
+
+- Three memory layers: the user's global memory, the project's shared `.saqr/memory.json` (unchanged format, read as before), and a private namespace per team role in `.saqr/roles/<role>.json` (`core/agent/memory/RoleMemory`, the same `MemoryBank` class — no new store). A role's block goes only into that role's prompt; the Chief and other roles never see it.
+- A role keeps a lesson by ending its report with up to two `ROLE_NOTE: key — lesson` lines; they are stored in its namespace and removed from the report before the Chief sees it. No new tool or permission; secrets are refused (patterns and the user's real keys).
+- TaskLedger: every delegation now carries a timeline (created, attempt, status, role, step, approval asked/answered, result, error, interrupted), capped at 40 marks, inside the same `ledger.json` (format v2; v1 files load unchanged). New `history(project)` and `needsAttention()`.
+- Delegation cards show the timeline (folded, tap to open).
+
 ## [0.2.5] — 2026-12-03 — Dropped connections during a tool call now retry · انقطاع الاتصال أثناء استدعاء أداة يُعاد تلقائيا
 
 - If the model connection drops while it is writing a tool call (no finish signal arrived), the step is now treated as a transient error and retried or failed over, instead of running a half-received tool call. Covered by V0190StreamCutTest.
@@ -9,13 +16,6 @@
 
 - New provider CrowLLM (OpenAI-compatible, https://crowllm.com/v1, bring your own free key). Because the service is flaky, a request walks an ordered list of free coding models (deepseek-v4-flash-0731, qwen3.8-flash-next, glm-5.3-flash, qwen3-14b) on 429, 401, 5xx, timeouts and empty replies, but never after text has started streaming. Community-run backends: do not send secrets or private code.
 - مزود جديد CrowLLM (متوافق مع OpenAI، تضع مفتاحك المجاني). لأن الخدمة غير مستقرة، ينتقل الطلب عبر قائمة نماذج مجانية للبرمجة عند أخطاء 429 و401 و5xx وانتهاء المهلة والردود الفارغة، وليس بعد بدء بث النص. الخوادم يديرها المجتمع: لا ترسل أسرارا أو شيفرة خاصة.
-
-## [0.2.4] — 2026-12-03 — SAQR AI phase 6: role memory and the task timeline · ذاكرة الأدوار والخط الزمني
-
-- Three memory layers: the user's global memory, the project's shared `.saqr/memory.json` (unchanged format, read as before), and a private namespace per team role in `.saqr/roles/<role>.json` (`core/agent/memory/RoleMemory`, the same `MemoryBank` class — no new store). A role's block goes only into that role's prompt; the Chief and other roles never see it.
-- A role keeps a lesson by ending its report with up to two `ROLE_NOTE: key — lesson` lines; they are stored in its namespace and removed from the report before the Chief sees it. No new tool or permission; secrets are refused (patterns and the user's real keys).
-- TaskLedger: every delegation now carries a timeline (created, attempt, status, role, step, approval asked/answered, result, error, interrupted), capped at 40 marks, inside the same `ledger.json` (format v2; v1 files load unchanged). New `history(project)` and `needsAttention()`.
-- Delegation cards show the timeline (folded, tap to open).
 
 ## [0.2.3] — 2026-12-02 — SAQR AI phase 5: the shared cloud computer · الكمبيوتر السحابي المشترك
 
