@@ -299,11 +299,8 @@ fun CommandRoom(onOpenProject: (String) -> Unit, onSettings: () -> Unit, onPaywa
 /** HomeScreen / the showcase pad themselves under the status bar; inside the room the header already does. */
 @Composable
 private fun NoStatusInsets(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().consumeStatusBars()) { content() }
+    Box(Modifier.fillMaxSize().consumeWindowInsets(WindowInsets.statusBars)) { content() }
 }
-
-private fun Modifier.consumeStatusBars(): Modifier =
-    this.consumeWindowInsets(WindowInsets.statusBars)
 
 @Composable
 private fun SchedulesBody() {
