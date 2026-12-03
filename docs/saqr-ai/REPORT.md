@@ -204,3 +204,16 @@
 **Tests:** CI run 47058126246 green (first candidate failed my own test assumption: an un-run one-off may resume; test corrected). Live machine check 2026-12-03: xclip installs on first use, write-then-read of Arabic text round-tripped. Not phone-tested.
 
 **Release:** `v0.2.11-debug` id 467396015, APK 18,417,241 B, public `2dfa4e4`, private `7b55f13`. Note: the v0.2.11 public push briefly added `.github/workflows/ci.yml`; removed in `2dfa4e4`.
+
+
+## 0.2.12 / 151 — آداب المساعد (2026-12-03)
+
+**Why:** the user typed only «هل تستطيع بناء تتطبيق». The agent opened an English ask_user card, cut 18 lines from the existing index.html, created script.js, ran `node script.js` on browser JS, asked (in English) to install Node, ran `apk add nodejs` without Linux, asked to install Linux, then used `phone_do settings` and kept looping.
+
+**Features:** questions answered not acted on (read-only tools enforced, no plan-first/team/Chief/delegation; `CapabilityRouter` answers capability questions in the parent chat); ask_user cards bounced once when an Arabic chat gets a card with no Arabic; localized phone/device/cloud approval cards; read-before-edit and an approval card for >30% rewrites or deletes; `node` refused on browser JS (`node --check` allowed); without Linux, Linux-only commands are refused with one localized notice; two failing run/install commands in a row → one tool-less summary step; phone_do and app_control `system` only for phone requests; «How to work» prompt rewritten.
+
+**Files:** `core/agent/routing/TurnIntent.kt` (TurnIntent, PhoneIntent), `RunBrake.kt`, `EditGuard.kt`, `UserLanguage.kt`, `AgentSessionGuards.kt` (new); `AgentSession`, `AgentSessionLoop`, `AgentSessionToolDispatch`, `AgentSessionToolExecution`, `AgentSessionTeamRoles`, `AgentSessionDeviceTools`, `AgentSessionRunState`, `AgentSessionPersistence`, `AgentSessionTurns`, `AskUser`, `ChatItem` (ActionKind PHONE/DEVICE/CLOUD, Notice GUARD), `SystemPrompt`, `CapabilityRouter`, `ApprovalCard`, `NoticeCard`, 9 strings en+ar. Tests `V0212Test` (12), `V0212LoopTest` (8); `V0165CloudLoopTest` follows the new cloud card.
+
+**Tests:** CI run 47091107001 green on the first candidate: 1046 tests, 0 failures, 1 skipped (baseline 1026); Kotlin warnings 19 = baseline. APK artifact `saqr-debug-apk`. Not phone-tested.
+
+**Limits:** the classifier is rule-based; an unusual phrasing of a polite request may be read as a question (the model then asks one question) and an unusual question may run as a task. Read-before-edit adds one read_file step on files the agent has not seen this session. No release or public-mirror push for this version.

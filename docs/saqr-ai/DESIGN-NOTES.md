@@ -42,3 +42,11 @@ core/agent/memory/RoleMemory (namespaces .saqr/roles/<role>.json via MemoryBank.
 - The cloud window must be reachable without an agent: a start card holds its 4:3 place (dim surface, accent pill, accent pulse while booting; no gold).
 - The user's machine is a CloudHub resource `my-computer`, user holds the wheel from open; agents still see it as user-controlled.
 - Schedule actions are small pill chips under each row; delete asks for a second tap instead of a dialog.
+
+
+## 0.2.12 — assistant manners
+- One pure classifier (`routing/TurnIntent`) decides question vs command for both the session loop and `CapabilityRouter`; it is conservative: a question needs a question opener and no request marks (لي/me, this/هذا, a definite noun, a change verb, a file, a later order clause). Doubt = task.
+- A question turn is enforced in code, not only in the prompt: the model is offered read-only SAFE tools, and any other call it makes is refused with "answer instead". Plan-first, team, Chief and delegation are skipped.
+- Read-before-edit is per session (`knownFiles`), cleared on restore, rewind and session load. A >30% rewrite (files of 5+ lines) or a delete always shows the approval card.
+- The brake counts run_command, cloud_run and device_run; a file change resets the count; after two failures the next step has no tools and the run ends after it. The Linux notice shows once per run.
+- ask_user language: bounce once per run, then show whatever the model sends (never block the user on a second bounce).
