@@ -110,6 +110,7 @@ object AppControl {
         "code" to "Saqr Code tab (projects, templates, building)",
         "projects" to "Saqr Projects tab (showcase of finished work)",
         "computer" to "Saqr Computer tab (the cloud computer: status, usage, quick jobs, cloud + device controls)",
+        "tasks" to "the task log: every delegated task with its status, timeline and controls",
         "settings" to "settings home",
         "accounts" to "accounts: connect GitHub / sign in",
         "appearance" to "theme and Theme Studio",

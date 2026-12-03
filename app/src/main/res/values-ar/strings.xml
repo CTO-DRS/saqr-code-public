@@ -1356,4 +1356,15 @@
     <string name="role_analyst">المحلِّل</string>
     <string name="role_designer_desc">يصمّم الواجهة: الشاشات والألوان والثيم والموارد فقط (بلا منطق ولا أوامر ولا دفع)</string>
     <string name="role_analyst_desc">يحلّل الكود والسجلات والبيانات بالدليل؛ للقراءة فقط</string>
+    <string name="tasks_title">سجل المهام</string>
+    <string name="tasks_sub">كل مهمة سلّمها صقر لمشروع: حالتها وخطها الزمني وأزرار التحكم.</string>
+    <string name="tasks_attention">تحتاجك</string>
+    <string name="tasks_active">جارية</string>
+    <string name="tasks_done">منتهية</string>
+    <string name="tasks_all">الكل</string>
+    <string name="tasks_search">ابحث بالمشروع أو المهمة</string>
+    <string name="tasks_empty">لا مهام بعد. اطلب من محادثة صقر العمل على مشروع لتظهر هنا.</string>
+    <string name="tasks_none">لا نتائج مطابقة.</string>
+    <string name="tasks_need_n">%1$d تحتاجك</string>
+    <string name="tasks_count_n">%1$d مهمة</string>
 </resources>

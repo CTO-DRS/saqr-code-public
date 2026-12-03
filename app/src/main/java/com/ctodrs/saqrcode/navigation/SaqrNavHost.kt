@@ -180,6 +180,7 @@ private fun FeatureSettingsPage(key: String, onBack: () -> Unit, onOpen: (String
         SettingsKeys.LANGUAGE -> LanguageSettingsScreen(onBack)
         SettingsKeys.PRIVACY -> PrivacySettingsScreen(onBack)
         SettingsKeys.ABOUT -> AboutSettingsScreen(onBack)
+        "tasks" -> com.ctodrs.saqrcode.features.tasks.ui.TaskLogScreen(onBack) // the central task log (SAQR AI)
         else -> AiSettingsScreen(onBack, onOpen)
     }
 }

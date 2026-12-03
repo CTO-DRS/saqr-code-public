@@ -1,5 +1,11 @@
 # Changelog · سجل التغييرات
 
+## [0.2.7] — 2026-12-03 — Task log screen · شاشة سجل المهام
+
+- New central task log (`features/tasks/ui/TaskLogScreen.kt`, route `settings:tasks`): every delegation in the ledger with filters (needs you, running, done, all) and their counts, Arabic-aware search, each task's timeline, and the same controls as the chat cards (approve, open, stop, resume, retry, cancel).
+- Opened from a card on the Saqr Computer tab (shows how many tasks need you) or by the agent through `app_control` screen `tasks`.
+- Pure logic in `core/agent/delegation/TaskLog.kt`, tested in `TaskLogTest`. No new store: it reads the same ledger.
+
 ## [0.2.6] — 2026-12-03 — SAQR AI phase 6: role memory and the task timeline · ذاكرة الأدوار والخط الزمني
 
 - Three memory layers: the user's global memory, the project's shared `.saqr/memory.json` (unchanged format, read as before), and a private namespace per team role in `.saqr/roles/<role>.json` (`core/agent/memory/RoleMemory`, the same `MemoryBank` class — no new store). A role's block goes only into that role's prompt; the Chief and other roles never see it.
