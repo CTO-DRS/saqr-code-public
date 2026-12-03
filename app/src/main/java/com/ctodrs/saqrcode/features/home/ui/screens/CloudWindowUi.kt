@@ -40,6 +40,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -261,7 +262,7 @@ private fun WindowHeader(v: CloudHub.View, feed: WindowFeed, compact: Boolean, o
 private fun HeaderIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, label: Int, onClick: () -> Unit) {
     val c = Saqr.colors
     Box(
-        Modifier.size(32.dp).clip(CircleShape).background(c.surface2).border(1.dp, c.border, CircleShape).clickable(onClick = onClick),
+        Modifier.minimumInteractiveComponentSize().size(32.dp).clip(CircleShape).background(c.surface2).border(1.dp, c.border, CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { SIcon(icon, size = 15.dp, tint = c.text1, contentDescription = stringResource(label)) }
 }
