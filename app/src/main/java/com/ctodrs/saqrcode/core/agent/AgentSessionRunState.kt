@@ -14,6 +14,10 @@ internal fun AgentSession.beginTask(resume: Boolean) {
     turnUsage.clear(); costWarned = false; waitMs = 0L; runCommands = 0
     roleUsage.clear(); teamGraph = null; chiefSolo = false; currentRole = null; roleChanges = null; runSkills = null
     gateFail = null; fixFiles.clear(); capHit = SpendCap.Hit.NONE; routeProviders.clear(); lastRouteNotice = ""
+    // v0.2.12: classify the request once per run; the brake and the language retry start over
+    turnIntent = currentUser?.let { com.ctodrs.saqrcode.core.agent.routing.TurnIntent.classify(it.text, it.images.isNotEmpty()) }
+        ?: com.ctodrs.saqrcode.core.agent.routing.TurnIntent.Kind.TASK
+    failedRuns = 0; brakeEngaged = false; brakeNoted = false; linuxNoticeShown = false; askLangRetried = false
     val now = System.currentTimeMillis()
     runStartedAt = now
     val restored = if (resume && settings.taskJournal) runCatching { tasks.latestResumable(sessionId) }.getOrNull() else null

@@ -38,6 +38,19 @@ object AppNav {
     /** v0.2.9 «النافذة»: the machine shown in the floating mini window / full screen (null = none). */
     var windowFloat by androidx.compose.runtime.mutableStateOf<String?>(null)
     var windowFull by androidx.compose.runtime.mutableStateOf<String?>(null)
+    /** v0.2.13: the popup window's state (mini window or bubble), a pulse counter for the bubble, the machines whose
+     *  popup the user closed this session (it then never opens by itself again until the app restarts), and whether
+     *  the activity is in Android Picture-in-Picture. */
+    var windowMode by androidx.compose.runtime.mutableStateOf(com.ctodrs.saqrcode.core.agent.cloud.CloudPopup.Mode.MINI)
+    var windowPulse by mutableIntStateOf(0)
+    val windowDismissed: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet())
+    var pip by androidx.compose.runtime.mutableStateOf(false)
+
+    /** Pops [resource] out into the floating window (the user asked: the session's "closed" note is cleared). */
+    fun popOut(resource: String) { windowDismissed.remove(resource); windowMode = com.ctodrs.saqrcode.core.agent.cloud.CloudPopup.Mode.MINI; windowFloat = resource }
+
+    /** Closes the floating window; [dismiss] = the user closed it, so it does not open by itself again this session. */
+    fun closePopup(dismiss: Boolean) { windowFloat?.let { if (dismiss) windowDismissed += it }; windowFloat = null }
 
     var focus by androidx.compose.runtime.mutableStateOf<String?>(null)
 

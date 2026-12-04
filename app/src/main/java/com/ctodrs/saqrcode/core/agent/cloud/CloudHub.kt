@@ -180,6 +180,61 @@ class CloudHub(
     /** v0.2.9: the live window's picture; anyone may watch, nothing opens a machine for it. */
     suspend fun frame(resource: String): ByteArray? = workspace(resource)?.frame()
 
+    // ---------------------------------------------------------------- v0.2.14: the cloud computer made real
+
+    /** A frame at a quality and size (CloudScreen.Spec); falls back to the proxy's PNG on a machine without Pillow. */
+    suspend fun frameAs(resource: String, spec: CloudScreen.Spec): com.ctodrs.saqrcode.services.cloud.MachineAgent.Frame? =
+        workspace(resource)?.frameAs(spec.format, spec.quality, spec.scale, spec.budget)
+
+    /** v0.2.15: a live video link for [resource] (control = the user may drive it). */
+    suspend fun liveUrl(resource: String, control: Boolean): String? = workspace(resource)?.liveUrl(control)
+
+    /** What the machine can do (read again until its desktop runs; null = helper unavailable, the window keeps the old ways). */
+    suspend fun caps(resource: String): com.ctodrs.saqrcode.services.cloud.MachineAgent.Caps? =
+        workspace(resource)?.let { ws -> ws.caps?.takeIf { it.w > 0 } ?: ws.machineCaps() }
+
+    /** True when the user holds [resource]'s wheel (renews the lease). */
+    private fun userHolds(resource: String): Boolean {
+        val l = control.holder(resource)?.takeIf { it.kind == CloudControl.Kind.USER } ?: return false
+        control.renew(l)
+        return true
+    }
+
+    /** Real pointer ops from the window (moves, button down/up, wheel) while the user drives; false = not sent. */
+    suspend fun userPointer(resource: String, ops: List<CloudPointer.Op>): Boolean {
+        val ws = workspace(resource) ?: return false
+        if (ops.isEmpty() || !userHolds(resource)) return false
+        val (w, h) = ws.caps?.takeIf { it.w > 0 }?.let { it.w to it.h } ?: (CloudWindow.W to CloudWindow.H)
+        return ws.pointer(CloudPointer.encode(ops, w, h))
+    }
+
+    /** The user changes the desktop size (fitted inside the machine's maximum); returns the size now in use. */
+    suspend fun userResolution(resource: String, w: Int, h: Int): Pair<Int, Int>? {
+        val ws = workspace(resource) ?: return null
+        if (!userHolds(resource)) return null
+        control.record(resource, "desktop resolution ${w}x$h", USER)
+        return ws.resolution(w, h)
+    }
+
+    /** Phone → proxy and phone → machine round trips in ms (null = no answer); read-only, anyone may ask. */
+    suspend fun ping(resource: String): Pair<Long?, Long?> = workspace(resource)?.ping() ?: (null to null)
+
+    /**
+     * The idle guard's real pause: the desktop's processes stop (state kept exactly, no CPU) and start again on
+     * resume or as soon as Saqr or a command uses the machine. Refused while a command runs.
+     */
+    suspend fun pause(resource: String, on: Boolean): Boolean {
+        val ws = workspace(resource) ?: return false
+        if (on && synchronized(lock) { resource in jobs }) return false
+        return ws.pause(on).also { ok -> if (ok) control.record(resource, if (on) "paused" else "resumed", USER) }
+    }
+
+    fun paused(resource: String): Boolean = workspace(resource)?.frozen == true
+
+    /** File transfer for [resource] (null when no machine is open). Uploads need the wheel; the UI checks it. */
+    fun files(resource: String): com.ctodrs.saqrcode.services.cloud.CloudFiles? =
+        workspace(resource)?.let { com.ctodrs.saqrcode.services.cloud.CloudFiles(it) }
+
     /** Stops the running command (user's Stop button); logged. */
     fun stop(resource: String): Boolean {
         val j = synchronized(lock) { jobs[resource]?.also { stopped += resource } } ?: return false

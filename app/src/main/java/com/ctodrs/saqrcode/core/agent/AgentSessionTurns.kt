@@ -10,6 +10,7 @@ import kotlinx.coroutines.withContext
 internal fun AgentSession.rewindAndSend(idx: Int, prompt: String, display: String, images: List<ImagePart>, note: String): Boolean {
     val b = BranchOps.fork(items, idx)
     pendingAsk.clear(); plan.clear()
+    knownFiles.clear() // v0.2.12: the rewind note asks the model to re-read files before editing them
     pendingNote = note
     markDirty()
     send(prompt, display, images)

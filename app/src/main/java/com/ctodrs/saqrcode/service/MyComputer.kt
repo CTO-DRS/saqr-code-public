@@ -42,8 +42,46 @@ object MyComputer {
         val hub = AgentRuntime.cloudHub
         hub.attach(NAME) { create() } ?: return "Error: no_service"
         hub.userTake(NAME)
-        return hub.userDesktop(NAME, "start", org.json.JSONObject())
+        val r = hub.userDesktop(NAME, "start", org.json.JSONObject())
+        // v0.2.14: files kept by «أطفئ واحفظ الملفات» go back onto the fresh machine
+        if (!r.startsWith("Error") && parked().exists()) restore()
+        return r
     }
 
     suspend fun shutDown() = AgentRuntime.cloudHub.close(NAME, "user")
+
+    // ---------------------------------------------------------------- v0.2.14: turn off and keep files
+
+    /** The home folder's files from the last «turn off, keep files», on the phone (app storage). */
+    fun parked(): File = File(SaqrApp.instance.filesDir, "cloud-park/$NAME.tgz")
+
+    /**
+     * The closest real thing to pausing the machine itself (today's proxy has no stop/start route, so a machine
+     * cannot be suspended and resumed): pack the home folder's visible files (≤ 25 MB), bring them to the phone
+     * with a checksum, then turn the machine off. The next «شغّل» puts them back. Open windows and running apps
+     * are not kept, only files. Returns "ok", or the reason it did not turn off ("too_big", "failed", "closed").
+     */
+    suspend fun park(onProgress: (com.ctodrs.saqrcode.core.agent.cloud.CloudTransfer.Progress) -> Unit = {}): String {
+        val hub = AgentRuntime.cloudHub
+        val ws = hub.workspace(NAME) ?: return "closed"
+        val size = ws.onMachine { a, _ -> a.pack(com.ctodrs.saqrcode.core.agent.cloud.CloudTransfer.MAX_DOWN_BYTES) } ?: return "too_big_or_failed"
+        if (size <= 0) return "failed"
+        val tmp = File(parked().parentFile, "$NAME.part").apply { parentFile?.mkdirs() }
+        val r = tmp.outputStream().use { out -> com.ctodrs.saqrcode.services.cloud.CloudFiles(ws).download(".saqr/park.tgz", out, onProgress) }
+        if (r !is com.ctodrs.saqrcode.services.cloud.CloudFiles.Result.Ok) { tmp.delete(); return "failed" }
+        if (!tmp.renameTo(parked())) { tmp.delete(); return "failed" }
+        hub.close(NAME, "parked")
+        return "ok"
+    }
+
+    /** Puts parked files back on the open machine; the phone's copy is deleted once they are unpacked. */
+    private suspend fun restore(): Boolean {
+        val ws = AgentRuntime.cloudHub.workspace(NAME) ?: return false
+        val f = parked()
+        val up = com.ctodrs.saqrcode.services.cloud.CloudFiles(ws).upload({ f.inputStream() }, "park-in.tgz", f.length(), ".saqr")
+        if (up !is com.ctodrs.saqrcode.services.cloud.CloudFiles.Result.Ok) return false
+        val ok = ws.onMachine { a, _ -> a.unpack() } == true
+        if (ok) f.delete()
+        return ok
+    }
 }

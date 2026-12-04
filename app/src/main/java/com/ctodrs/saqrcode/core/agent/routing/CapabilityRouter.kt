@@ -11,7 +11,7 @@ import com.ctodrs.saqrcode.core.agent.SmallTalk
  * answers it, which project, which roles, where it runs, whether the user must approve, and —
  * when the request is genuinely unclear — the one question to ask instead of guessing.
  *
- * It composes, never replaces: [SmallTalk] for chit-chat, [Chief.classify] for the six team
+ * It composes, never replaces: [SmallTalk] for chit-chat, [TurnIntent] for questions about what Saqr can do (v0.2.12), [Chief.classify] for the six team
  * intents (unchanged, so every existing routing test still holds) and [Chief.select] for the
  * roles. The capability signals below only add what the parent chat needs on top.
  * No Android, no model call: the session may pass the cheap model's intent in [route].
@@ -157,6 +157,13 @@ object CapabilityRouter {
         if (pick == null && ctx.fromChat && !codey && (appEn.containsMatchIn(raw) || has(t, appAr))) {
             why += "asks to change the Saqr app itself"
             return Route(Chief.Intent.APP_CONTROL, Capability.APP_CONTROL, Venue.PARENT, null, emptyList(), ApprovalNeed.APP_CARD, null, 85, why)
+        }
+
+        // 2b) v0.2.12: a capability question ("هل تستطيع بناء تطبيق؟", "can you build an app?") is answered, not staffed or delegated
+        if (pick == null && TurnIntent.isCapabilityQuestion(raw, ctx.hasImages)) {
+            why += "a question about what Saqr can do: answer it"
+            return Route(Chief.Intent.QUESTION, if (ctx.fromChat) Capability.CHAT else Capability.CODE, if (ctx.fromChat) Venue.PARENT else Venue.PROJECT,
+                if (ctx.fromChat) null else ctx.currentProject, emptyList(), ApprovalNeed.NONE, null, 85, why)
         }
 
         // 3) the cloud computer

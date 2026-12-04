@@ -64,6 +64,11 @@ internal suspend fun AgentSession.workerLoop(t: Subtask, context: String, arabic
             markDirty()
             if (turn.toolCalls.isEmpty()) return WorkResult(true, captureRoleNotes(role, last.ifBlank { "(no report)" }), changes.toList())
             executeTools(turn.toolCalls, bubble)
+            // v0.2.12 escalation brake: a role whose commands keep failing hands back instead of escalating
+            if (brakeEngaged) {
+                if (!brakeNoted) { brakeNoted = true; items += ChatItem.Notice("", kind = ChatItem.Notice.Kind.GUARD, count = ChatItem.Notice.GUARD_BRAKE) }
+                return WorkResult(false, last, changes.toList(), "stopped after repeated command failures", stop = true)
+            }
             loopPrints += LoopDetector.fingerprint(turn.toolCalls)
             if (loopPrints.size > LoopDetector.WINDOW) loopPrints.removeAt(0)
             val loop = LoopDetector.detect(loopPrints, failPrints, stepOk, settings.smartLoopGuard)

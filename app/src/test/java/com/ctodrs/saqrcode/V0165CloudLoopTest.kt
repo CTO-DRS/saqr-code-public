@@ -103,6 +103,7 @@ class V0165CloudLoopTest {
         assertTrue(r, r.startsWith("[cloud · exit 0]") && r.contains("built fine"))
         assertEquals(listOf("upload:app.py", "exec:python app.py"), log)
         assertEquals(1, box.closed)
-        assertTrue(s.items.filterIsInstance<ChatItem.Approval>().any { it.action?.contains("cloud workspace") == true })
+        // v0.2.12: the cloud card has its own localized title; its body is the action itself
+        assertTrue(s.items.filterIsInstance<ChatItem.Approval>().any { it.actionKind == ChatItem.Approval.ActionKind.CLOUD && it.action?.contains("cloud_run") == true })
     }
 }

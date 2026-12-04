@@ -33,13 +33,13 @@ internal suspend fun AgentSession.runCloud(name: String, a: JSONObject): String 
     val what = when (name) {
         Tools.CLOUD_RUN -> "cloud_run: " + a.optString("command").lineSequence().firstOrNull().orEmpty().take(120)
         Tools.CLOUD_TEST -> "cloud_test"
-        Tools.CLOUD_DESKTOP -> "cloud_desktop: " + a.optString("action") + " " + a.optString("text").take(60)
+        // v0.2.13: the key too, so the window can caption Saqr's step («صقر يضغط ctrl+c»)
+        Tools.CLOUD_DESKTOP -> "cloud_desktop: " + a.optString("action") + " " + a.optString("text").ifBlank { a.optString("key") }.take(60)
         else -> "cloud_sync"
     }
     if (!cloudApproved) {
-        val card = ChatItem.Approval(emptyList(),
-            action = "Use the cloud workspace for this chat (up to ${limits.dailyMinutes} min a day; project files are copied, secrets never are).\n$what",
-            actionKind = ChatItem.Approval.ActionKind.COMMAND)
+        // v0.2.12: the explanation is the card's localized title and subtitle; the body is the action itself
+        val card = ChatItem.Approval(emptyList(), action = "$what\n⏱ ${limits.dailyMinutes} min", actionKind = ChatItem.Approval.ActionKind.CLOUD)
         items += card
         val ok = awaitApproval(card, RunWait.Kind.COMMAND, what)
         if (!ok) return "The user REJECTED using the cloud workspace. Nothing was uploaded or run. Continue on the phone or ask what they prefer."
@@ -64,7 +64,7 @@ internal suspend fun AgentSession.runCloud(name: String, a: JSONObject): String 
 internal suspend fun AgentSession.phoneDo(a: JSONObject): String {
     val plan = com.ctodrs.saqrcode.services.device.PhoneActions.plan(a)
     if (!plan.ok) return "Error: " + plan.error
-    val card = ChatItem.Approval(emptyList(), action = "On this phone:\n" + plan.summary, actionKind = ChatItem.Approval.ActionKind.COMMAND)
+    val card = ChatItem.Approval(emptyList(), action = plan.summary, actionKind = ChatItem.Approval.ActionKind.PHONE) // v0.2.12: localized title
     items += card
     if (!awaitApproval(card, RunWait.Kind.COMMAND, plan.summary.lineSequence().first())) return "The user REJECTED this phone action. Nothing was done."
     val ctx = com.ctodrs.saqrcode.SaqrApp.instance.applicationContext
@@ -88,8 +88,8 @@ internal suspend fun AgentSession.runDevice(a: JSONObject): String {
         listOf(com.ctodrs.saqrcode.services.device.ShizukuEngine(ctx), com.ctodrs.saqrcode.services.device.LocalShellEngine()), audit,
     ) { command, verdict ->
         val card = ChatItem.Approval(emptyList(),
-            action = "Run on this phone (" + verdict.risk.name.lowercase() + "):\n" + command.take(300) + "\n" + verdict.reasons.joinToString("; "),
-            actionKind = ChatItem.Approval.ActionKind.COMMAND)
+            action = "$ " + command.take(300) + "\n⚠ " + verdict.risk.name.lowercase() + (if (verdict.reasons.isEmpty()) "" else " · " + verdict.reasons.joinToString(" · ")),
+            actionKind = ChatItem.Approval.ActionKind.DEVICE) // v0.2.12: localized title
         items += card
         awaitApproval(card, RunWait.Kind.COMMAND, command.lineSequence().firstOrNull().orEmpty())
     }

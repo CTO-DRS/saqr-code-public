@@ -45,8 +45,8 @@ sealed class ChatItem {
     }
     /** File changes to approve, or (when [action] is set) a non-file action such as `git push`. */
     class Approval(val changes: List<FileChange>, val action: String? = null, val actionKind: ActionKind = ActionKind.PUSH) : ChatItem() {
-        /** v0.15: COMMAND = a HIGH-risk terminal command (CommandPolicy). */
-        enum class ActionKind { PUSH, COMMIT, COMMAND, APP }
+        /** v0.15: COMMAND = a HIGH-risk terminal command (CommandPolicy). v0.2.12: PHONE (phone_do), DEVICE (device_run) and CLOUD (first cloud use) get their own localized titles. */
+        enum class ActionKind { PUSH, COMMIT, COMMAND, APP, PHONE, DEVICE, CLOUD }
         var decision by mutableStateOf<Boolean?>(null)
         var durationMs by mutableLongStateOf(-1L)
         val deferred = CompletableDeferred<Boolean>()
@@ -77,7 +77,8 @@ sealed class ChatItem {
         /** v0.16: TEAM = a Chief-mode event; [count] is one of the TEAM_* subtypes and [text] its data (rendered localized by the chat). */
         /** v0.17: ROUTER = a smart-router decision ([text] = "label|provider · model|reason"); LESSON = a lesson was captured ([text] = its error signature, [count] 0 new / 1 updated). BUDGET [text] may also be "daily_cap" / "monthly_cap". */
         /** v0.18: SKILL = an installed skill was attached to the run ([text] = "name|version|reason", [count] 1 = named by the user, 0 = auto-attached). */
-        enum class Kind { INFO, WARNING, ERROR, STOPPED, STEP_LIMIT, RESTORED, INTERRUPTED, RESUMED, COMPACTED, LOOP, PLANNED, MCP, DESERT, VERIFY, BUDGET, FALLBACK, TEAM, ROUTER, LESSON, SKILL }
+        /** v0.2.12: GUARD = the escalation brake ([count] GUARD_LINUX: [text] = the program that needs Linux; GUARD_BRAKE: repeated failures stopped the run). */
+        enum class Kind { INFO, WARNING, ERROR, STOPPED, STEP_LIMIT, RESTORED, INTERRUPTED, RESUMED, COMPACTED, LOOP, PLANNED, MCP, DESERT, VERIFY, BUDGET, FALLBACK, TEAM, ROUTER, LESSON, SKILL, GUARD }
         companion object {
             const val VERIFY_RETRY = 9
             /** TEAM subtypes. SELECTED: text = role ids joined by ',' (empty = answered without a team). */
@@ -98,6 +99,9 @@ sealed class ChatItem {
             const val TEAM_STARTED = 7
             /** text = "role|title" — the author reworks after a rejected review. */
             const val TEAM_REWORK = 8
+            /** v0.2.12 GUARD subtypes. */
+            const val GUARD_LINUX = 0
+            const val GUARD_BRAKE = 1
         }
     }
 

@@ -1,0 +1,12 @@
+# Saqr cloud proxy, deployed as "saqr-cloud" on the owner's Cloudflare account: https://saqr-cloud.nexus-link.workers.dev
+# Secrets (set in Cloudflare, never here): DAYTONA_KEY, PROXY_TOKEN, GEMINI_KEY, GROQ_KEY, MISTRAL_KEY
+name = "saqr-cloud"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[ai]
+binding = "AI"
+
+[[durable_objects.bindings]]
+name = "QUOTA"
+class_name = "Quota"

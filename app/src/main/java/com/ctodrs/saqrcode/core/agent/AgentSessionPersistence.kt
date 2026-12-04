@@ -13,6 +13,7 @@ internal fun AgentSession.applySession(d: SessionData) {
     step = 0; contextTokens = 0; currentUser = null; pendingNote = null; usageVersion++
     pendingReview = null; reviewRounds = 0; loopPrints.clear(); loopNudged = false
     reviewUsage.clear(); plannerUsage.clear(); mcp.reset()
+    knownFiles.clear() // v0.2.12: files on disk may have changed since; read them again before editing
     // checkpoints that no longer exist lose their "Restore to here"
     val cps = runCatching { checkpoints.list().map { it.id }.toSet() }.getOrDefault(emptySet())
     items.filterIsInstance<ChatItem.User>().forEach { if (it.checkpointId != null && it.checkpointId !in cps) it.checkpointId = null }
@@ -38,4 +39,5 @@ internal fun AgentSession.resetState() {
     sessionSummary = null
     pendingReview = null; reviewRounds = 0; loopPrints.clear(); loopNudged = false
     reviewUsage.clear(); plannerUsage.clear(); mcp.reset()
+    knownFiles.clear() // v0.2.12: files on disk may have changed since; read them again before editing
 }

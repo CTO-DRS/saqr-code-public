@@ -36,3 +36,45 @@ core/agent/memory/RoleMemory (namespaces .saqr/roles/<role>.json via MemoryBank.
 - Watching and asking (eye) need no control; anything that changes the machine (keys, typing, dock, clipboard read) needs the user's lease, same lock as phase 5.
 - Needs-you is raised only when the user does not already hold the wheel, and taking the wheel clears it.
 - Voice that is not a key or typing becomes a prompt for the project's own agent, never a direct action.
+
+
+## 0.2.11 — your own machine
+- The cloud window must be reachable without an agent: a start card holds its 4:3 place (dim surface, accent pill, accent pulse while booting; no gold).
+- The user's machine is a CloudHub resource `my-computer`, user holds the wheel from open; agents still see it as user-controlled.
+- Schedule actions are small pill chips under each row; delete asks for a second tap instead of a dialog.
+
+
+## 0.2.12 — assistant manners
+- One pure classifier (`routing/TurnIntent`) decides question vs command for both the session loop and `CapabilityRouter`; it is conservative: a question needs a question opener and no request marks (لي/me, this/هذا, a definite noun, a change verb, a file, a later order clause). Doubt = task.
+- A question turn is enforced in code, not only in the prompt: the model is offered read-only SAFE tools, and any other call it makes is refused with "answer instead". Plan-first, team, Chief and delegation are skipped.
+- Read-before-edit is per session (`knownFiles`), cleared on restore, rewind and session load. A >30% rewrite (files of 5+ lines) or a delete always shows the approval card.
+- The brake counts run_command, cloud_run and device_run; a file change resets the count; after two failures the next step has no tools and the run ends after it. The Linux notice shows once per run.
+- ask_user language: bounce once per run, then show whatever the model sends (never block the user on a second bounce).
+
+
+## 0.2.13 — cloud computer: bigger screen and popup window
+- The picture owns the card's width (6 dp card edge). Fit shows the whole 4:3 desktop with no letterbox; Fill grows the box to ~62% of the screen and covers it, with pan clamped to the picture (`CloudInput.clampPan`), so black bars never show while zoomed.
+- Header in two rows so nothing competes with the title: row 1 = dot · title · one-line mode · link chip · pop out · ⋮; row 2 = the wide take / give-back button (accent when Saqr holds it), touch ↔ trackpad, full screen. Icon buttons are the design system's Header variant (48 dp touch). Rare actions live in ⋮.
+- One gesture detector per picture (no stacked detectors fighting): tap / double-tap / long-press / one-finger drag / two-finger scroll / pinch / two-finger tap are decided in one `awaitEachGesture`. Double-tap when zoomed means "back to fit" in touch mode; in trackpad mode it is always a double click.
+- The trackpad cursor is drawn on the phone because the proxy has no pointer-move route; clicks land where it points. Scrolling stays arrow keys.
+- Popup window geometry is pure (`CloudPopup`) in dp, LTR coordinates placed with `absoluteOffset`, so RTL never mirrors the maths; the first place is the top corner at the reading end. It is dragged by its control bar (never by the picture), resized from the inner bottom corner keeping 4:3, and snaps to the nearer side and to a corner near the top/bottom. The place is saved as side + height fraction + width, so it survives rotation.
+- Minimize = a 60 dp bubble with a live thumbnail and a status dot (amber pulse = needs you, accent pulse = running). The bar never scrolls (it is the drag handle); narrow windows move the keyboard and the minutes into ⋮.
+- Auto-open only on rising edges (Saqr starts driving, Saqr starts needing you), never on «كمبيوتر صقر» (the card shows it), never over full screen, never after the user closed it in this session; a bubble pulses instead of growing.
+- Only one surface hosts dialogs and the keyboard sheet (`hostOf`: full screen → popup → card), so a two-finger tap never opens two sheets.
+- Desktop actions are queued in order (`Mutex`), because hardware typing sends one call per key.
+- Frame pacing: `CloudWindow.Pace` × preset (Auto follows the link: ×1 / ×1.5 / ×3 / ×4), never faster than 1.2× the round trip. A quick empty frame means "no desktop yet", not a bad link.
+- Guards are quiet until needed: amber banner from 80% of today's minutes; after N idle minutes (default 5) frames stop and the picture offers Resume / Turn off, and Saqr acting again wakes it. Stopping frames also lets the machine's own 5-minute idle close happen.
+- Saqr's step caption is built from the existing CloudHub view (command or click label) and localized on the phone; the trail is the last 6 agent clicks fading over 6 s, in the theme accent (no gold).
+- PiP only when the window is on screen (popup mini window or full screen); the app stays composed underneath and only the picture is drawn on top while in PiP.
+
+## 0.2.14 — cloud computer made real
+- The proxy could not be changed (source not in any repo, no Cloudflare token), so the real work moved to the machine: one helper installed through exec, called with base64-JSON arguments. The proxy's exec expands `$` before the command runs, so the helper call and its installer contain no `$` (asserted in `V0214Test`).
+- Every reply must fit the exec cap (60 000 characters). Frames carry a 43 000-byte budget and the helper degrades quality, then scale; download slices are 40 000 bytes. Uploads use the existing zip route (big bodies are fine there), one stored entry named `chunk` per 4 MB piece.
+- Feature detection is layered: the helper's `caps` (Pillow, WebP, XTest, xrandr, screen and maximum, frozen) decides frames, pointer and resolution; the proxy's own `GET /s/:id/caps` decides only the provider pause. A machine without the helper keeps every 0.2.13 path (PNG frames, phone cursor, arrow-key scroll).
+- `CloudWorkspace.onMachine` never opens a machine and charges each call to the ledger like any cloud call; freeze state lives in the workspace so a frozen desktop is always thawed before an agent desktop call, a command, a pointer op or a frame (a frozen Xvfb makes the proxy's screenshot hang).
+- Pointer moves are coalesced (`CloudPointer.Coalescer`: one in flight, newest waiting) and share the ordered send lock with clicks and keys; a drag always ends with a button-up, even when the gesture is cancelled.
+- Touch long-press with a real pointer becomes "right click on release" so the same gesture can turn into a drag; without a real pointer it stays an immediate right click.
+- The screen size is per window feed (from caps and every frame) and passed to all view ↔ desktop maths; `ProxySandbox.screen` follows so Saqr's clicks are bounds-checked and its looks describe the right size.
+- Resolution presets fit the phone's aspect inside the machine maximum, in multiples of 8; Auto changes size only in full screen, and only while the user holds the wheel, so Saqr is never resized under its feet.
+- Replay stores only frames the filmstrip already judged new, in plain files plus a JSONL index; the cap evicts other sessions first, then the oldest tenth of the current one.
+- Downloads become visible in Downloads/Saqr only after the checksum passes (MediaStore `IS_PENDING`); Android 8–9 use the app's own Downloads folder (no storage permission is requested).

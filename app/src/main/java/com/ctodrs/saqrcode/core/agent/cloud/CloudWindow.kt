@@ -2,7 +2,7 @@ package com.ctodrs.saqrcode.core.agent.cloud
 
 /**
  * v0.2.9 «النافذة» · pure logic behind the live cloud-desktop window (no Android types, JVM-tested in CloudWindowTest):
- * where a touch lands on the 1024×768 desktop, how often to fetch a frame (each one costs cloud seconds),
+ * where a touch lands on the desktop (1024×768 unless a v0.2.14 resolution preset changed it), how often to fetch a frame (each one costs cloud seconds),
  * the rewind filmstrip, scroll-as-keys and the smart key bar.
  */
 object CloudWindow {
@@ -13,24 +13,24 @@ object CloudWindow {
      * A touch at ([px],[py]) inside a view of [viewW]×[viewH] showing the desktop fitted (letterboxed) and then
      * zoomed by [zoom] around the view centre and moved by ([panX],[panY]) → desktop pixel, or null when it misses the picture.
      */
-    fun toScreen(px: Float, py: Float, viewW: Float, viewH: Float, zoom: Float = 1f, panX: Float = 0f, panY: Float = 0f): Pair<Int, Int>? {
-        if (viewW <= 0f || viewH <= 0f || zoom <= 0f) return null
-        val fit = minOf(viewW / W, viewH / H)
-        val imgW = W * fit; val imgH = H * fit
+    fun toScreen(px: Float, py: Float, viewW: Float, viewH: Float, zoom: Float = 1f, panX: Float = 0f, panY: Float = 0f, sw: Int = W, sh: Int = H): Pair<Int, Int>? {
+        if (viewW <= 0f || viewH <= 0f || zoom <= 0f || sw <= 0 || sh <= 0) return null
+        val fit = minOf(viewW / sw, viewH / sh)
+        val imgW = sw * fit; val imgH = sh * fit
         val left = (viewW - imgW) / 2f; val top = (viewH - imgH) / 2f
         // undo the zoom/pan the view applied (graphicsLayer: scale about the centre, then translate)
         val cx = viewW / 2f; val cy = viewH / 2f
         val ux = (px - panX - cx) / zoom + cx
         val uy = (py - panY - cy) / zoom + cy
         val x = (ux - left) / fit; val y = (uy - top) / fit
-        if (x < 0f || y < 0f || x >= W || y >= H) return null
-        return x.toInt().coerceIn(0, W - 1) to y.toInt().coerceIn(0, H - 1)
+        if (x < 0f || y < 0f || x >= sw || y >= sh) return null
+        return x.toInt().coerceIn(0, sw - 1) to y.toInt().coerceIn(0, sh - 1)
     }
 
     /** The inverse: a desktop pixel → where it sits in the view (for Saqr's click ripple). */
-    fun toView(x: Int, y: Int, viewW: Float, viewH: Float, zoom: Float = 1f, panX: Float = 0f, panY: Float = 0f): Pair<Float, Float> {
-        val fit = minOf(viewW / W, viewH / H)
-        val left = (viewW - W * fit) / 2f; val top = (viewH - H * fit) / 2f
+    fun toView(x: Int, y: Int, viewW: Float, viewH: Float, zoom: Float = 1f, panX: Float = 0f, panY: Float = 0f, sw: Int = W, sh: Int = H): Pair<Float, Float> {
+        val fit = minOf(viewW / sw.coerceAtLeast(1), viewH / sh.coerceAtLeast(1))
+        val left = (viewW - sw * fit) / 2f; val top = (viewH - sh * fit) / 2f
         val ux = left + x * fit; val uy = top + y * fit
         val cx = viewW / 2f; val cy = viewH / 2f
         return ((ux - cx) * zoom + cx + panX) to ((uy - cy) * zoom + cy + panY)

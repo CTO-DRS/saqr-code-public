@@ -42,7 +42,7 @@ internal suspend fun AgentSession.readOnlyTool(name: String, a: JSONObject): Str
 internal fun AgentSession.readLocal(name: String, a: JSONObject): String = when (name) {
     Tools.LIST -> Tools.listFiles(projectDir, a.optString("path", "."), a.optBoolean("recursive", true))
     Tools.READ -> Tools.readFile(projectDir, a.optString("path"),
-        a.optInt("start_line", 0).takeIf { it > 0 }, a.optInt("end_line", 0).takeIf { it > 0 })
+        a.optInt("start_line", 0).takeIf { it > 0 }, a.optInt("end_line", 0).takeIf { it > 0 }).also { noteRead(a.optString("path"), it) }
     Tools.SEARCH -> Tools.search(projectDir, a.optString("query"), a.optBoolean("regex"), a.optString("path", "."))
     Tools.PROJECT_SEARCH -> projectIndex.render(a.optString("query"))
     in Tools.GIT -> GitTools.run(name, a, projectDir, git, settings.gitName, settings.gitEmail)
@@ -96,7 +96,7 @@ internal suspend fun AgentSession.runTool(name: String, a: JSONObject): String =
         name in Tools.GIT -> GitTools.run(name, a, projectDir, git, settings.gitName, settings.gitEmail)
         name == Tools.LIST -> Tools.listFiles(projectDir, a.optString("path", "."), a.optBoolean("recursive", true))
         name == Tools.READ -> Tools.readFile(projectDir, a.optString("path"),
-            a.optInt("start_line", 0).takeIf { it > 0 }, a.optInt("end_line", 0).takeIf { it > 0 })
+            a.optInt("start_line", 0).takeIf { it > 0 }, a.optInt("end_line", 0).takeIf { it > 0 }).also { noteRead(a.optString("path"), it) }
         name == Tools.SEARCH -> Tools.search(projectDir, a.optString("query"), a.optBoolean("regex"), a.optString("path", "."))
         name == Tools.PROJECT_SEARCH -> projectIndex.render(a.optString("query"))
         name == Tools.RUN -> {
@@ -161,7 +161,9 @@ internal suspend fun AgentSession.lintProject(): String {
         val r = linux.exec(projectDir, cmd, 240)
         var out = r.output
         if (Regex("""(not found|command not found)""").containsMatchIn(out)) {
-            out += "\nHint: install the tool first (e.g. `apk add nodejs` or `apk add python3`)."
+            // v0.2.12: without Linux there is nothing to install into — say so instead of suggesting apk
+            out += if (linux.ready) "\nHint: install the tool first (e.g. `apk add nodejs` or `apk add python3`)."
+                else "\nHint: the Linux environment is not installed, so this check cannot run. Do not try to install anything; tell the user they can install Linux from the Terminal tab."
         }
         outputs += kind to out
     }

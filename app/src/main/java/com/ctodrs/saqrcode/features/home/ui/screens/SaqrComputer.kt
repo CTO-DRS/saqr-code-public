@@ -77,7 +77,14 @@ fun SaqrComputer() {
             Text(stringResource(R.string.shell_computer), style = Saqr.type.display, color = c.text1)
             Text(stringResource(R.string.computer_sub), style = Saqr.type.bodySmall, color = c.text2)
         }
-        item { ComputerHero(ready, a.cloudTokenSet, usedSec, daily) }
+        // v0.2.13: while a machine is open the status card folds into one line, so the live window sits higher
+        item {
+            val views by com.ctodrs.saqrcode.service.AgentRuntime.cloudHub.views.collectAsState()
+            val anyOpen = views.values.any { it.status != com.ctodrs.saqrcode.core.agent.cloud.CloudHub.Status.CLOSED }
+            androidx.compose.animation.AnimatedContent(anyOpen, label = "computerHero") { open ->
+                if (open) ComputerStrip(ready, a.cloudTokenSet, usedSec, daily) else ComputerHero(ready, a.cloudTokenSet, usedSec, daily)
+            }
+        }
         // SAQR AI phase 5: the machines the CloudHub has open, who controls them, live output and controls
         // v0.2.9 «النافذة»: each open machine's live desktop you can touch
         item { androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.ctodrs.saqrcode.designsystem.theme.Sp.md)) { CloudWindowCards() } }
@@ -185,3 +192,29 @@ private fun JobTile(icon: ImageVector, title: Int, ask: Int, ready: Boolean, mod
     }
 }
 
+
+/** v0.2.13 · the status card folded to one line: light, status, today's minutes and a thin bar. */
+@Composable
+private fun ComputerStrip(ready: Boolean, tokenSet: Boolean, usedSec: Long, dailyMin: Int) {
+    val c = Saqr.colors
+    val light = when { ready -> c.success; tokenSet -> c.warning; else -> c.text3 }
+    val frac = if (dailyMin <= 0) 0f else (usedSec / 60f / dailyMin).coerceIn(0f, 1f)
+    SaqrCard(Modifier.fillMaxWidth(), padding = PaddingValues(horizontal = Sp.md, vertical = Sp.sm)) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(9.dp).clip(CircleShape).background(light))
+                Spacer(Modifier.width(Sp.sm))
+                Text(
+                    stringResource(if (ready) R.string.cloud_status_ready else if (tokenSet) R.string.cloud_status_off else R.string.cloud_status_needs_token),
+                    style = Saqr.type.caption, color = c.text1, maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(Sp.sm))
+                Text(stringResource(R.string.computer_minutes, (usedSec / 60).toInt(), dailyMin), style = Saqr.type.caption.copy(fontWeight = FontWeight.SemiBold), color = c.text1, maxLines = 1)
+            }
+            Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(c.surface3)) {
+                Box(Modifier.fillMaxWidth(frac).height(3.dp).clip(RoundedCornerShape(2.dp)).background(if (frac >= 0.8f) c.warning else c.accent))
+            }
+        }
+    }
+}

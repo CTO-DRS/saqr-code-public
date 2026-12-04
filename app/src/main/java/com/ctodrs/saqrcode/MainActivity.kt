@@ -43,6 +43,24 @@ class MainActivity : AppCompatActivity() {
         handle(intent)
     }
 
+    /**
+     * v0.2.13: leaving the app while the cloud computer's window is on screen (full screen or the popup) keeps the
+     * live picture in Android picture-in-picture. Nothing else enters PiP.
+     */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (com.ctodrs.saqrcode.features.home.ui.screens.cloudPipResource() == null) return
+        if (!packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)) return
+        runCatching {
+            enterPictureInPictureMode(android.app.PictureInPictureParams.Builder().setAspectRatio(android.util.Rational(4, 3)).build())
+        }
+    }
+
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: android.content.res.Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        com.ctodrs.saqrcode.navigation.AppNav.pip = isInPictureInPictureMode
+    }
+
     override fun onPause() {
         super.onPause()
         com.ctodrs.saqrcode.features.ide.presentation.Workspace.saveAll()
@@ -86,6 +104,11 @@ class MainActivity : AppCompatActivity() {
                         openRequest = openRequest.value,
                         onOpenRequestHandled = { openRequest.value = null },
                     )
+                    // v0.2.13: in picture-in-picture only the cloud computer's live picture shows (the app stays underneath)
+                    if (com.ctodrs.saqrcode.navigation.AppNav.pip) {
+                        val r = com.ctodrs.saqrcode.navigation.AppNav.windowFull ?: com.ctodrs.saqrcode.navigation.AppNav.windowFloat
+                        if (r != null) com.ctodrs.saqrcode.features.home.ui.screens.CloudPipView(r)
+                    }
                 }
             }
         }
