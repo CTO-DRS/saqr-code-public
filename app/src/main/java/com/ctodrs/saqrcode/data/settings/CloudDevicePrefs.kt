@@ -22,4 +22,44 @@ interface CloudDevicePrefs : SettingsGroup, ProviderPrefs {
     var cloudDailyMinutes: Int
         get() = prefs.getInt("cloud_daily_minutes", 20).coerceIn(1, 240)
         set(v) { prefs.edit().putInt("cloud_daily_minutes", v.coerceIn(1, 240)).apply(); bump() }
+
+    // v0.2.13 · the cloud computer's window. New keys (nothing renamed); written without bump() so dragging the
+    // popup or switching a preset does not recompose the whole app.
+
+    /** Where the popup window sits (CloudPopup.encode), "" = not placed yet. */
+    var cloudWindowPlace: String
+        get() = prefs.getString("cloud_window_place", "") ?: ""
+        set(v) { prefs.edit().putString("cloud_window_place", v).apply() }
+
+    /** Frame-rate preset id (CloudVitals.Preset): auto · smooth · balanced · saver. */
+    var cloudWindowPreset: String
+        get() = prefs.getString("cloud_window_preset", "auto") ?: "auto"
+        set(v) { prefs.edit().putString("cloud_window_preset", v).apply() }
+
+    /** Minutes without activity before the window pauses its frames; 0 = never. */
+    var cloudWindowIdleMin: Int
+        get() = prefs.getInt("cloud_window_idle_min", 5).coerceIn(0, 60)
+        set(v) { prefs.edit().putInt("cloud_window_idle_min", v.coerceIn(0, 60)).apply() }
+
+    /** Input mode id (CloudInput.Mode): touch · trackpad. */
+    var cloudWindowInput: String
+        get() = prefs.getString("cloud_window_input", "touch") ?: "touch"
+        set(v) { prefs.edit().putString("cloud_window_input", v).apply() }
+
+    // v0.2.14 · new keys (nothing renamed), written without bump() like the 0.2.13 window keys.
+
+    /** Picture quality id (CloudScreen.Quality): auto · sharp · balanced · saver · png. */
+    var cloudWindowQuality: String
+        get() = prefs.getString("cloud_window_quality", "auto") ?: "auto"
+        set(v) { prefs.edit().putString("cloud_window_quality", v).apply() }
+
+    /** Desktop resolution id (CloudScreen.Res): auto · native · landscape · portrait. */
+    var cloudWindowRes: String
+        get() = prefs.getString("cloud_window_res", "native") ?: "native"
+        set(v) { prefs.edit().putString("cloud_window_res", v).apply() }
+
+    /** Session replay storage cap in MB; 0 = replay off. */
+    var cloudReplayCapMb: Int
+        get() = prefs.getInt("cloud_replay_cap_mb", 40).coerceIn(0, 500)
+        set(v) { prefs.edit().putInt("cloud_replay_cap_mb", v.coerceIn(0, 500)).apply() }
 }

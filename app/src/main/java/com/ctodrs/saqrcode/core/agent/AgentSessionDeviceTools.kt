@@ -33,7 +33,8 @@ internal suspend fun AgentSession.runCloud(name: String, a: JSONObject): String 
     val what = when (name) {
         Tools.CLOUD_RUN -> "cloud_run: " + a.optString("command").lineSequence().firstOrNull().orEmpty().take(120)
         Tools.CLOUD_TEST -> "cloud_test"
-        Tools.CLOUD_DESKTOP -> "cloud_desktop: " + a.optString("action") + " " + a.optString("text").take(60)
+        // v0.2.13: the key too, so the window can caption Saqr's step («صقر يضغط ctrl+c»)
+        Tools.CLOUD_DESKTOP -> "cloud_desktop: " + a.optString("action") + " " + a.optString("text").ifBlank { a.optString("key") }.take(60)
         else -> "cloud_sync"
     }
     if (!cloudApproved) {

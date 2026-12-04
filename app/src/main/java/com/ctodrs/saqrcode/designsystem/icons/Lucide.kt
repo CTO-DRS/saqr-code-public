@@ -130,4 +130,12 @@ object Lucide {
     val TrendingDown: ImageVector by lazy { stroked("trending-down", false, "m22 17-8.5-8.5-5 5L2 7", "M16 17h6v-6") }
     // v0.13.5 desert mode
     val WifiOff: ImageVector by lazy { stroked("wifi-off", false, "m2 2 20 20", "M8.5 16.5a5 5 0 0 1 7 0", "M5 12.55a10.94 10.94 0 0 1 5.17-2.39", "M10.71 5.05A16 16 0 0 1 22.58 9", "M1.42 9a15.91 15.91 0 0 1 4.7-2.88", "M16.72 11.06A10.94 10.94 0 0 1 19 12.55", "M12 20h.01") }
+    // v0.2.13 cloud computer window
+    val Maximize2: ImageVector by lazy { stroked("maximize-2", false, "M15 3h6v6", "m21 3-7 7", "m3 21 7-7", "M9 21H3v-6") }
+    val Minimize2: ImageVector by lazy { stroked("minimize-2", false, "m14 10 7-7", "M20 10h-6V4", "m3 21 7-7", "M4 14h6v6") }
+    val PictureInPicture2: ImageVector by lazy { stroked("picture-in-picture-2", false, "M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h4", "M14.0,13.0h6.0a2.0,2.0 0 0 1 2.0,2.0v3.0a2.0,2.0 0 0 1 -2.0,2.0h-6.0a2.0,2.0 0 0 1 -2.0,-2.0v-3.0a2.0,2.0 0 0 1 2.0,-2.0Z") }
+    val MousePointer2: ImageVector by lazy { stroked("mouse-pointer-2", false, "M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z") }
+    val Hand: ImageVector by lazy { stroked("hand", false, "M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2", "M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2", "M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8", "M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15") }
+    val Wifi: ImageVector by lazy { stroked("wifi", false, "M12 20h.01", "M2 8.82a15 15 0 0 1 20 0", "M5 12.859a10 10 0 0 1 14 0", "M8.5 16.429a5 5 0 0 1 7 0") }
+    val Timer: ImageVector by lazy { stroked("timer", false, "M10,2L14,2", "M12,14L15,11", "M4.0,14.0a8.0,8.0 0 1,0 16.0,0a8.0,8.0 0 1,0 -16.0,0") }
 }

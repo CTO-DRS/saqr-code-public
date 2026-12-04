@@ -6,20 +6,18 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.pm.ActivityInfo
 import android.graphics.BitmapFactory
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
+import android.os.SystemClock
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -31,28 +29,26 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,38 +59,54 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.ctodrs.saqrcode.R
-import com.ctodrs.saqrcode.core.agent.cloud.CloudHub
-import com.ctodrs.saqrcode.core.agent.cloud.CloudWindow
+import com.ctodrs.saqrcode.SaqrApp
+import com.ctodrs.saqrcode.core.agent.cloud.CloudControl
 import com.ctodrs.saqrcode.core.agent.cloud.CloudExtras
+import com.ctodrs.saqrcode.core.agent.cloud.CloudHub
+import com.ctodrs.saqrcode.core.agent.cloud.CloudInput
+import com.ctodrs.saqrcode.core.agent.cloud.CloudPointer
+import com.ctodrs.saqrcode.core.agent.cloud.CloudReplay
+import com.ctodrs.saqrcode.core.agent.cloud.CloudScreen
+import com.ctodrs.saqrcode.core.agent.cloud.CloudTransfer
+import com.ctodrs.saqrcode.core.agent.cloud.CloudVitals
+import com.ctodrs.saqrcode.core.agent.cloud.CloudWindow
 import com.ctodrs.saqrcode.designsystem.components.SaqrCard
+import com.ctodrs.saqrcode.designsystem.components.buttons.ButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.IconButtonVariant
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
+import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrIconButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
 import com.ctodrs.saqrcode.designsystem.icons.SIcon
 import com.ctodrs.saqrcode.designsystem.theme.HapticKind
 import com.ctodrs.saqrcode.designsystem.theme.Saqr
 import com.ctodrs.saqrcode.designsystem.theme.Sp
 import com.ctodrs.saqrcode.designsystem.theme.rememberSaqrHaptics
+import com.ctodrs.saqrcode.features.home.ui.components.CloudKeyboard
+import com.ctodrs.saqrcode.features.home.ui.components.CloudKeyboardSheet
+import com.ctodrs.saqrcode.features.home.ui.components.CloudLinkChip
 import com.ctodrs.saqrcode.navigation.AppNav
 import com.ctodrs.saqrcode.service.AgentRuntime
+import com.ctodrs.saqrcode.service.MyComputer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -104,20 +116,24 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 
 /*
- * v0.2.9 «النافذة» · the cloud computer you can see and touch.
- *  - a real picture of the machine's desktop (frames from the proxy's cu/screenshot), paced by CloudWindow.Pace
- *    so watching does not eat the day's cloud minutes; frames stop when nothing shows it or the app is in the back;
- *  - touch is the mouse: tap = click where you touched, double-tap = double click, long-press = right click,
- *    a vertical swipe scrolls (arrow keys; the proxy has no scroll route), pinch zooms and pans;
- *  - Saqr's own clicks ripple in the theme colour, with a line saying what it is doing;
+ * v0.2.9 «النافذة» · the cloud computer you can see and touch; v0.2.13 makes it bigger and adds the popup window.
+ *  - a real picture of the machine's desktop (frames from the proxy's cu/screenshot), paced by CloudWindow.Pace and
+ *    stretched by the refresh-rate preset and the link quality (CloudVitals), so watching does not eat the day's
+ *    cloud minutes; frames stop when nothing shows it, when the app is in the back, and when the window is idle;
+ *  - touch is the mouse, or a trackpad with its own cursor (CloudInput); two fingers scroll, pinch zooms, a
+ *    two-finger tap opens the keyboard; a hardware keyboard and mouse work while you drive (CloudDesktopView.kt);
+ *  - Saqr's clicks leave a fading trail and its current step is captioned in your language;
  *  - «خذ القيادة» / «أعدها لصقر» through the phase-5 control lock; input only works while you hold it;
- *  - a rewind filmstrip (CloudWindow.Filmstrip), a smart key bar and phone-clipboard paste;
- *  - three places: the card in «كمبيوتر صقر», a floating mini window over every tab, full screen in landscape.
+ *  - a rewind filmstrip, sticky Ctrl/Alt/Shift/Super with a shortcut strip, phone-clipboard paste;
+ *  - four places: the card in «كمبيوتر صقر», the popup window or its bubble over every tab (CloudPopupUi.kt),
+ *    immersive full screen, and Android picture-in-picture when you leave the app while it shows.
  */
 
 /** One machine's live picture, shared by every surface showing it so frames are fetched once. */
@@ -134,15 +150,97 @@ class WindowFeed(val resource: String) {
     var region by mutableStateOf<IntArray?>(null)
     var answer by mutableStateOf<String?>(null)
     var asking by mutableStateOf(false)
+    // v0.2.13: link quality, today's minutes, the idle pause, input state and Saqr's trail
+    internal val link = CloudVitals.Link()
+    var linkMs by mutableStateOf<Long?>(null)
+    var quality by mutableStateOf(CloudVitals.Quality.GOOD)
+    /** Cloud seconds used today; -1 until first read. */
+    var usedSec by mutableLongStateOf(-1L)
+    var paused by mutableStateOf(false)
+    internal var pausedAt = 0L
+    internal var lastAgent = 0L
+    internal var watchSince = 0L
+    internal var usageReadAt = 0L
+    var mods by mutableStateOf(CloudInput.Mods())
+    var cursor by mutableStateOf(CloudInput.CURSOR_HOME)
+    /** The keyboard bottom sheet (popup ⌨, or a two-finger tap on the picture). */
+    var keyboard by mutableStateOf(false)
+    val trail = CloudVitals.Trail()
+    var trailVersion by mutableIntStateOf(0)
+    /** Desktop actions go out one at a time, in the order they were made (typing must not scramble). */
+    internal val sendLock = Mutex()
     internal var viewers = 0
     internal var job: Job? = null
-    fun poke() { lastAction = System.currentTimeMillis() }
+    // v0.2.14: the machine's real size and abilities, true round trips, the real pointer, replay
+    var screenW by mutableIntStateOf(CloudWindow.W)
+    var screenH by mutableIntStateOf(CloudWindow.H)
+    var caps by mutableStateOf<com.ctodrs.saqrcode.services.cloud.MachineAgent.Caps?>(null)
+    internal var capsTriedAt = 0L
+    /** Phone → machine and phone → proxy round trips (ms), measured every CloudVitals.PING_EVERY_MS. */
+    var machineMs by mutableStateOf<Long?>(null)
+    var proxyMs by mutableStateOf<Long?>(null)
+    internal var pingAt = 0L
+    /** "WEBP 72 · 768×576" — what the last frame was, for the quality menu. */
+    var frameNote by mutableStateOf("")
+    /** The picture's width on the phone (px), so Auto never sends more pixels than shown. */
+    internal var viewPx = 0
+    /** The machine's desktop processes are stopped by the idle guard (state kept). */
+    var frozen by mutableStateOf(false)
+    internal var freezeFailedAt = 0L
+    internal var resWanted: CloudScreen.Size? = null
+    internal val moves = CloudPointer.Coalescer()
+    internal val wheel = CloudPointer.Wheel()
+    internal val drag = CloudPointer.Drag()
+    /** The files sheet (popup ⋮, the card's tools row) and the transfer it runs. */
+    var filesOpen by mutableStateOf(false)
+    var transfer by mutableStateOf<TransferUi?>(null)
+    val realPointer: Boolean get() = caps?.realPointer == true
+    /** The chip shows the true machine round trip once measured (else the frame round trip, as in 0.2.13). */
+    val chipMs: Long? get() = CloudVitals.shownMs(machineMs, linkMs)
+    val chipQuality: CloudVitals.Quality get() = machineMs?.let { CloudVitals.quality(it, link.fails) } ?: quality
+    fun poke() { lastAction = System.currentTimeMillis(); if (paused) paused = false }
+    fun usage(): CloudVitals.Usage = CloudVitals.usage(usedSec.coerceAtLeast(0), SaqrApp.instance.settings.cloudDailyMinutes)
 }
 
 object LiveWindows {
-    private val scope: CoroutineScope = MainScope()
+    internal val scope: CoroutineScope = MainScope()
     private val feeds = HashMap<String, WindowFeed>()
-    fun feed(resource: String): WindowFeed = feeds.getOrPut(resource) { WindowFeed(resource) }
+    fun feed(resource: String): WindowFeed { loadPrefs(); return feeds.getOrPut(resource) { WindowFeed(resource) } }
+
+    // v0.2.13: the window's own choices, kept in settings (new keys)
+    private var loaded = false
+    var inputMode by mutableStateOf(CloudInput.Mode.TOUCH)
+        private set
+    var preset by mutableStateOf(CloudVitals.Preset.AUTO)
+        private set
+    var idleMin by mutableIntStateOf(CloudVitals.IDLE_DEFAULT)
+        private set
+    var quality by mutableStateOf(CloudScreen.Quality.AUTO)
+        private set
+    var res by mutableStateOf(CloudScreen.Res.NATIVE)
+        private set
+    var replayCapMb by mutableIntStateOf(40)
+        private set
+    private fun loadPrefs() {
+        if (loaded) return
+        loaded = true
+        val s = SaqrApp.instance.settings
+        inputMode = CloudInput.Mode.of(s.cloudWindowInput)
+        preset = CloudVitals.Preset.of(s.cloudWindowPreset)
+        idleMin = s.cloudWindowIdleMin
+        quality = CloudScreen.Quality.of(s.cloudWindowQuality)
+        res = CloudScreen.Res.of(s.cloudWindowRes)
+        replayCapMb = s.cloudReplayCapMb
+    }
+    fun chooseQuality(q: CloudScreen.Quality) { quality = q; SaqrApp.instance.settings.cloudWindowQuality = q.id }
+    fun chooseRes(r: CloudScreen.Res) { res = r; SaqrApp.instance.settings.cloudWindowRes = r.id; feeds.values.forEach { it.resWanted = null } }
+    /** A new cap applies from the next picture kept (the store trims to it then). */
+    fun chooseReplayCap(mb: Int) { replayCapMb = mb; SaqrApp.instance.settings.cloudReplayCapMb = mb; replayStore = null }
+    private var replayStore: CloudReplay? = null
+    internal fun replayStore(): CloudReplay = replayStore ?: CloudReplay(java.io.File(SaqrApp.instance.filesDir, "cloud-replay"), replayCapMb * 1024L * 1024L).also { replayStore = it }
+    fun chooseInput(m: CloudInput.Mode) { inputMode = m; SaqrApp.instance.settings.cloudWindowInput = m.id }
+    fun choosePreset(p: CloudVitals.Preset) { preset = p; SaqrApp.instance.settings.cloudWindowPreset = p.id }
+    fun chooseIdle(min: Int) { idleMin = min; SaqrApp.instance.settings.cloudWindowIdleMin = min }
 
     /** Starts frames for [resource] while at least one surface shows it; returns the stop handle. */
     fun watch(ctx: Context, resource: String): () -> Unit {
@@ -160,23 +258,92 @@ object LiveWindows {
 
     private suspend fun loop(ctx: Context, f: WindowFeed) {
         val hub = AgentRuntime.cloudHub
+        val app = SaqrApp.instance
         var unchanged = 0
+        f.watchSince = System.currentTimeMillis()
         while (kotlin.coroutines.coroutineContext.isActive) {
-            val visible = foreground()
+            val now = System.currentTimeMillis()
+            // picture-in-picture is visible though the process is no longer "foreground"
+            val visible = foreground() || AppNav.pip
             val v = hub.view(f.resource)
-            if (visible && v != null && v.status != CloudHub.Status.CLOSED) {
-                val bytes = withContext(Dispatchers.IO) { runCatching { hub.frame(f.resource) }.getOrNull() }
+            val open = v != null && v.status != CloudHub.Status.CLOSED
+            if (v != null) {
+                val agentAt = maxOf(v.mark?.takeIf { it.by != CloudHub.USER }?.at ?: 0L,
+                    if (v.running && v.controllerKind == CloudControl.Kind.AGENT) now else 0L)
+                if (agentAt > f.lastAgent) f.lastAgent = agentAt
+            }
+            // idle guard: Saqr acting again wakes the picture; nobody acting for N minutes pauses it
+            if (f.paused && f.lastAgent > f.pausedAt) f.paused = false
+            if (!f.paused && open && CloudVitals.idle(now, maxOf(f.lastAction, f.watchSince), f.lastAgent, v?.running == true, idleMin)) {
+                f.paused = true; f.pausedAt = now
+            }
+            if (!open) { f.caps = null; f.capsTriedAt = 0; f.frozen = false; f.resWanted = null }
+            // v0.2.14: the idle pause really stops the desktop's processes (state kept) and starts them on resume
+            if (open && f.paused != f.frozen && (f.caps != null || !f.paused) && (!f.paused || now - f.freezeFailedAt > 60_000)) {
+                val want = f.paused
+                val ok = withContext(Dispatchers.IO) { runCatching { hub.pause(f.resource, want) }.getOrDefault(false) }
+                if (ok) f.frozen = want else if (want) f.freezeFailedAt = now else f.frozen = false
+            }
+            // v0.2.14: what the machine can do, read once its desktop runs (retried each minute when the helper could not run)
+            if (open && visible && (f.caps == null && now - f.capsTriedAt > 60_000 || f.caps?.w == 0 && f.bitmap != null && now - f.capsTriedAt > 10_000)) {
+                f.capsTriedAt = now
+                f.caps = withContext(Dispatchers.IO) { runCatching { hub.caps(f.resource) }.getOrNull() }
+                f.caps?.takeIf { it.w > 0 }?.let { f.screenW = it.w; f.screenH = it.h; f.frozen = it.frozen }
+            }
+            // v0.2.14: the desktop size follows the chosen preset while you drive
+            if (open && v?.userHasControl == true && f.caps?.resolution == true && !f.paused) {
+                val c = f.caps!!
+                val dm = ctx.resources.displayMetrics
+                val want = CloudScreen.target(res, dm.widthPixels, dm.heightPixels, c.maxW, c.maxH, hostOf(f.resource) == WindowHost.FULL)
+                if (want != f.resWanted && CloudScreen.needsChange(CloudScreen.Size(f.screenW, f.screenH), want)) {
+                    f.resWanted = want
+                    val got = withContext(Dispatchers.IO) { runCatching { hub.userResolution(f.resource, want.w, want.h) }.getOrNull() }
+                    if (got != null) { f.screenW = got.first; f.screenH = got.second; f.cursor = got.first / 2f to got.second / 2f }
+                } else if (want != f.resWanted) f.resWanted = want
+            }
+            // v0.2.14: true latency, phone → machine (and → proxy), every 20 s while the window shows
+            if (visible && open && !f.paused && now - f.pingAt > CloudVitals.PING_EVERY_MS) {
+                f.pingAt = now
+                val (px, mx) = withContext(Dispatchers.IO) { runCatching { hub.ping(f.resource) }.getOrDefault(null to null) }
+                f.proxyMs = px; f.machineMs = mx
+            }
+            if (f.usedSec < 0 || now - f.usageReadAt > 30_000) {
+                f.usageReadAt = now
+                f.usedSec = withContext(Dispatchers.IO) {
+                    runCatching { com.ctodrs.saqrcode.services.cloud.CloudLedger(java.io.File(app.filesDir, "usage/cloud_usage.json")).usedSecondsToday() }.getOrDefault(0L)
+                }
+            }
+            if (visible && open && !f.paused) {
+                val t0 = SystemClock.elapsedRealtime()
+                val spec = CloudScreen.spec(quality, f.quality, f.viewPx, f.caps?.webp == true, f.screenW)
+                val got = withContext(Dispatchers.IO) { runCatching { hub.frameAs(f.resource, spec) }.getOrNull() }
+                val bytes = got?.bytes
+                val rt = SystemClock.elapsedRealtime() - t0
+                if (got != null) {
+                    if (got.screenW > 0 && (got.screenW != f.screenW || got.screenH != f.screenH)) { f.screenW = got.screenW; f.screenH = got.screenH }
+                    f.frameNote = "${got.format.uppercase()} ${if (got.format == "png") "" else got.quality.toString() + " "}· ${got.w}×${got.h} · ${CloudTransfer.human(got.bytes.size.toLong())}"
+                }
+                // a quick empty answer is "no desktop yet" (the link worked); only a long silence counts as a failure
+                if (bytes != null || rt < 15_000) f.link.ok(rt) else f.link.fail()
+                f.linkMs = f.link.ms; f.quality = f.link.quality
                 if (bytes != null) {
-                    val caption = v.mark?.label?.takeIf { it.isNotBlank() } ?: v.command
+                    val caption = v?.mark?.label?.takeIf { it.isNotBlank() } ?: v?.command.orEmpty()
                     if (f.strip.add(System.currentTimeMillis(), bytes, caption)) {
                         val bmp = withContext(Dispatchers.Default) { BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap() }
                         if (bmp != null) { f.bitmap = bmp; f.stripVersion++ }
                         unchanged = 0
+                        // v0.2.14 session replay: every changed picture with Saqr's step, kept on the phone under a cap
+                        if (replayCapMb > 0) withContext(Dispatchers.IO) {
+                            runCatching {
+                                replayStore().add(f.resource, v.openedAt, System.currentTimeMillis(), bytes, caption, f.screenW, f.screenH, got?.format ?: "png")
+                            }
+                        }
                     } else unchanged++
                     f.frameAt = System.currentTimeMillis(); f.missing = false
                 } else { f.missing = true; unchanged++ }
             }
-            val wait = CloudWindow.Pace.next(visible, v?.running == true, System.currentTimeMillis() - f.lastAction, unchanged) ?: 5_000L
+            val base = CloudWindow.Pace.next(visible, v?.running == true, System.currentTimeMillis() - f.lastAction, unchanged) ?: 5_000L
+            val wait = if (f.paused) 5_000L else CloudVitals.pace(base, preset, f.quality, f.linkMs)
             // wake early when the user acts, so the picture follows the finger
             withTimeoutOrNull(wait) { snapshotFlow { f.lastAction }.drop(1).first() }
                 ?.let { delay(CloudWindow.Pace.AFTER_ACTION_MS) }
@@ -192,306 +359,370 @@ fun rememberWindowFeed(resource: String): WindowFeed {
     return f
 }
 
-/** Sends one desktop action as the user, then asks for a fresh frame. */
-private fun act(scope: CoroutineScope, feed: WindowFeed, action: String, args: JSONObject = JSONObject(), onResult: (String) -> Unit = {}) {
+/** Sends one desktop action as the user (queued in order), then asks for a fresh frame. */
+internal fun act(feed: WindowFeed, action: String, args: JSONObject = JSONObject(), onResult: (String) -> Unit = {}) {
     feed.poke()
-    scope.launch {
-        val r = withContext(Dispatchers.IO) { AgentRuntime.cloudHub.userDesktop(feed.resource, action, args) }
+    LiveWindows.scope.launch {
+        val r = feed.sendLock.withLock { withContext(Dispatchers.IO) { AgentRuntime.cloudHub.userDesktop(feed.resource, action, args) } }
         feed.poke()
         onResult(r)
     }
+}
+
+internal fun sendKey(feed: WindowFeed, k: String) = act(feed, "key", JSONObject().put("key", k))
+internal fun sendText(feed: WindowFeed, t: String) = act(feed, "type", JSONObject().put("text", t.take(500)))
+
+/** v0.2.14: real pointer ops (buttons, wheel, a drag's steps), queued in order with clicks and keys. */
+internal fun pointer(feed: WindowFeed, ops: List<CloudPointer.Op>) {
+    if (ops.isEmpty()) return
+    feed.poke()
+    LiveWindows.scope.launch { feed.sendLock.withLock { withContext(Dispatchers.IO) { AgentRuntime.cloudHub.userPointer(feed.resource, ops) } }; feed.poke() }
+}
+
+/** v0.2.14: move the real cursor; while one move is on its way only the newest point waits (no growing queue). */
+internal fun hover(feed: WindowFeed, x: Int, y: Int) {
+    val first = feed.moves.offer(CloudPointer.Op.Move(x, y)) ?: return
+    LiveWindows.scope.launch {
+        var m: CloudPointer.Op.Move? = first
+        while (m != null) {
+            val send = m
+            feed.sendLock.withLock { withContext(Dispatchers.IO) { runCatching { AgentRuntime.cloudHub.userPointer(feed.resource, listOf(send)) } } }
+            m = feed.moves.done()
+        }
+    }
+}
+
+/** Takes the wheel if needed and starts the machine's desktop. */
+internal fun startDesktop(v: CloudHub.View, feed: WindowFeed) {
+    if (!v.userHasControl) AgentRuntime.cloudHub.userTake(v.resource)
+    act(feed, "start")
+}
+
+internal fun pasteFromPhone(ctx: Context, feed: WindowFeed) {
+    val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+    val clip = cm?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(ctx)?.toString().orEmpty()
+    if (clip.isNotBlank()) sendText(feed, clip)
+}
+
+/** Which surface hosts a machine's dialogs and keyboard sheet, so only one shows them. */
+internal enum class WindowHost { CARD, POPUP, FULL }
+
+internal fun hostOf(resource: String): WindowHost = when {
+    AppNav.windowFull == resource && !AppNav.pip -> WindowHost.FULL
+    AppNav.windowFloat == resource -> WindowHost.POPUP
+    else -> WindowHost.CARD
+}
+
+/** The keyboard sheet and «عين الصقر»'s question dialog, shown by the one surface that hosts them. */
+@Composable
+internal fun WindowDialogs(v: CloudHub.View, feed: WindowFeed, here: WindowHost) {
+    if (hostOf(v.resource) != here) return
+    val ctx = LocalContext.current
+    if (feed.keyboard) {
+        if (v.userHasControl) CloudKeyboardSheet(
+            feed.mods, { feed.mods = it }, { k -> sendKey(feed, k) }, { t -> sendText(feed, t) }, { pasteFromPhone(ctx, feed) },
+            onDismiss = { feed.keyboard = false },
+        ) else LaunchedEffect(Unit) { feed.keyboard = false }
+    }
+    feed.region?.let { r -> EyeAskDialog(v, feed, r) }
+    if (feed.filesOpen) FilesSheet(v, feed)
+}
+
+internal val CloudHub.View.title: String
+    @Composable get() = if (resource == MyComputer.NAME) stringResource(R.string.my_computer) else resource.ifBlank { stringResource(R.string.window_title) }
+
+/** What the window is doing, in one short line. */
+@Composable
+internal fun modeLabel(v: CloudHub.View): String = when {
+    v.userHasControl -> stringResource(if (LiveWindows.inputMode == CloudInput.Mode.TRACKPAD) R.string.cw_you_drive_pad else R.string.window_you_drive)
+    v.controller.isNotBlank() -> stringResource(R.string.window_saqr_drives)
+    else -> stringResource(R.string.window_watching)
 }
 
 /** The card in «كمبيوتر صقر»: one per open machine. */
 @Composable
 fun CloudWindowCards() {
     val views by AgentRuntime.cloudHub.views.collectAsState()
-    val open = views.values.filter { it.status != CloudHub.Status.CLOSED }.sortedBy { it.resource != com.ctodrs.saqrcode.service.MyComputer.NAME }
+    val open = views.values.filter { it.status != CloudHub.Status.CLOSED }.sortedBy { it.resource != MyComputer.NAME }
     // v0.2.11: your own computer can be opened from here, without asking an agent first
-    if (open.none { it.resource == com.ctodrs.saqrcode.service.MyComputer.NAME }) MyComputerStart()
+    if (open.none { it.resource == MyComputer.NAME }) MyComputerStart()
     open.forEach { v -> CloudWindowCard(v) }
 }
 
 @Composable
 private fun CloudWindowCard(v: CloudHub.View) {
-    val c = Saqr.colors
+    val ctx = LocalContext.current
     val feed = rememberWindowFeed(v.resource)
-    SaqrCard {
-        Column(Modifier.padding(Sp.md), verticalArrangement = Arrangement.spacedBy(Sp.sm)) {
-            WindowHeader(v, feed, compact = false)
+    val popped = AppNav.windowFloat == v.resource
+    var fill by remember(v.resource) { mutableStateOf(false) }
+    val screenH = LocalConfiguration.current.screenHeightDp.dp
+    // v0.2.13: the picture takes the card's full width; the card keeps only a hairline of padding
+    SaqrCard(padding = PaddingValues(6.dp)) {
+        Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(Sp.sm)) {
+            WindowHeader(v, feed, Modifier.padding(start = Sp.sm, end = Sp.xs, top = Sp.xs))
+            UsageBanner(feed)
             NeedsYouBanner(v)
-            DesktopView(v, feed, Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(14.dp)))
-            ActivityLine(v)
-            EyeAnswer(feed)
-            ExtrasBar(v, feed)
-            if (v.userHasControl) KeyBar(feed)
-            Filmstrip(feed)
-            MachinePanel(v, feed)
+            if (popped) PoppedPlaceholder()
+            else BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val h = if (fill) maxOf(maxWidth * 0.75f, screenH * 0.62f) else maxWidth * 0.75f
+                DesktopView(v, feed, Modifier.fillMaxWidth().height(h).clip(RoundedCornerShape(12.dp)), fill = fill, onFill = { fill = it })
+            }
+            Column(Modifier.padding(horizontal = Sp.xs, vertical = Sp.xs), verticalArrangement = Arrangement.spacedBy(Sp.sm)) {
+                ActivityLine(v)
+                EyeAnswer(feed)
+                ExtrasBar(v, feed)
+                if (v.userHasControl && !popped) CloudKeyboard(feed.mods, { feed.mods = it }, { k -> sendKey(feed, k) }, { t -> sendText(feed, t) }, { pasteFromPhone(ctx, feed) })
+                Filmstrip(feed)
+                MachinePanel(v, feed)
+            }
         }
+    }
+    WindowDialogs(v, feed, WindowHost.CARD)
+}
+
+/** While the machine shows in the popup window, the card keeps a slim note with «أعدها للبطاقة». */
+@Composable
+private fun PoppedPlaceholder() {
+    val c = Saqr.colors
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 72.dp).clip(RoundedCornerShape(12.dp)).background(c.surface2)
+            .border(1.dp, c.border, RoundedCornerShape(12.dp)).padding(horizontal = Sp.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SIcon(Lucide.PictureInPicture2, size = 20.dp, tint = c.accentText)
+        Spacer(Modifier.width(Sp.sm))
+        Text(stringResource(R.string.cw_popout), style = Saqr.type.bodySmall, color = c.text2, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        SaqrButton(stringResource(R.string.cw_dock), { AppNav.closePopup(dismiss = true) }, variant = ButtonVariant.Secondary, icon = Lucide.Minimize2)
     }
 }
 
+/**
+ * v0.2.13 header: row 1 = status dot, the full title and a one-line mode label, the link chip, pop out and ⋮;
+ * row 2 = take / give back (wide), touch ↔ trackpad and full screen. Every target is at least 48dp; nothing overlaps.
+ */
 @Composable
-private fun WindowHeader(v: CloudHub.View, feed: WindowFeed, compact: Boolean, onClose: (() -> Unit)? = null) {
+internal fun WindowHeader(v: CloudHub.View, feed: WindowFeed, modifier: Modifier = Modifier, onClose: (() -> Unit)? = null, inFull: Boolean = false) {
     val c = Saqr.colors
     val haptics = rememberSaqrHaptics()
-    val scope = rememberCoroutineScope()
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Sp.xs)) {
-        Box(Modifier.size(8.dp).clip(CircleShape).background(if (v.running) c.accent else c.success))
-        Column(Modifier.weight(1f)) {
-            Text(if (v.resource == com.ctodrs.saqrcode.service.MyComputer.NAME) stringResource(R.string.my_computer) else v.resource.ifBlank { stringResource(R.string.window_title) }, style = Saqr.type.label.copy(fontWeight = FontWeight.SemiBold), color = c.text1, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                when {
-                    v.userHasControl -> stringResource(R.string.window_you_drive)
-                    v.controller.isNotBlank() -> stringResource(R.string.window_saqr_drives)
-                    else -> stringResource(R.string.window_watching)
-                },
-                style = Saqr.type.caption, color = if (v.userHasControl) c.accentText else c.text2,
+    val popped = AppNav.windowFloat == v.resource
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Sp.xs)) {
+            StatusDot(v, feed)
+            Column(Modifier.weight(1f)) {
+                Text(v.title, style = Saqr.type.label.copy(fontWeight = FontWeight.SemiBold), color = c.text1, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(modeLabel(v), style = Saqr.type.caption, color = if (v.userHasControl) c.accentText else c.text2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            CloudLinkChip(feed.chipQuality, feed.chipMs, proxyMs = feed.proxyMs)
+            if (!inFull) SaqrIconButton(
+                if (popped) Lucide.Minimize2 else Lucide.PictureInPicture2, stringResource(if (popped) R.string.cw_dock else R.string.cw_popout),
+                { if (popped) AppNav.closePopup(dismiss = true) else AppNav.popOut(v.resource) }, variant = IconButtonVariant.Header, active = popped,
             )
+            WindowMenu(v, feed)
+            if (onClose != null) SaqrIconButton(Lucide.X, stringResource(R.string.window_close), onClose, variant = IconButtonVariant.Header)
         }
-        // take / hand back control
-        Box(
-            Modifier.clip(RoundedCornerShape(50)).background(if (v.userHasControl) c.surface2 else c.accent)
-                .clickable {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Sp.xs)) {
+            SaqrButton(
+                stringResource(if (v.userHasControl) R.string.window_hand_back else R.string.window_take),
+                {
                     haptics.perform(HapticKind.CONFIRM)
                     if (v.userHasControl) AgentRuntime.cloudHub.userHandBack(v.resource) else AgentRuntime.cloudHub.userTake(v.resource)
                     feed.poke()
-                }
-                .padding(horizontal = Sp.sm, vertical = 6.dp),
-        ) {
-            Text(
-                stringResource(if (v.userHasControl) R.string.window_hand_back else R.string.window_take),
-                style = Saqr.type.caption.copy(fontWeight = FontWeight.SemiBold), color = if (v.userHasControl) c.text1 else c.onAccent,
+                },
+                Modifier.weight(1f),
+                icon = if (v.userHasControl) Lucide.Bot else Lucide.Hand,
+                variant = if (v.userHasControl) ButtonVariant.Secondary else ButtonVariant.Primary,
             )
-        }
-        if (!compact) {
-            HeaderIcon(Lucide.Minus, R.string.window_float) { AppNav.windowFloat = v.resource }
-            HeaderIcon(Lucide.ExternalLink, R.string.window_full) { AppNav.windowFull = v.resource }
-            if (v.resource == com.ctodrs.saqrcode.service.MyComputer.NAME) HeaderIcon(Lucide.Square, R.string.my_computer_off) {
-                scope.launch { withContext(Dispatchers.IO) { com.ctodrs.saqrcode.service.MyComputer.shutDown() } }
-            }
-        }
-        if (onClose != null) HeaderIcon(Lucide.X, R.string.window_close, onClose)
-        if (feed.missing && v.userHasControl) {
-            HeaderIcon(Lucide.Play, R.string.window_start) { act(scope, feed, "start") }
+            InputModeButton()
+            if (!inFull) SaqrIconButton(Lucide.Maximize2, stringResource(R.string.cw_full), { AppNav.windowFull = v.resource }, variant = IconButtonVariant.Header)
         }
     }
 }
 
 @Composable
-private fun HeaderIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, label: Int, onClick: () -> Unit) {
-    val c = Saqr.colors
-    Box(
-        Modifier.minimumInteractiveComponentSize().size(32.dp).clip(CircleShape).background(c.surface2).border(1.dp, c.border, CircleShape).clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) { SIcon(icon, size = 15.dp, tint = c.text1, contentDescription = stringResource(label)) }
+internal fun InputModeButton() {
+    val pad = LiveWindows.inputMode == CloudInput.Mode.TRACKPAD
+    SaqrIconButton(
+        if (pad) Lucide.MousePointer2 else Lucide.Hand,
+        stringResource(if (pad) R.string.cw_mode_pad else R.string.cw_mode_touch),
+        { LiveWindows.chooseInput(if (pad) CloudInput.Mode.TOUCH else CloudInput.Mode.TRACKPAD) },
+        variant = IconButtonVariant.Header, active = pad,
+    )
 }
 
-/** The picture itself with touch-as-mouse, zoom and Saqr's click ripples. */
+/** Green = idle, accent pulse = a command runs, amber pulse = Saqr needs you, grey = paused. */
 @Composable
-private fun DesktopView(v: CloudHub.View, feed: WindowFeed, modifier: Modifier, interactive: Boolean = true) {
+internal fun StatusDot(v: CloudHub.View, feed: WindowFeed, size: androidx.compose.ui.unit.Dp = 10.dp) {
     val c = Saqr.colors
-    val haptics = rememberSaqrHaptics()
+    val need = v.needsYou.isNotBlank() && !v.userHasControl
+    val color = when { need -> c.warning; feed.paused -> c.text3; v.running -> c.accent; else -> c.success }
+    val t = rememberInfiniteTransition(label = "cwDot")
+    val a by t.animateFloat(0.35f, 1f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "cwDotA")
+    Box(Modifier.size(size).clip(CircleShape).background(color.copy(alpha = if (need || v.running) a else 1f)))
+}
+
+/** ⋮: the less-used choices — refresh rate, pause when idle, start or turn off the machine, and how input works. */
+@Composable
+internal fun WindowMenu(v: CloudHub.View, feed: WindowFeed) {
+    val c = Saqr.colors
     val scope = rememberCoroutineScope()
-    var zoom by remember { mutableFloatStateOf(1f) }
-    var pan by remember { mutableStateOf(Offset.Zero) }
-    val rewind = RewindBus.pick[feed.resource]
-    val ripple = remember { Animatable(1f) }
-    var hint by remember { mutableStateOf(false) }
-    var dragA by remember { mutableStateOf(Offset.Zero) }
-    var dragB by remember { mutableStateOf(Offset.Zero) }
-    val step = with(LocalDensity.current) { 56.dp.toPx() }
-    LaunchedEffect(v.mark?.at) { if (v.mark != null) { ripple.snapTo(0f); ripple.animateTo(1f, tween(900)) } }
-    LaunchedEffect(hint) { if (hint) { delay(1800); hint = false } }
-    val shown: ImageBitmap? = rewind?.let { r -> remember(r) { BitmapFactory.decodeByteArray(r.bytes, 0, r.bytes.size)?.asImageBitmap() } } ?: feed.bitmap
-    BoxWithConstraints(modifier.background(Color.Black)) {
-        val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat()
-        fun send(action: String, at: Offset, args: JSONObject.() -> Unit = {}) {
-            if (!v.userHasControl) { hint = true; return }
-            val p = CloudWindow.toScreen(at.x, at.y, w, h, zoom, pan.x, pan.y) ?: return
-            haptics.perform(HapticKind.TICK)
-            act(scope, feed, action, JSONObject().put("x", p.first).put("y", p.second).apply(args))
-        }
-        Box(
-            Modifier.fillMaxSize()
-                .then(if (!interactive || !feed.askMode) Modifier else Modifier
-                    .pointerInput(w, h) {
-                        detectDragGestures(
-                            onDragStart = { dragA = it; dragB = it },
-                            onDrag = { ch, d -> ch.consume(); dragB += d },
-                            onDragEnd = {
-                                val a = CloudWindow.toScreen(dragA.x, dragA.y, w, h, zoom, pan.x, pan.y)
-                                val b = CloudWindow.toScreen(dragB.x, dragB.y, w, h, zoom, pan.x, pan.y)
-                                if (a != null && b != null && !CloudExtras.tooSmall(a.first, a.second, b.first, b.second)) {
-                                    haptics.perform(HapticKind.CONFIRM)
-                                    feed.region = intArrayOf(a.first, a.second, b.first, b.second)
-                                }
-                                dragA = Offset.Zero; dragB = Offset.Zero
-                            },
-                        )
-                    })
-                .then(if (!interactive || feed.askMode) Modifier else Modifier
-                    .pointerInput(v.userHasControl, w, h) {
-                        detectTapGestures(
-                            onTap = { send("click", it) },
-                            onDoubleTap = { send("click", it) { put("double", true) } },
-                            onLongPress = { send("click", it) { put("button", "right") } },
-                        )
-                    }
-                    .pointerInput(v.userHasControl) {
-                        var acc = 0f
-                        detectTransformGestures { _, p, z, _ ->
-                            val nz = (zoom * z).coerceIn(1f, 4f)
-                            if (nz > 1.01f || zoom > 1.01f) {
-                                zoom = nz
-                                pan = if (zoom <= 1.01f) Offset.Zero else Offset(
-                                    (pan.x + p.x).coerceIn(-w * (zoom - 1) / 2, w * (zoom - 1) / 2),
-                                    (pan.y + p.y).coerceIn(-h * (zoom - 1) / 2, h * (zoom - 1) / 2),
-                                )
-                            } else if (v.userHasControl) {
-                                acc += p.y
-                                val keys = CloudWindow.scrollKeys(acc, step)
-                                if (keys.isNotEmpty()) {
-                                    acc = 0f
-                                    keys.forEach { k -> act(scope, feed, "key", JSONObject().put("key", k)) }
-                                }
-                            }
-                        }
-                    }),
-        ) {
-            if (shown != null) {
-                Image(
-                    shown, stringResource(R.string.window_title), contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = zoom; scaleY = zoom; translationX = pan.x; translationY = pan.y },
-                )
-            } else {
-                Column(Modifier.align(Alignment.Center).padding(Sp.lg), horizontalAlignment = Alignment.CenterHorizontally) {
-                    SIcon(Lucide.Cpu, size = 28.dp, tint = c.accentText)
-                    Spacer(Modifier.height(Sp.xs))
-                    Text(
-                        stringResource(if (feed.missing) R.string.window_no_desktop else R.string.window_loading),
-                        style = Saqr.type.caption, color = Color.White.copy(alpha = 0.8f),
-                    )
+    var open by remember { mutableStateOf(false) }
+    Box {
+        SaqrIconButton(Lucide.EllipsisVertical, stringResource(R.string.cw_more), { open = true }, variant = IconButtonVariant.Header)
+        DropdownMenu(open, { open = false }, Modifier.background(c.surface2)) {
+            MenuHeader(R.string.cw_preset_title)
+            CloudVitals.Preset.entries.forEach { p ->
+                MenuChoice(stringResource(presetLabel(p)), LiveWindows.preset == p) { LiveWindows.choosePreset(p) }
+            }
+            Text(stringResource(R.string.cw_preset_note), style = Saqr.type.micro, color = c.text3, modifier = Modifier.padding(horizontal = Sp.lg).width(240.dp))
+            MenuHeader(R.string.cw_idle_choice)
+            Row(Modifier.padding(horizontal = Sp.md), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                CloudVitals.IDLE_CHOICES.forEach { m ->
+                    val on = LiveWindows.idleMin == m
+                    Box(
+                        Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(50)).background(if (on) c.accentSoft else c.surface1)
+                            .border(1.dp, if (on) c.accent else c.border, RoundedCornerShape(50))
+                            .clickable { LiveWindows.chooseIdle(m) }.padding(horizontal = 10.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { Text(if (m == 0) stringResource(R.string.cw_idle_off) else "$m", style = Saqr.type.caption, color = if (on) c.accentText else c.text1) }
                 }
             }
-            // Saqr's (or your) last click: an expanding ring in the theme colour
-            v.mark?.let { m ->
-                if (ripple.value < 1f && rewind == null) {
-                    val (x, y) = CloudWindow.toView(m.x, m.y, w, h, zoom, pan.x, pan.y)
-                    Canvas(Modifier.fillMaxSize()) {
-                        val r = 10.dp.toPx() + 34.dp.toPx() * ripple.value
-                        drawCircle(c.accent.copy(alpha = 0.9f * (1f - ripple.value)), r, Offset(x, y), style = Stroke(3.dp.toPx()))
-                        drawCircle(c.accent.copy(alpha = 0.35f * (1f - ripple.value)), 7.dp.toPx(), Offset(x, y))
-                    }
+            Spacer(Modifier.height(Sp.xs))
+            // v0.2.14: picture quality and desktop size, real on a machine with the helper
+            val caps = feed.caps
+            MenuHeader(R.string.cw_quality_title)
+            if (caps?.realFrames == true) {
+                CloudScreen.Quality.entries.forEach { q ->
+                    MenuChoice(stringResource(qualityLabel(q)), LiveWindows.quality == q) { LiveWindows.chooseQuality(q) }
                 }
-            }
+                if (feed.frameNote.isNotBlank()) Text(feed.frameNote, style = Saqr.type.micro, color = c.text3, modifier = Modifier.padding(horizontal = Sp.lg).width(240.dp))
+            } else Text(stringResource(R.string.cw_quality_none), style = Saqr.type.micro, color = c.text3, modifier = Modifier.padding(horizontal = Sp.lg).width(240.dp))
+            MenuHeader(R.string.cw_res_title)
+            if (caps?.resolution == true) {
+                CloudScreen.Res.entries.forEach { r ->
+                    MenuChoice(stringResource(resLabel(r)), LiveWindows.res == r) { LiveWindows.chooseRes(r); feed.poke() }
+                }
+                Text(stringResource(R.string.cw_res_note, "${feed.screenW}×${feed.screenH}", "${caps?.maxW}×${caps?.maxH}"), style = Saqr.type.micro, color = c.text3,
+                    modifier = Modifier.padding(horizontal = Sp.lg).width(240.dp))
+            } else Text(stringResource(R.string.cw_quality_none), style = Saqr.type.micro, color = c.text3, modifier = Modifier.padding(horizontal = Sp.lg).width(240.dp))
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.files_title), color = c.text1) },
+                leadingIcon = { SIcon(Lucide.HardDrive, size = 16.dp, tint = c.text1) },
+                onClick = { open = false; feed.filesOpen = true },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.replay_title), color = c.text1) },
+                leadingIcon = { SIcon(Lucide.History, size = 16.dp, tint = c.text1) },
+                onClick = { open = false; ReplayBus.open = true },
+            )
+            if (v.userHasControl && (feed.missing || feed.bitmap == null)) DropdownMenuItem(
+                text = { Text(stringResource(R.string.window_start), color = c.text1) },
+                leadingIcon = { SIcon(Lucide.Play, size = 16.dp, tint = c.text1) },
+                onClick = { open = false; startDesktop(v, feed) },
+            )
+            if (v.resource == MyComputer.NAME || !v.running) DropdownMenuItem(
+                text = { Text(stringResource(if (v.resource == MyComputer.NAME) R.string.my_computer_off else R.string.cw_turn_off), color = c.danger) },
+                leadingIcon = { SIcon(Lucide.Square, size = 16.dp, tint = c.danger) },
+                onClick = { open = false; turnOff(scope, v.resource) },
+            )
+            if (v.resource == MyComputer.NAME && !v.running) DropdownMenuItem(
+                text = { Text(stringResource(R.string.park_title), color = c.text1) },
+                leadingIcon = { SIcon(Lucide.Save, size = 16.dp, tint = c.text1) },
+                onClick = { open = false; parkNow(scope, feed) },
+            )
+            Text(
+                stringResource(if (LiveWindows.inputMode == CloudInput.Mode.TRACKPAD) R.string.cw_mode_hint_pad else R.string.cw_mode_hint_touch),
+                style = Saqr.type.micro, color = c.text3, modifier = Modifier.padding(horizontal = Sp.lg, vertical = Sp.sm).width(240.dp),
+            )
         }
-        if (feed.askMode && dragA != dragB) {
-            Canvas(Modifier.fillMaxSize()) {
-                val tl = Offset(minOf(dragA.x, dragB.x), minOf(dragA.y, dragB.y))
-                val sz = androidx.compose.ui.geometry.Size(kotlin.math.abs(dragB.x - dragA.x), kotlin.math.abs(dragB.y - dragA.y))
-                drawRoundRect(c.accent.copy(alpha = 0.18f), tl, sz, androidx.compose.ui.geometry.CornerRadius(12.dp.toPx()))
-                drawRoundRect(c.accent, tl, sz, androidx.compose.ui.geometry.CornerRadius(12.dp.toPx()), style = Stroke(2.dp.toPx()))
-            }
+    }
+}
+
+@Composable
+private fun MenuHeader(label: Int) = Text(
+    stringResource(label), style = Saqr.type.caption.copy(fontWeight = FontWeight.SemiBold), color = Saqr.colors.text3,
+    modifier = Modifier.padding(horizontal = Sp.lg, vertical = Sp.xs),
+)
+
+@Composable
+private fun MenuChoice(text: String, on: Boolean, onClick: () -> Unit) = DropdownMenuItem(
+    text = { Text(text, color = if (on) Saqr.colors.accentText else Saqr.colors.text1) },
+    trailingIcon = { if (on) SIcon(Lucide.Check, size = 16.dp, tint = Saqr.colors.accentText) },
+    onClick = onClick,
+)
+
+internal fun qualityLabel(q: CloudScreen.Quality): Int = when (q) {
+    CloudScreen.Quality.AUTO -> R.string.cw_quality_auto; CloudScreen.Quality.SHARP -> R.string.cw_quality_sharp
+    CloudScreen.Quality.BALANCED -> R.string.cw_quality_balanced; CloudScreen.Quality.SAVER -> R.string.cw_quality_saver
+    CloudScreen.Quality.ORIGINAL -> R.string.cw_quality_png
+}
+
+internal fun resLabel(r: CloudScreen.Res): Int = when (r) {
+    CloudScreen.Res.AUTO -> R.string.cw_res_auto; CloudScreen.Res.NATIVE -> R.string.cw_res_native
+    CloudScreen.Res.LANDSCAPE -> R.string.cw_res_landscape; CloudScreen.Res.PORTRAIT -> R.string.cw_res_portrait
+}
+
+/** v0.2.14: «أطفئ واحفظ الملفات» — files to the phone, then the machine turns off (MyComputer.park). */
+internal fun parkNow(scope: CoroutineScope, feed: WindowFeed) {
+    val t = TransferUi(SaqrApp.instance.getString(R.string.park_file), up = false)
+    feed.transfer = t
+    scope.launch {
+        val r = withContext(Dispatchers.IO) { runCatching { MyComputer.park { p -> t.progress = p } }.getOrDefault("failed") }
+        t.ok = r == "ok"
+        t.result = if (r == "ok") "ok" else if (r.startsWith("too_big")) "too_big" else "other"
+        if (r == "ok") {
+            if (AppNav.windowFloat == MyComputer.NAME) AppNav.closePopup(dismiss = true)
+            if (AppNav.windowFull == MyComputer.NAME) AppNav.windowFull = null
         }
-        if (feed.askMode && interactive) {
-            Box(Modifier.align(Alignment.TopCenter).padding(8.dp).clip(RoundedCornerShape(50)).background(c.accent).padding(horizontal = 12.dp, vertical = 5.dp)) {
-                Text(stringResource(R.string.eye_hint), style = Saqr.type.caption, color = c.onAccent)
-            }
-        }
-        // chips over the picture: rewind state, zoom reset, "take control" hint
-        Row(Modifier.align(Alignment.TopStart).padding(6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (rewind != null) OverlayChip(stringResource(R.string.window_live), Lucide.Play, accent = true) { RewindBus.pick[feed.resource] = null }
-            if (zoom > 1.01f) OverlayChip("${(zoom * 100).toInt()}%", Lucide.X) { zoom = 1f; pan = Offset.Zero }
-        }
-        if (hint) {
-            Box(Modifier.align(Alignment.BottomCenter).padding(8.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.7f)).padding(horizontal = 12.dp, vertical = 6.dp)) {
-                Text(stringResource(R.string.window_take_hint), style = Saqr.type.caption, color = Color.White)
-            }
-        }
+    }
+}
+
+internal fun presetLabel(p: CloudVitals.Preset): Int = when (p) {
+    CloudVitals.Preset.AUTO -> R.string.cw_preset_auto; CloudVitals.Preset.SMOOTH -> R.string.cw_preset_smooth
+    CloudVitals.Preset.BALANCED -> R.string.cw_preset_balanced; CloudVitals.Preset.SAVER -> R.string.cw_preset_saver
+}
+
+/** Turns the machine off (the user's own computer, or a project machine with nothing running). */
+internal fun turnOff(scope: CoroutineScope, resource: String) {
+    if (AppNav.windowFloat == resource) AppNav.closePopup(dismiss = true)
+    if (AppNav.windowFull == resource) AppNav.windowFull = null
+    scope.launch { withContext(Dispatchers.IO) { AgentRuntime.cloudHub.close(resource, "user") } }
+}
+
+/** v0.2.13: amber at 80 % of today's cloud minutes, red when they are used up. */
+@Composable
+internal fun UsageBanner(feed: WindowFeed) {
+    if (feed.usedSec < 0) return
+    val u = feed.usage()
+    if (u.level == CloudVitals.Level.OK) return
+    val c = Saqr.colors
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.warningBg).border(1.dp, c.warningBorder, RoundedCornerShape(12.dp))
+            .padding(horizontal = Sp.sm, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SIcon(Lucide.Timer, size = 16.dp, tint = if (u.level == CloudVitals.Level.OUT) c.danger else c.warning)
+        Spacer(Modifier.width(8.dp))
+        Text(
+            if (u.level == CloudVitals.Level.OUT) stringResource(R.string.cw_usage_out) else stringResource(R.string.cw_usage_warn, (u.fraction * 100).toInt(), u.leftMin),
+            style = Saqr.type.caption, color = c.text1, modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+/** One line under the picture: the command you started (Saqr's own steps are captioned on the picture). */
+@Composable
+private fun ActivityLine(v: CloudHub.View) {
+    val c = Saqr.colors
+    if (!v.running || v.command.isBlank() || !v.userHasControl) return
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        SIcon(Lucide.Sparkles, size = 13.dp, tint = c.accentText)
+        Spacer(Modifier.width(6.dp))
+        Text(v.command, style = Saqr.type.caption, color = c.text2, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 /** Filmstrip → picture: which old frame each machine's window shows (null = live). */
 internal object RewindBus { val pick = androidx.compose.runtime.mutableStateMapOf<String, CloudWindow.Frame?>() }
-
-@Composable
-private fun OverlayChip(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, accent: Boolean = false, onClick: () -> Unit) {
-    val c = Saqr.colors
-    Row(
-        Modifier.clip(RoundedCornerShape(50)).background(if (accent) c.accent else Color.Black.copy(alpha = 0.6f)).clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        SIcon(icon, size = 12.dp, tint = if (accent) c.onAccent else Color.White)
-        Spacer(Modifier.width(4.dp))
-        Text(text, style = Saqr.type.caption, color = if (accent) c.onAccent else Color.White)
-    }
-}
-
-/** One line under the picture: what is happening now. */
-@Composable
-private fun ActivityLine(v: CloudHub.View) {
-    val c = Saqr.colors
-    val line = when {
-        v.mark != null && System.currentTimeMillis() - v.mark.at < 8_000 && v.mark.by != CloudHub.USER && v.mark.label.isNotBlank() -> v.mark.label
-        v.running && v.command.isNotBlank() -> v.command
-        else -> ""
-    }
-    if (line.isNotBlank()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SIcon(Lucide.Sparkles, size = 13.dp, tint = c.accentText)
-            Spacer(Modifier.width(6.dp))
-            Text(line, style = Saqr.type.caption, color = c.text2, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}
-
-/** The smart key bar + a text line + paste from the phone. */
-@Composable
-private fun KeyBar(feed: WindowFeed) {
-    val c = Saqr.colors
-    val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val haptics = rememberSaqrHaptics()
-    var text by remember { mutableStateOf("") }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(CloudWindow.KEYS, key = { it.second }) { (label, key) ->
-                Box(
-                    Modifier.clip(RoundedCornerShape(10.dp)).background(c.surface2).border(1.dp, c.border, RoundedCornerShape(10.dp))
-                        .clickable { haptics.perform(HapticKind.TICK); act(scope, feed, "key", JSONObject().put("key", key)) }
-                        .padding(horizontal = 10.dp, vertical = 7.dp),
-                ) { Text(label, style = Saqr.type.caption.copy(fontWeight = FontWeight.SemiBold), color = c.text1) }
-            }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            fun sendText() {
-                val t = text.trim(); if (t.isEmpty()) return
-                act(scope, feed, "type", JSONObject().put("text", t.take(500))); text = ""
-            }
-            Box(
-                Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(c.surface1).border(1.dp, c.border, RoundedCornerShape(12.dp))
-                    .padding(horizontal = 10.dp, vertical = 9.dp),
-            ) {
-                if (text.isEmpty()) Text(stringResource(R.string.window_type_hint), style = Saqr.type.bodySmall, color = c.text3)
-                BasicTextField(
-                    text, { text = it }, singleLine = true, textStyle = Saqr.type.bodySmall.copy(color = c.text1),
-                    cursorBrush = SolidColor(c.accent),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                    keyboardActions = KeyboardActions(onSend = { sendText() }),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            HeaderIcon(Lucide.ClipboardPaste, R.string.window_paste) {
-                val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                val clip = cm?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(ctx)?.toString().orEmpty()
-                if (clip.isNotBlank()) act(scope, feed, "type", JSONObject().put("text", clip.take(500)))
-            }
-            HeaderIcon(Lucide.CornerDownLeft, R.string.window_send) { sendText() }
-        }
-    }
-}
 
 /** Rewind: the last frames with the time and what was happening; tap one to look back, «مباشر» to return. */
 @Composable
@@ -527,36 +758,7 @@ private fun Filmstrip(feed: WindowFeed) {
     }
 }
 
-/** Floating mini window over every tab (MainShell); drag it anywhere, tap to go full screen. */
-@Composable
-fun FloatingCloudWindow(resource: String) {
-    val c = Saqr.colors
-    val v = AgentRuntime.cloudHub.views.collectAsState().value[resource]
-    if (v == null || v.status == CloudHub.Status.CLOSED) { LaunchedEffect(Unit) { AppNav.windowFloat = null }; return }
-    val feed = rememberWindowFeed(resource)
-    var off by remember { mutableStateOf(Offset.Zero) }
-    Box(Modifier.fillMaxSize().systemBarsPadding().padding(Sp.md)) {
-        Column(
-            Modifier.align(Alignment.TopEnd)
-                .offset { IntOffset(off.x.toInt(), off.y.toInt()) }
-                .width(200.dp)
-                .clip(RoundedCornerShape(16.dp)).background(c.surface1).border(1.dp, c.accent.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
-                .pointerInput(Unit) { detectDragGestures { ch, d -> ch.consume(); off += d } },
-        ) {
-            Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f).clickable { AppNav.windowFull = resource; AppNav.windowFloat = null }) {
-                DesktopView(v, feed, Modifier.fillMaxSize(), interactive = false)
-            }
-            Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(7.dp).clip(CircleShape).background(if (v.running) c.accent else c.success))
-                Spacer(Modifier.width(6.dp))
-                Text(v.command.ifBlank { resource }, style = Saqr.type.caption, color = c.text2, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                SIcon(Lucide.X, size = 14.dp, tint = c.text2, modifier = Modifier.clickable { AppNav.windowFloat = null }, contentDescription = stringResource(R.string.window_close))
-            }
-        }
-    }
-}
-
-/** Full screen in landscape; Back or ✕ returns. */
+/** Immersive full screen (landscape); Back, ✕ or «اخرج من ملء الشاشة» returns to where it came from. */
 @Composable
 fun FullCloudWindow(resource: String) {
     val c = Saqr.colors
@@ -571,32 +773,43 @@ fun FullCloudWindow(resource: String) {
     }
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         if (v == null || v.status == CloudHub.Status.CLOSED) { LaunchedEffect(Unit) { close() }; return@Dialog }
+        // immersive: the system bars hide and come back with a swipe
+        val view = LocalView.current
+        DisposableEffect(view) {
+            val window = (view.parent as? DialogWindowProvider)?.window
+            val ctl = window?.let { WindowCompat.getInsetsController(it, view) }
+            ctl?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            ctl?.hide(WindowInsetsCompat.Type.systemBars())
+            onDispose { ctl?.show(WindowInsetsCompat.Type.systemBars()) }
+        }
         val feed = rememberWindowFeed(resource)
-        Row(Modifier.fillMaxSize().background(Color.Black).systemBarsPadding().padding(6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxSize().background(Color.Black).padding(6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DesktopView(v, feed, Modifier.weight(1f).fillMaxSize().clip(RoundedCornerShape(10.dp)))
             Column(
-                Modifier.width(260.dp).fillMaxSize().clip(RoundedCornerShape(14.dp)).background(c.bg).padding(Sp.sm)
-                    .verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                Modifier.width(280.dp).fillMaxSize().clip(RoundedCornerShape(14.dp)).background(c.bg).padding(Sp.sm)
+                    .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(Sp.sm),
             ) {
-                WindowHeader(v, feed, compact = true, onClose = close)
+                WindowHeader(v, feed, onClose = close, inFull = true)
+                UsageBanner(feed)
                 NeedsYouBanner(v)
                 ActivityLine(v)
                 EyeAnswer(feed)
                 ExtrasBar(v, feed)
-                if (v.userHasControl) KeyBar(feed)
+                if (v.userHasControl) CloudKeyboard(feed.mods, { feed.mods = it }, { k -> sendKey(feed, k) }, { t -> sendText(feed, t) }, { pasteFromPhone(ctx, feed) })
                 Filmstrip(feed)
+                SaqrButton(stringResource(R.string.cw_exit_full), close, Modifier.fillMaxWidth(), icon = Lucide.Minimize2, variant = ButtonVariant.Secondary)
             }
         }
+        WindowDialogs(v, feed, WindowHost.FULL)
     }
 }
-
 
 // ====================================================================== v0.2.10 extras
 
 /** Saqr reached something only you should do (sign-in, code, captcha, a decision). */
 @Composable
-private fun NeedsYouBanner(v: CloudHub.View) {
+internal fun NeedsYouBanner(v: CloudHub.View) {
     if (v.needsYou.isBlank() || v.userHasControl) return
     val c = Saqr.colors
     val text = stringResource(when (v.needsYou) {
@@ -615,7 +828,7 @@ private fun NeedsYouBanner(v: CloudHub.View) {
 
 /** The tools row: eye, voice, dock, clipboard, share, save. */
 @Composable
-private fun ExtrasBar(v: CloudHub.View, feed: WindowFeed) {
+internal fun ExtrasBar(v: CloudHub.View, feed: WindowFeed) {
     val c = Saqr.colors
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -623,34 +836,14 @@ private fun ExtrasBar(v: CloudHub.View, feed: WindowFeed) {
     var note by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(note) { if (note != null) { delay(2500); note = null } }
     val needWheel = stringResource(R.string.window_take_hint)
-    val voiceLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
-    ) { res ->
-        val said = res.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() ?: return@rememberLauncherForActivityResult
-        when (val cmd = CloudExtras.voice(said)) {
-            is CloudExtras.Voice.Key -> if (v.userHasControl) act(scope, feed, "key", JSONObject().put("key", cmd.key)) else note = needWheel
-            is CloudExtras.Voice.Type -> if (v.userHasControl) act(scope, feed, "type", JSONObject().put("text", cmd.text.take(500))) else note = needWheel
-            is CloudExtras.Voice.Ask -> {
-                AppNav.queuePrompt(v.resource, CloudExtras.voicePrompt(cmd.text))
-                AppNav.windowFull = null
-                AppNav.windowFloat = v.resource
-                AppNav.go("project:" + v.resource)
-            }
-            null -> {}
-        }
-    }
+    val voice = rememberCloudVoice(v, feed) { note = it }
     val sent = stringResource(R.string.extras_done)
     val noClip = stringResource(R.string.clip_empty)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             item { ToolChip(Lucide.ScanEye, R.string.eye_title, active = feed.askMode) { feed.askMode = !feed.askMode; feed.region = null } }
             item {
-                ToolChip(Lucide.Mic, R.string.voice_title) {
-                    val i = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                        .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                        .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, AgentRuntime.lang())
-                    runCatching { voiceLauncher.launch(i) }.onFailure { note = ctx.getString(R.string.voice_missing) }
-                }
+                ToolChip(Lucide.Mic, R.string.voice_title) { voice() }
             }
             item { ToolChip(Lucide.Layers, R.string.dock_title, active = dock) { dock = !dock } }
             item {
@@ -679,6 +872,8 @@ private fun ExtrasBar(v: CloudHub.View, feed: WindowFeed) {
                     }
                 }
             }
+            item { ToolChip(Lucide.HardDrive, R.string.files_title, active = feed.filesOpen) { feed.filesOpen = true } }
+            item { ToolChip(Lucide.History, R.string.replay_title) { ReplayBus.open = true } }
             item { ToolChip(Lucide.Share2, R.string.snap_share) { WindowShots.share(ctx, feed, all = false) } }
             item { ToolChip(Lucide.Image, R.string.snap_clip) { WindowShots.share(ctx, feed, all = true) } }
             item { ToolChip(Lucide.ArrowDownToLine, R.string.snap_save) { note = ctx.getString(if (WindowShots.save(ctx, feed)) R.string.snap_saved else R.string.snap_failed) } }
@@ -698,18 +893,18 @@ private fun ExtrasBar(v: CloudHub.View, feed: WindowFeed) {
             }
         }
         note?.let { Text(it, style = Saqr.type.caption, color = c.accentText) }
+        // v0.2.14: a file transfer keeps its line here while it runs (and shows how it ended)
+        feed.transfer?.let { TransferLine(it) }
     }
-    // «عين الصقر»: a circled area waits for its question
-    feed.region?.let { r -> EyeAskDialog(v, feed, r) }
 }
 
 @Composable
 private fun ToolChip(icon: androidx.compose.ui.graphics.vector.ImageVector, label: Int, active: Boolean = false, onClick: () -> Unit) {
     val c = Saqr.colors
     Row(
-        Modifier.clip(RoundedCornerShape(50)).background(if (active) c.accentSoft else c.surface2)
+        Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(50)).background(if (active) c.accentSoft else c.surface2)
             .border(1.dp, if (active) c.accent.copy(alpha = 0.6f) else c.border, RoundedCornerShape(50))
-            .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 7.dp),
+            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SIcon(icon, size = 14.dp, tint = if (active) c.accentText else c.text1)
@@ -719,7 +914,7 @@ private fun ToolChip(icon: androidx.compose.ui.graphics.vector.ImageVector, labe
 }
 
 @Composable
-private fun EyeAskDialog(v: CloudHub.View, feed: WindowFeed, r: IntArray) {
+internal fun EyeAskDialog(v: CloudHub.View, feed: WindowFeed, r: IntArray) {
     val c = Saqr.colors
     val scope = rememberCoroutineScope()
     val def = stringResource(R.string.eye_default)
@@ -755,7 +950,7 @@ private fun EyeAskDialog(v: CloudHub.View, feed: WindowFeed, r: IntArray) {
 
 /** The eye's answer under the picture. */
 @Composable
-private fun EyeAnswer(feed: WindowFeed) {
+internal fun EyeAnswer(feed: WindowFeed) {
     val c = Saqr.colors
     if (!feed.asking && feed.answer == null) return
     Row(
@@ -775,9 +970,7 @@ private fun MachinePanel(v: CloudHub.View, feed: WindowFeed) {
     val c = Saqr.colors
     val app = com.ctodrs.saqrcode.SaqrApp.instance
     val daily = app.settings.cloudDailyMinutes
-    val used = remember(feed.frameAt / 30_000) {
-        runCatching { com.ctodrs.saqrcode.services.cloud.CloudLedger(java.io.File(app.filesDir, "usage/cloud_usage.json")).usedSecondsToday() }.getOrDefault(0L)
-    }
+    val used = feed.usedSec.coerceAtLeast(0)
     val frac = CloudExtras.quota(used, daily)
     val (hh, mm) = CloudExtras.uptime(v.openedAt, System.currentTimeMillis() + 0 * feed.frameAt)
     val left = CloudExtras.watchMinutesLeft(used, daily, if (v.running) CloudWindow.Pace.RUNNING_MS else CloudWindow.Pace.WATCH_MS)
@@ -903,7 +1096,46 @@ private fun MyComputerStart() {
                 }
             }
             Text(stringResource(R.string.my_computer_note), style = Saqr.type.caption, color = c.text3)
+            // v0.2.14: files kept from «أطفئ واحفظ الملفات» go back on the next start; past sessions can be replayed
+            if (remember { com.ctodrs.saqrcode.service.MyComputer.parked().exists() }) Text(stringResource(R.string.park_restore_note), style = Saqr.type.caption, color = c.accentText)
+            Text(
+                stringResource(R.string.replay_title), style = Saqr.type.caption.copy(fontWeight = FontWeight.SemiBold), color = c.accentText,
+                modifier = Modifier.clip(RoundedCornerShape(50)).clickable { ReplayBus.open = true }.padding(horizontal = 4.dp, vertical = 10.dp),
+            )
             err?.let { Text(it, style = Saqr.type.caption, color = c.danger) }
         }
+    }
+}
+
+
+/**
+ * Voice over the screen (v0.2.10), shared by the tools row and the popup's menu: a key or text goes to the machine
+ * while you drive; anything else becomes an instruction for the project's Saqr.
+ */
+@Composable
+internal fun rememberCloudVoice(v: CloudHub.View, feed: WindowFeed, onNote: (String) -> Unit): () -> Unit {
+    val ctx = LocalContext.current
+    val needWheel = stringResource(R.string.window_take_hint)
+    val launcher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+    ) { res ->
+        val said = res.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() ?: return@rememberLauncherForActivityResult
+        when (val cmd = CloudExtras.voice(said)) {
+            is CloudExtras.Voice.Key -> if (v.userHasControl) sendKey(feed, cmd.key) else onNote(needWheel)
+            is CloudExtras.Voice.Type -> if (v.userHasControl) sendText(feed, cmd.text) else onNote(needWheel)
+            is CloudExtras.Voice.Ask -> {
+                AppNav.queuePrompt(v.resource, CloudExtras.voicePrompt(cmd.text))
+                AppNav.windowFull = null
+                AppNav.popOut(v.resource)
+                AppNav.go("project:" + v.resource)
+            }
+            null -> {}
+        }
+    }
+    return {
+        val i = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, AgentRuntime.lang())
+        runCatching { launcher.launch(i) }.onFailure { onNote(ctx.getString(R.string.voice_missing)) }
     }
 }

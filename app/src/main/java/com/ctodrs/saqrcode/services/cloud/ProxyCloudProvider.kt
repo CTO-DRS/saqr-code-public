@@ -25,8 +25,11 @@ class ProxyCloudProvider(private val baseUrl: String, private val token: String)
         return ProxySandbox(id)
     }
 
-    private inner class ProxySandbox(val id: String) : CloudSandbox, DesktopCapable {
+    private inner class ProxySandbox(val id: String) : CloudSandbox, DesktopCapable, MachineLink {
         private var closed = false
+        /** v0.2.14: the desktop's current size (the helper can change it); agent clicks and looks use it. */
+        @Volatile var screen: Pair<Int, Int> = CloudDesktop.W to CloudDesktop.H
+        private var routes: Set<String>? = null
 
         override suspend fun upload(files: List<CloudFile>) {
             val zip = ByteArrayOutputStream()
@@ -54,11 +57,39 @@ class ProxyCloudProvider(private val baseUrl: String, private val token: String)
         }
 
         override suspend fun desktop(action: String, args: org.json.JSONObject): String {
-            val (path, body) = CloudDesktop.build(action, args) ?: return "Error: bad arguments for $action (screen is ${CloudDesktop.W}x${CloudDesktop.H}; actions: ${CloudDesktop.ACTIONS.joinToString()})."
+            val (sw, sh) = screen
+            val (path, body) = CloudDesktop.build(action, args, sw, sh) ?: return "Error: bad arguments for $action (screen is ${sw}x$sh; actions: ${CloudDesktop.ACTIONS.joinToString()})."
             val r = if (path.endsWith("start") ) call("POST", "/s/$id/$path", null, null, 90_000)
                 else call("POST", "/s/$id/$path", body?.toByteArray(), "application/json", 90_000)
-            return CloudDesktop.describe(action, r)
+            return CloudDesktop.describe(action, r, sw, sh)
         }
+
+        override suspend fun screenSize(w: Int, h: Int) { if (w > 0 && h > 0) screen = w to h }
+
+        override suspend fun putZip(zip: ByteArray): Boolean =
+            call("PUT", "/s/$id/zip", zip, "application/zip", 180_000).optBoolean("ok")
+
+        override suspend fun pingMs(): Long? = withContext(Dispatchers.IO) {
+            val t0 = System.nanoTime()
+            val c = URL(baseUrl.trimEnd('/') + "/").openConnection() as HttpURLConnection
+            try {
+                c.connectTimeout = 10_000; c.readTimeout = 10_000
+                // any answer (the root answers 401 without a token) proves the link
+                val code = c.responseCode
+                runCatching { (if (code in 200..299) c.inputStream else c.errorStream)?.close() }
+                if (code <= 0) null else (System.nanoTime() - t0) / 1_000_000
+            } catch (e: Exception) { null } finally { c.disconnect() }
+        }
+
+        override suspend fun proxyRoutes(): Set<String> = routes ?: run {
+            val r = runCatching { call("GET", "/s/$id/caps", null, null, 15_000) }.getOrNull()
+            val arr = r?.optJSONArray("routes")
+            val set = if (arr == null) emptySet() else (0 until arr.length()).map { arr.optString(it) }.filter { it.isNotBlank() }.toSet()
+            routes = set
+            set
+        }
+
+        override suspend fun proxyPost(route: String): JSONObject = call("POST", "/s/$id/$route", null, null, 120_000)
 
         override suspend fun frame(): ByteArray? =
             CloudDesktop.parseFrame(call("GET", "/s/$id/cu/screenshot", null, null, 30_000))

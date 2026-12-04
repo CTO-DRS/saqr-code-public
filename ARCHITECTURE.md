@@ -75,6 +75,30 @@ com.ctodrs.saqrcode
 
 قاعدة: حالة جديدة تُضاف في `AgentSession` (`internal`)، وسلوك جديد في ملف المسؤولية المناسب — لا تُعِد تضخيم الصنف.
 
+## كمبيوتر صقر: النافذة الحية · Cloud computer window (`features/home` + `core/agent/cloud`)
+
+| الملف | المسؤولية |
+|---|---|
+| `core/agent/cloud/CloudHub` · `CloudControl` | الآلة المشتركة وقفل القيادة (مستخدم أو وكيل)، `View` الحية (الأمر، النقرة `Mark`، `needsYou`) |
+| `core/agent/cloud/CloudWindow` | منطق نقي: لمسة → بكسل سطح المكتب وعكسه، إيقاع الصور، شريط الزمن، التمرير بالأسهم |
+| `core/agent/cloud/CloudExtras` | منطق نقي: عين الصقر، الصوت، «صقر يحتاجك»، المرسى، الحافظة، أرقام اللوحة |
+| `core/agent/cloud/CloudPopup` (0.2.13) | منطق نقي: هندسة النافذة المنبثقة (التقييد، السحب، تغيير الحجم 4:3، الالتصاق بالحواف والزوايا)، حفظ المكان، الفقاعة، قاعدة الفتح التلقائي |
+| `core/agent/cloud/CloudInput` (0.2.13) | منطق نقي: لمس/لوحة لمس، مؤشر نسبي، إيماءات الإصبعين، حدود السحب، المفاتيح المثبّتة، الاختصارات، لوحة مفاتيح وفأرة موصولتان |
+| `core/agent/cloud/CloudVitals` (0.2.13) | منطق نقي: جودة الاتصال، إعدادات سرعة التحديث، حارس الدقائق (80%)، حارس الخمول، تسمية خطوة صقر وأثر نقراته |
+| `core/agent/cloud/CloudScreen` (0.2.14) | منطق نقي: إعدادات جودة الصورة (JPEG/WebP، الجودة، المقاس، حد البايتات) ومقاسات سطح المكتب (الآلة، الجوال بالعرض/بالطول، تلقائي) داخل أقصى مقاس للآلة |
+| `core/agent/cloud/CloudPointer` (0.2.14) | منطق نقي: عمليات المؤشر الحقيقي (تحريك، ضغط/إفلات، عجلة) وترميزها، دمج التحريكات، حالة السحب، تحويل العجلة والإصبعين إلى دورات |
+| `core/agent/cloud/CloudTransfer` (0.2.14) | منطق نقي: تقسيم الملفات، التقدم والسرعة والوقت المتبقي، أسماء ومسارات آمنة داخل مجلد المنزل |
+| `core/agent/cloud/CloudReplay` (0.2.14) | تخزين إعادة الجلسة في الجوال (صور + تسميات لكل جلسة) بحد حجم وحد صور ومسح |
+| `services/cloud/MachineAgent` (0.2.14) | مساعد الآلة (بايثون: Pillow + XTest + xrandr) يُثبَّت عبر مسار التنفيذ؛ الصور والمؤشر والمقاس والملفات والإيقاف والقدرات |
+| `services/cloud/CloudFiles` (0.2.14) | نقل الملفات بين الجوال والآلة: رفع بقطع عبر مسار الضغط الموجود، تنزيل بشرائح متوازية، تحقق SHA-256 |
+| `features/home/ui/screens/CloudFilesUi` · `CloudReplayUi` (0.2.14) | ورقة «ملفات الآلة» (تصفح، رفع، تنزيل، تقدم) وورقة «إعادة الجلسة» (قائمة الجلسات، شريط زمني، حد التخزين) |
+| `features/home/ui/screens/CloudWindowUi` | `WindowFeed`/`LiveWindows` (صورة واحدة لكل آلة، الإيقاع، الخمول، الاستهلاك)، البطاقة، الترويسة وقائمة ⋮، ملء الشاشة الغامر، الإضافات |
+| `features/home/ui/screens/CloudDesktopView` (0.2.13) | الصورة الحية وكل الإيماءات ولوحة المفاتيح/الفأرة الموصولة والطبقات (الأثر، التسمية، المؤشر، الخمول، الحالة الفارغة) |
+| `features/home/ui/screens/CloudPopupUi` (0.2.13) | النافذة المنبثقة وشريطها والفقاعة والفتح التلقائي وعرض صورة داخل صورة |
+| `features/home/ui/components/CloudKeyboard` · `CloudVitalsChips` (0.2.13) | لوحة المفاتيح (مثبّتة + اختصارات + سطر كتابة) وورقتها السفلية؛ شريحة الاتصال وشريحة الدقائق المتبقية |
+
+السطح الذي يستضيف الحوارات وورقة المفاتيح واحد فقط (`hostOf`: ملء الشاشة ← المنبثقة ← البطاقة). حالة النافذة في `AppNav` (`windowFloat`، `windowMode`، `windowFull`، `windowDismissed`، `pip`)، ومفاتيح الإعدادات الجديدة في `CloudDevicePrefs` (`cloud_window_*`). `MainActivity` يدخل وضع صورة داخل صورة عند المغادرة إذا كانت النافذة ظاهرة.
+
 ## طبقة الواجهة: كل شيء في مكانه
 
 - **الشاشة رقيقة:** `ui/screens/<Name>Screen.kt` يربط الحالة ويجمع الأقسام؛ ما يكبر يُنقل إلى `ui/sections/`. مثال: `IdeScreen` = إطار + درج + أجزاء، وأقسامه `IdeAgentPane` و`IdeVoice` و`IdeOverlays` فوق حامل الحالة `IdeUiState`.
@@ -134,6 +158,7 @@ com.ctodrs.saqrcode
 - `designsystem/` = theme tokens (Color, Type, Dimens), icons and base components. Buttons are one family in `designsystem/components/buttons`: `SaqrButton` (`ButtonVariant` Primary · Secondary · Text · Sheet · SheetPrimary) and `SaqrIconButton` (`IconButtonVariant` Glass · Ghost · Bar · Header · Tool), each with `ButtonSize` Small | Medium, sized by `ButtonDimens` and coloured from `Saqr.colors` / `ButtonPalette`; features never define their own button wrappers. `shared/` = app-specific shared UI and pure utilities.
 - `features/<f>/{ui/screens, ui/sections, ui/components, ui/bars, ui/dialogs, ui/sheets, ui/settings, presentation, domain, data}`; one thin screen per file, big parts in `ui/sections`. Anything used by 2+ features lives in `designsystem/components`; `shared/` keeps only `SettingsKeys` and `toast`. Each feature owns its settings (`settings:<key>`, opened from its own bar); global Settings = appearance, language, privacy, about + shortcuts.
 - **Settings live with their feature:** each feature owns `ui/settings/{screens,sections}` reached by route `settings:<key>` (`shared/settings/SettingsKeys`): chat → `ai`, `ai/models|agent|tools|voice|cloud`; `editor`, `build`, `git`, `billing`; the global Settings screen keeps only app-wide items (`appearance`, `about`) plus shortcuts. The IDE top bar's settings button opens the current pane's settings. Preference keys are unchanged.
+- **Cloud computer window:** pure logic in `core/agent/cloud` (`CloudWindow`, `CloudExtras`, since 0.2.13 `CloudPopup` geometry/auto-open, `CloudInput` touch/trackpad/keys, `CloudVitals` link/presets/guards/caption, and since 0.2.14 `CloudScreen` quality/resolution, `CloudPointer` real pointer, `CloudTransfer` transfer maths, `CloudReplay` replay storage); the machine side is `services/cloud/MachineAgent` (a helper installed on each machine through the exec route) and `CloudFiles`, reached through `CloudWorkspace.onMachine` and `CloudHub` (`frameAs`, `caps`, `userPointer`, `userResolution`, `ping`, `pause`, `files`); UI in `features/home/ui/screens` (`CloudWindowUi` feed+card+full screen, `CloudDesktopView` picture+gestures+overlays, `CloudPopupUi` popup+bubble+auto-open+PiP, `CloudFilesUi` files sheet, `CloudReplayUi` replay sheet) and `features/home/ui/components` (`CloudKeyboard`, `CloudVitalsChips`).
 - `navigation/` owns routing (`Routes`, `SaqrNavHost`); route strings are persisted and must not change.
 - Dependency rule: features may use core/services/data/designsystem/shared; never the reverse. Only the app shell (MainActivity, navigation/, service/) composes features (e.g. service/AgentService uses features/ide/presentation/Workspace). DI is manual via `SaqrApp`.
 - **Add a feature:** create `features/<name>/`, screen in `ui/screens`, state in `presentation`, pure logic in `domain`, a route in `navigation/Routes.kt` + a branch in `SaqrNavHost`, bilingual strings, and a JVM test.

@@ -32,6 +32,7 @@ class CloudWorkspace(
     suspend fun sync(): String = guarded { sb -> syncInto(sb) }
 
     suspend fun run(command: String, timeoutSec: Int?, onLine: (String) -> Unit = {}): String = guarded { sb ->
+        thawIfFrozen()
         val note = syncInto(sb)
         val t = minOf(limits.commandTimeout(timeoutSec).toLong(), ledger.remainingSeconds(limits)).toInt().coerceAtLeast(1)
         val full = ProjectSecrets.envPrefix(env()) + command
@@ -40,7 +41,104 @@ class CloudWorkspace(
     }
 
     suspend fun desktop(action: String, args: org.json.JSONObject): String = guarded { sb ->
+        thawIfFrozen()
         (sb as? DesktopCapable)?.let { redact(it.desktop(action, args)) } ?: "Error: this cloud machine has no desktop."
+    }
+
+    // ---------------------------------------------------------------- v0.2.14: the machine helper
+
+    private var agent: MachineAgent? = null
+    /** The helper's capabilities on this machine (null until [machineCaps] ran, or when the helper cannot run). */
+    @Volatile var caps: MachineAgent.Caps? = null
+        private set
+    /** True while the desktop's processes are stopped by [pause]. */
+    @Volatile var frozen: Boolean = false
+        private set
+
+    /**
+     * Runs [block] with the machine's helper. Never opens a machine (null when none is open or today's minutes
+     * are used up); every call counts against the daily limit like any cloud call. Failures are null, not crashes.
+     */
+    suspend fun <T> onMachine(block: suspend (MachineAgent, CloudSandbox) -> T?): T? {
+        val sb = sandbox ?: return null
+        if (ledger.remainingSeconds(limits) <= 0) return null
+        val a = agent ?: MachineAgent(sb).also { agent = it }
+        val start = clock()
+        return try { block(a, sb).also { lastUsedAt = clock() } } catch (e: CloudException) { null } catch (e: java.io.IOException) { null }
+        catch (e: org.json.JSONException) { null }
+        finally { ledger.add(((clock() - start) + 999) / 1000) }
+    }
+
+    /** Reads (and keeps) what the machine can do; the proxy's own routes are asked once too. */
+    suspend fun machineCaps(): MachineAgent.Caps? = onMachine { a, sb ->
+        val routes = (sb as? MachineLink)?.let { runCatching { it.proxyRoutes() }.getOrDefault(emptySet()) } ?: emptySet()
+        a.caps(routes)?.also { c ->
+            caps = c; frozen = c.frozen
+            if (c.w > 0) (sb as? DesktopCapable)?.screenSize(c.w, c.h)
+        }
+    }
+
+    /** v0.2.14: a frame at a quality and size; falls back to the proxy's PNG when the helper cannot grab. */
+    suspend fun frameAs(format: String, quality: Int, scale: Float, budget: Int): MachineAgent.Frame? {
+        val c = caps ?: machineCaps()
+        thawIfFrozen() // a frozen screen cannot be grabbed (the proxy's screenshot would hang)
+        if (c?.realFrames == true) {
+            onMachine { a, _ -> a.frame(format, quality, scale, budget) }?.let { return it }
+        }
+        val png = frame() ?: return null
+        val (w, h) = c?.takeIf { it.w > 0 }?.let { it.w to it.h } ?: (CloudDesktop.W to CloudDesktop.H)
+        return MachineAgent.Frame(png, w, h, "png", 100, w, h)
+    }
+
+    /** Pointer ops in the helper's wire form ("m 10 20;d 1;u 1;w 0 3"); false when the machine has no XTest. */
+    suspend fun pointer(spec: String): Boolean {
+        val c = caps ?: machineCaps()
+        if (c?.realPointer != true) return false
+        thawIfFrozen()
+        return onMachine { a, _ -> a.pointer(spec) } == true
+    }
+
+    /** Sets the desktop size (fitted inside the machine's maximum); returns the size it reports afterwards. */
+    suspend fun resolution(w: Int, h: Int): Pair<Int, Int>? {
+        val c = caps ?: machineCaps()
+        if (c?.resolution != true) return null
+        thawIfFrozen()
+        return onMachine { a, sb -> a.resolution(w, h)?.also { (rw, rh) -> (sb as? DesktopCapable)?.screenSize(rw, rh); caps = caps?.copy(w = rw, h = rh) } }
+    }
+
+    /**
+     * Pauses the machine or wakes it. With a proxy that lists native `stop` and `start` routes (Daytona's sandbox
+     * stop/start: the provider stops counting the machine's time) the whole machine stops and its desktop is started
+     * again on wake. Today's proxy has neither, so the desktop's processes are stopped instead (SIGSTOP: exact state
+     * kept, no CPU) and continued on wake.
+     */
+    suspend fun pause(on: Boolean): Boolean {
+        if (frozen == on) return true
+        val c = caps
+        val ok = if (c?.pauseKind == MachineAgent.Pause.PROVIDER) providerPause(on) else onMachine { a, _ -> a.freeze(on) } == true
+        if (ok) frozen = on
+        return ok
+    }
+
+    private suspend fun providerPause(on: Boolean): Boolean {
+        val sb = sandbox ?: return false
+        val link = sb as? MachineLink ?: return false
+        val r = runCatching { link.proxyPost(if (on) "stop" else "start") }.getOrNull() ?: return false
+        if (r.has("error")) return false
+        if (!on) runCatching { (sb as? DesktopCapable)?.desktop("start", org.json.JSONObject()) }
+        lastUsedAt = clock()
+        return true
+    }
+
+    private suspend fun thawIfFrozen() { if (frozen) pause(false) }
+
+    /** Phone → proxy round trip, and phone → machine round trip through the helper (ms each, null = no answer). */
+    suspend fun ping(): Pair<Long?, Long?> {
+        val sb = sandbox ?: return null to null
+        val proxy = (sb as? MachineLink)?.let { runCatching { it.pingMs() }.getOrNull() }
+        val t0 = clock()
+        val ok = onMachine { a, _ -> a.ping() } == true
+        return proxy to (if (ok) clock() - t0 else null)
     }
 
     /**
@@ -66,6 +164,7 @@ class CloudWorkspace(
         val sb = sandbox ?: return
         sandbox = null
         uploadedHash = null
+        agent = null; caps = null; frozen = false
         runCatching { sb.close() }
     }
 

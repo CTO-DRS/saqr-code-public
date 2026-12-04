@@ -3,6 +3,7 @@ package com.ctodrs.saqrcode.navigation
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -128,6 +129,8 @@ fun SaqrNavHost(
         play.connect()
         onDispose { play.close() }
     }
+    // v0.2.13: the cloud computer's popup window and full screen float over every screen (not only the home shell)
+    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
     AnimatedContent(screen, transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(160)) }, label = "nav") { s ->
         when {
             s == Routes.ONBOARDING -> Capped { OnboardingScreen(onDone = { openSettings ->
@@ -164,6 +167,14 @@ fun SaqrNavHost(
                 onFeatureSettings = { openSettingsPage(it) },
             )
         }
+    }
+    if (screen != Routes.ONBOARDING && !AppNav.pip) {
+        AppNav.windowFloat?.let { com.ctodrs.saqrcode.features.home.ui.screens.CloudPopupWindow(it) }
+        AppNav.windowFull?.let { com.ctodrs.saqrcode.features.home.ui.screens.FullCloudWindow(it) }
+        // v0.2.14: session replay, one sheet for the whole app (opened from the window's ⋮, tools row or start card)
+        com.ctodrs.saqrcode.features.home.ui.screens.ReplaySheet()
+    }
+    com.ctodrs.saqrcode.features.home.ui.screens.CloudAutoOpen { screen == Routes.HOME && AppNav.tab == AppNav.TAB_COMPUTER }
     }
 }
 
