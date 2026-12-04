@@ -1555,4 +1555,9 @@
     <string name="replay_pause">Pause</string>
     <string name="replay_count">Picture %1$d of %2$d</string>
     <string name="replay_privacy">Pictures can show what was on the screen (pages, code). They never leave the phone.</string>
+    <string name="cw_live_title">Live video</string>
+    <string name="cw_live_on">Live (real-time picture and touch)</string>
+    <string name="cw_live_off">Picture frames (saves data)</string>
+    <string name="cw_live_connecting">Connecting live video…</string>
+    <string name="cw_live_badge">Live</string>
 </resources>

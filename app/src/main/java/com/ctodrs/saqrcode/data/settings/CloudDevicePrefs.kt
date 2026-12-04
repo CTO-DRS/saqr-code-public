@@ -41,6 +41,11 @@ interface CloudDevicePrefs : SettingsGroup, ProviderPrefs {
         get() = prefs.getInt("cloud_window_idle_min", 5).coerceIn(0, 60)
         set(v) { prefs.edit().putInt("cloud_window_idle_min", v.coerceIn(0, 60)).apply() }
 
+    /** v0.2.15: show the machine as live video (noVNC) when the proxy offers it; false = picture frames. */
+    var cloudWindowLive: Boolean
+        get() = prefs.getBoolean("cloud_window_live", true)
+        set(v) { prefs.edit().putBoolean("cloud_window_live", v).apply() }
+
     /** Input mode id (CloudInput.Mode): touch · trackpad. */
     var cloudWindowInput: String
         get() = prefs.getString("cloud_window_input", "touch") ?: "touch"

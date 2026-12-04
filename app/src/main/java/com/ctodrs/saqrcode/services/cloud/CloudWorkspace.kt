@@ -132,6 +132,15 @@ class CloudWorkspace(
 
     private suspend fun thawIfFrozen() { if (frozen) pause(false) }
 
+    /** v0.2.15: a live noVNC link (null when the proxy has no "live" route or the machine is not open). */
+    suspend fun liveUrl(control: Boolean): String? {
+        val c = caps ?: return null
+        if (!CloudLive.supported(c.proxyRoutes)) return null
+        val link = sandbox as? MachineLink ?: return null
+        thawIfFrozen()
+        return runCatching { link.liveUrl(control) }.getOrNull().also { if (it != null) lastUsedAt = clock() }
+    }
+
     /** Phone → proxy round trip, and phone → machine round trip through the helper (ms each, null = no answer). */
     suspend fun ping(): Pair<Long?, Long?> {
         val sb = sandbox ?: return null to null

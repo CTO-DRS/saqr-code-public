@@ -186,6 +186,9 @@ class CloudHub(
     suspend fun frameAs(resource: String, spec: CloudScreen.Spec): com.ctodrs.saqrcode.services.cloud.MachineAgent.Frame? =
         workspace(resource)?.frameAs(spec.format, spec.quality, spec.scale, spec.budget)
 
+    /** v0.2.15: a live video link for [resource] (control = the user may drive it). */
+    suspend fun liveUrl(resource: String, control: Boolean): String? = workspace(resource)?.liveUrl(control)
+
     /** What the machine can do (read again until its desktop runs; null = helper unavailable, the window keeps the old ways). */
     suspend fun caps(resource: String): com.ctodrs.saqrcode.services.cloud.MachineAgent.Caps? =
         workspace(resource)?.let { ws -> ws.caps?.takeIf { it.w > 0 } ?: ws.machineCaps() }

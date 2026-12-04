@@ -91,6 +91,9 @@ class ProxyCloudProvider(private val baseUrl: String, private val token: String)
 
         override suspend fun proxyPost(route: String): JSONObject = call("POST", "/s/$id/$route", null, null, 120_000)
 
+        override suspend fun liveUrl(control: Boolean): String? =
+            CloudLive.parseUrl(call("GET", "/s/$id/live" + if (control) "?control=1" else "", null, null, 20_000))
+
         override suspend fun frame(): ByteArray? =
             CloudDesktop.parseFrame(call("GET", "/s/$id/cu/screenshot", null, null, 30_000))
 

@@ -116,6 +116,12 @@ internal fun DesktopView(
     var zoom by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
     val rewind = RewindBus.pick[feed.resource]
+    // v0.2.15: live video (noVNC) replaces the picture and its gestures while the proxy offers it
+    val liveUrl = feed.liveUrl
+    if (interactive && liveUrl != null && feed.liveWanted(rewinding = rewind != null)) {
+        LiveVideo(feed, liveUrl, modifier)
+        return
+    }
     val ripple = remember { Animatable(1f) }
     val trailClock = remember { Animatable(0f) }
     var hint by remember { mutableStateOf(false) }

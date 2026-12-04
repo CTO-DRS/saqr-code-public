@@ -188,6 +188,15 @@ class WindowFeed(val resource: String) {
     var frozen by mutableStateOf(false)
     internal var freezeFailedAt = 0L
     internal var resWanted: CloudScreen.Size? = null
+    // v0.2.15 · live video (noVNC): the link, when it came, for which control mode, and how many live views show it
+    var liveUrl by mutableStateOf<String?>(null)
+    internal var liveAt = 0L
+    internal var liveControl = false
+    internal var liveFailedAt = 0L
+    var liveViews by mutableIntStateOf(0)
+    /** True when this window should be live video now (the views read it; the loop keeps the link fresh). */
+    fun liveWanted(rewinding: Boolean = false): Boolean = com.ctodrs.saqrcode.services.cloud.CloudLive.wanted(
+        LiveWindows.live, caps?.proxyRoutes ?: emptySet(), (caps?.w ?: 0) > 0, paused, rewinding)
     internal val moves = CloudPointer.Coalescer()
     internal val wheel = CloudPointer.Wheel()
     internal val drag = CloudPointer.Drag()
@@ -220,6 +229,8 @@ object LiveWindows {
     var res by mutableStateOf(CloudScreen.Res.NATIVE)
         private set
     var replayCapMb by mutableIntStateOf(40)
+    /** v0.2.15: live video when the proxy offers it (default on). */
+    var live by mutableStateOf(true)
         private set
     private fun loadPrefs() {
         if (loaded) return
@@ -231,7 +242,9 @@ object LiveWindows {
         quality = CloudScreen.Quality.of(s.cloudWindowQuality)
         res = CloudScreen.Res.of(s.cloudWindowRes)
         replayCapMb = s.cloudReplayCapMb
+        live = s.cloudWindowLive
     }
+    fun chooseLive(on: Boolean) { live = on; SaqrApp.instance.settings.cloudWindowLive = on; feeds.values.forEach { it.liveUrl = null } }
     fun chooseQuality(q: CloudScreen.Quality) { quality = q; SaqrApp.instance.settings.cloudWindowQuality = q.id }
     fun chooseRes(r: CloudScreen.Res) { res = r; SaqrApp.instance.settings.cloudWindowRes = r.id; feeds.values.forEach { it.resWanted = null } }
     /** A new cap applies from the next picture kept (the store trims to it then). */
@@ -313,7 +326,17 @@ object LiveWindows {
                     runCatching { com.ctodrs.saqrcode.services.cloud.CloudLedger(java.io.File(app.filesDir, "usage/cloud_usage.json")).usedSecondsToday() }.getOrDefault(0L)
                 }
             }
-            if (visible && open && !f.paused) {
+            // v0.2.15: live video replaces frames while a live view shows it; keep its link fresh
+            val liveNow = open && visible && f.liveWanted()
+            if (!liveNow && !open) f.liveUrl = null
+            if (liveNow) {
+                val ctl = v?.userHasControl == true
+                if (com.ctodrs.saqrcode.services.cloud.CloudLive.needsLink(f.liveUrl, f.liveAt, now, ctl, f.liveControl) && now - f.liveFailedAt > 30_000) {
+                    val u = withContext(Dispatchers.IO) { runCatching { hub.liveUrl(f.resource, ctl) }.getOrNull() }
+                    if (u != null) { f.liveUrl = u; f.liveAt = now; f.liveControl = ctl } else f.liveFailedAt = now
+                }
+            }
+            if (visible && open && !f.paused && !(liveNow && f.liveUrl != null && f.liveViews > 0)) {
                 val t0 = SystemClock.elapsedRealtime()
                 val spec = CloudScreen.spec(quality, f.quality, f.viewPx, f.caps?.webp == true, f.screenW)
                 val got = withContext(Dispatchers.IO) { runCatching { hub.frameAs(f.resource, spec) }.getOrNull() }
@@ -343,7 +366,7 @@ object LiveWindows {
                 } else { f.missing = true; unchanged++ }
             }
             val base = CloudWindow.Pace.next(visible, v?.running == true, System.currentTimeMillis() - f.lastAction, unchanged) ?: 5_000L
-            val wait = if (f.paused) 5_000L else CloudVitals.pace(base, preset, f.quality, f.linkMs)
+            val wait = if (f.paused) 5_000L else if (liveNow && f.liveViews > 0) 5_000L else CloudVitals.pace(base, preset, f.quality, f.linkMs)
             // wake early when the user acts, so the picture follows the finger
             withTimeoutOrNull(wait) { snapshotFlow { f.lastAction }.drop(1).first() }
                 ?.let { delay(CloudWindow.Pace.AFTER_ACTION_MS) }
@@ -589,6 +612,14 @@ internal fun WindowMenu(v: CloudHub.View, feed: WindowFeed) {
             Spacer(Modifier.height(Sp.xs))
             // v0.2.14: picture quality and desktop size, real on a machine with the helper
             val caps = feed.caps
+            // v0.2.15: live video (real-time picture and touch) or picture frames
+            if (com.ctodrs.saqrcode.services.cloud.CloudLive.supported(caps?.proxyRoutes ?: emptySet())) {
+                MenuHeader(R.string.cw_live_title)
+                MenuChoice(stringResource(R.string.cw_live_on), LiveWindows.live) { LiveWindows.chooseLive(true) }
+                MenuChoice(stringResource(R.string.cw_live_off), !LiveWindows.live) { LiveWindows.chooseLive(false) }
+                Spacer(Modifier.height(Sp.xs))
+            }
+            if (!feed.liveWanted()) {
             MenuHeader(R.string.cw_quality_title)
             if (caps?.realFrames == true) {
                 CloudScreen.Quality.entries.forEach { q ->
@@ -596,6 +627,7 @@ internal fun WindowMenu(v: CloudHub.View, feed: WindowFeed) {
                 }
                 if (feed.frameNote.isNotBlank()) Text(feed.frameNote, style = Saqr.type.micro, color = c.text3, modifier = Modifier.padding(horizontal = Sp.lg).width(240.dp))
             } else Text(stringResource(R.string.cw_quality_none), style = Saqr.type.micro, color = c.text3, modifier = Modifier.padding(horizontal = Sp.lg).width(240.dp))
+            } // live video has no frame quality to choose
             MenuHeader(R.string.cw_res_title)
             if (caps?.resolution == true) {
                 CloudScreen.Res.entries.forEach { r ->

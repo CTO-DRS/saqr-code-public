@@ -25,6 +25,8 @@ interface MachineLink {
     suspend fun proxyRoutes(): Set<String>
     /** POST a native per-machine route (only called for routes [proxyRoutes] listed). */
     suspend fun proxyPost(route: String): JSONObject
+    /** v0.2.15: a short-lived noVNC link for live video and direct input (only when [proxyRoutes] lists "live"). */
+    suspend fun liveUrl(control: Boolean): String? = null
 }
 
 object CloudDesktop {
