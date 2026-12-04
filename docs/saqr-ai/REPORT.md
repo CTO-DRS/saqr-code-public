@@ -259,3 +259,8 @@
 
 
 **Public + release (2026-12-04):** public main `70a5c65` mirrors private `c8db20c` (0.2.13 + 0.2.14); release `v0.2.14-debug` id 468605174 with the APK from private run 47230699377 (18,737,569 B). Not phone-tested.
+
+
+## Proxy: real pause (2026-12-04)
+
+The `saqr-cloud` Worker source was pulled from Cloudflare into `cloud/saqr-cloud-worker/` (it was in no repo). Added `GET /s/:id/caps`, `POST /s/:id/stop|start` (Daytona sandbox stop/start). `/open` now creates machines with `autoDeleteInterval: 15` instead of 0, because 0 deleted a machine the moment it stopped. Deployed and verified live: write file → stop → start → file kept → desktop restarted. The app (0.2.14) detects the routes by itself, so pause now stops the provider clock with no app change. Limits: a paused machine is kept 15 minutes, then deleted; the 45-minute TTL still applies. Not phone-tested.
