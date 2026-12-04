@@ -264,3 +264,12 @@
 ## Proxy: real pause (2026-12-04)
 
 The `saqr-cloud` Worker source was pulled from Cloudflare into `cloud/saqr-cloud-worker/` (it was in no repo). Added `GET /s/:id/caps`, `POST /s/:id/stop|start` (Daytona sandbox stop/start). `/open` now creates machines with `autoDeleteInterval: 15` instead of 0, because 0 deleted a machine the moment it stopped. Deployed and verified live: write file → stop → start → file kept → desktop restarted. The app (0.2.14) detects the routes by itself, so pause now stops the provider clock with no app change. Limits: a paused machine is kept 15 minutes, then deleted; the 45-minute TTL still applies. Not phone-tested.
+
+
+## 0.2.15 · Live video and a new cloud desktop (2026-12-04)
+- Files: services/cloud/CloudLive.kt (new), features/home/ui/screens/CloudLiveView.kt (new), CloudDesktop.kt (MachineLink.liveUrl), ProxyCloudProvider.kt, CloudWorkspace.kt, CloudHub.kt, CloudWindowUi.kt (link refresh in the loop, menu "Live video"), CloudDesktopView.kt, CloudDevicePrefs.kt (new key cloud_window_live, default on), strings en/ar, V0215Test.
+- Feature: when the proxy lists the "live" route the window shows the machine as real-time noVNC video in a WebView; touch, mouse and keyboard go straight to the machine. Frames pause while live shows and stay the fallback (paused, rewind, popup, or live off).
+- Server (Worker, cloud/saqr-cloud-worker): GET /s/:id/live; after cu/start runs saqr-desk.sh (dark Arc theme, Papirus icons, Plank dock, Noto Arabic fonts, us/ar keyboard, Saqr wallpaper, working Chromium with a start page). Owner/paired installs created without the egress list. TEST_TOKEN secret deleted.
+- Tests: CI run 47257171615 green (unit tests incl. V0215Test, debug APK). Server checked by screenshots on fresh machines. Not phone-tested.
+- Limit: Daytona Tier 1/2 org firewall allows developer and AI sites only; full web needs Tier 3.
+- Release: v0.2.15-debug (public a4c2139).

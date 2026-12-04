@@ -37,6 +37,8 @@ class LlmException(message: String) : Exception(message)
 interface StreamListener {
     fun onText(delta: String)
     fun onToolStart(name: String) {}
+    /** A multi-model provider (CrowLLM) moved from one model to the next after a failure. */
+    fun onModelSwitch(from: String, to: String) {}
 }
 
 /** v0.1.42: the one call the agent loop makes to a model. Lets tests drive the loop with a scripted fake. */
