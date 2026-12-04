@@ -78,3 +78,10 @@ core/agent/memory/RoleMemory (namespaces .saqr/roles/<role>.json via MemoryBank.
 - Resolution presets fit the phone's aspect inside the machine maximum, in multiples of 8; Auto changes size only in full screen, and only while the user holds the wheel, so Saqr is never resized under its feet.
 - Replay stores only frames the filmstrip already judged new, in plain files plus a JSONL index; the cap evicts other sessions first, then the oldest tenth of the current one.
 - Downloads become visible in Downloads/Saqr only after the checksum passes (MediaStore `IS_PENDING`); Android 8–9 use the app's own Downloads folder (no storage permission is requested).
+
+
+## 0.2.15 · Live video
+- Why noVNC in a WebView: the machine already runs noVNC; no new library, real video and native input, no frame round trips.
+- The link is short-lived (30 min) and fetched by the window loop; refreshed at 25 min or when control changes. View-only while Saqr drives.
+- Frames stay as the fallback; the menu hides frame quality while live.
+- The desktop look lives server-side (saqr-desk.sh), idempotent, so every machine gets it with no app update.
