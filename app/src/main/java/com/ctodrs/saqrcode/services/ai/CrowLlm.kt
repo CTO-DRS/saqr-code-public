@@ -49,13 +49,17 @@ class CrowFailoverClient(
             val guard = object : StreamListener {
                 override fun onText(delta: String) { started = true; l.onText(delta) }
                 override fun onToolStart(name: String) { started = true; l.onToolStart(name) }
+                override fun onModelSwitch(from: String, to: String) = l.onModelSwitch(from, to)
             }
             try {
                 return make(m).complete(system, messages, tools, guard)
             } catch (e: CancellationException) { throw e } catch (e: Exception) {
                 last = e
                 if (started || !CrowLlm.shouldFailover(e)) throw e
-                if (i < models.lastIndex && pauseMs > 0) delay(pauseMs)
+                if (i < models.lastIndex) {
+                    l.onModelSwitch(m, models[i + 1])
+                    if (pauseMs > 0) delay(pauseMs)
+                }
             }
         }
         throw last ?: LlmException("CrowLLM: no models")

@@ -37,4 +37,13 @@ class V0189CrowFailoverTest {
         assertEquals("https://crowllm.com/v1", Providers.byId("crowllm").defaultBaseUrl)
         assertTrue(CrowLlm.shouldFailover(LlmException("HTTP 429: x")) && !CrowLlm.shouldFailover(LlmException("HTTP 200: odd")))
     }
+
+    @Test fun `listener is told about each model switch`() = runBlocking {
+        val calls = mutableListOf<String>()
+        val sw = mutableListOf<String>()
+        val l = object : StreamListener { override fun onText(delta: String) {}; override fun onModelSwitch(from: String, to: String) { sw += "$from>$to" } }
+        client(calls) { if (calls.size < 3) throw LlmException("HTTP 429: x") else Turn("ok", emptyList(), "stop") }.complete("s", emptyList(), emptyList(), l)
+        assertEquals(2, sw.size)
+        assertEquals(CrowLlm.CHAIN[0] + ">" + CrowLlm.CHAIN[1], sw[0])
+    }
 }

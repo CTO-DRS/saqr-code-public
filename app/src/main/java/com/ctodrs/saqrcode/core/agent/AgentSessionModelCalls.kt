@@ -36,6 +36,10 @@ internal suspend fun AgentSession.completeStep(
             streamed.append(delta)
             scope.launch { bubble.text = streamed.toString() }
         }
+        override fun onModelSwitch(from: String, to: String) {
+            items += ChatItem.Notice(to, kind = ChatItem.Notice.Kind.FALLBACK)
+            audit("router", Risk.SAFE, AuditEntry.Decision.AUTO, true, 0, "crowllm ${from.take(40)} → ${to.take(40)}")
+        }
     }
     fun reset() { streamed.setLength(0); bubble.text = "" }
     var last: Exception

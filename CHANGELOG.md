@@ -1,5 +1,10 @@
 # Changelog · سجل التغييرات
 
+## [0.2.16] — 2026-12-04 — CrowLLM model switches are visible · تبديل نماذج CrowLLM ظاهر
+
+- When CrowLLM moves to the next free model after a failure (rate limit, server error, timeout), the chat now shows the usual fallback notice naming the new model and the audit log records it, instead of switching silently.
+- عندما ينتقل CrowLLM إلى النموذج المجاني التالي بعد فشل (حد معدل أو خطأ خادم أو انتهاء مهلة)، تعرض المحادثة الآن إشعار التبديل المعتاد باسم النموذج الجديد ويُسجَّل في سجل التدقيق، بدل التبديل الصامت.
+
 ## [0.2.14] — 2026-12-04 — cloud computer made real · كمبيوتر صقر صار حقيقيًا
 
 - **How:** the proxy has only fixed routes (open, zip, exec, cu/start · screenshot · look · click · type · key), and its source is not in any repository here, so nothing could be added to it. Instead the app installs a small helper on each machine (`~/.saqr/sx1.py`, Python with Pillow and XTest through ctypes, sent once through the existing exec route) and does everything real through it. Checked on a live free-tier machine on 2026-12-04: Pillow 13 with WebP, libXtst, xrandr, Xvfb 1024×768. An old machine or a helper that cannot run falls back to the 0.2.13 behaviour.
