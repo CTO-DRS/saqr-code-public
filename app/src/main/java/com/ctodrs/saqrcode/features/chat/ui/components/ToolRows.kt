@@ -1,6 +1,10 @@
 package com.ctodrs.saqrcode.features.chat.ui.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -22,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -33,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
@@ -63,13 +69,23 @@ import com.ctodrs.saqrcode.designsystem.theme.Saqr
 import com.ctodrs.saqrcode.designsystem.theme.Sp
 import com.ctodrs.saqrcode.features.chat.presentation.formatDuration
 
+/**
+ * The thinking line: one soft pulsing accent dot with a halo, then the current step (or "Thinking…"
+ * when no step is known). [step] is optional so existing callers keep working unchanged.
+ */
 @Composable
-fun WorkingRow(modifier: Modifier = Modifier) {
+fun WorkingRow(modifier: Modifier = Modifier, step: String? = null) {
     val c = Saqr.colors
+    val t = rememberInfiniteTransition(label = "pulse")
+    val a by t.animateFloat(0.3f, 1f, infiniteRepeatable(tween(900, easing = Motion.standard), RepeatMode.Reverse), label = "dot")
     Row(modifier.padding(vertical = Sp.xs), verticalAlignment = Alignment.CenterVertically) {
-        TypingDots()
+        Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(18.dp).alpha(a * 0.22f).clip(CircleShape).background(c.accent))
+            Box(Modifier.size(8.dp).alpha(a).clip(CircleShape).background(c.accent))
+        }
         Spacer(Modifier.width(Sp.sm + 2.dp))
-        Text(stringResource(R.string.thinking), style = Saqr.type.bodySmall.copy(fontWeight = FontWeight.Medium), color = c.text2, modifier = Modifier.shimmer())
+        Text(step ?: stringResource(R.string.thinking), style = Saqr.type.bodySmall.copy(fontWeight = FontWeight.Medium), color = c.text2,
+            modifier = Modifier.shimmer(), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
