@@ -64,6 +64,7 @@ import kotlinx.coroutines.launch
 import com.ctodrs.saqrcode.features.chat.ui.components.AgentSwitchTab
 import com.ctodrs.saqrcode.features.chat.ui.components.AssistantHeader
 import com.ctodrs.saqrcode.features.chat.ui.components.ChatSkyHeader
+import com.ctodrs.saqrcode.features.chat.ui.components.SkyWorkingOverlay
 import com.ctodrs.saqrcode.features.chat.ui.components.ChatWelcome
 import com.ctodrs.saqrcode.features.chat.ui.components.ScrollToBottomButton
 @Composable
@@ -111,7 +112,12 @@ fun ChatContent(
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
     Column(Modifier.widthIn(max = 780.dp).fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            if (shown.isEmpty()) {
+            // sky design: the first turn opens with a full-screen mascot while the agent starts
+            val firstTurnWorking = state.running && shown.size == 1 && shown.first() is ChatItem.User && state.sessionTokens == 0
+            if (firstTurnWorking) {
+                SkyCanvas(Modifier.fillMaxSize())
+                SkyWorkingOverlay(stringResource(R.string.thinking), Modifier.padding(top = topInset))
+            } else if (shown.isEmpty()) {
                 // sky design: the welcome floats over the animated sky canvas
                 SkyCanvas(Modifier.fillMaxSize())
                 Box(Modifier.fillMaxSize().padding(top = topInset), contentAlignment = Alignment.Center) {
