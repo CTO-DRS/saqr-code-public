@@ -58,6 +58,7 @@ import com.ctodrs.saqrcode.designsystem.theme.Sp
 import com.ctodrs.saqrcode.features.chat.domain.ChatKeys
 import com.ctodrs.saqrcode.features.chat.presentation.ChatUiState
 import com.ctodrs.saqrcode.features.chat.ui.components.ImageAction
+import com.ctodrs.saqrcode.features.chat.ui.components.ModelMenuItems
 import com.ctodrs.saqrcode.features.chat.ui.components.PendingImagesStrip
 import com.ctodrs.saqrcode.features.chat.ui.sheets.PromptLibrarySheet
 
@@ -159,19 +160,7 @@ internal fun Composer(
                     SIcon(Lucide.ChevronDown, size = 16.dp, tint = c.text3)
                 }
                 DropdownMenu(modelMenu, { setModelMenu(false) }, Modifier.background(c.surface2)) {
-                    state.models.forEach { m ->
-                        DropdownMenuItem(
-                            text = { Text(m, style = Saqr.type.label, color = c.text1) },
-                            trailingIcon = { if (m == state.model) SIcon(Lucide.Check, size = 16.dp, tint = c.accentText) },
-                            onClick = { setModelMenu(false); onPickModel(m) },
-                        )
-                    }
-                    HorizontalDivider(color = c.border)
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.manage_providers), style = Saqr.type.label, color = c.text1) },
-                        leadingIcon = { SIcon(Lucide.Settings, size = 16.dp) },
-                        onClick = { setModelMenu(false); onManageProviders() },
-                    )
+                    ModelMenuItems(state, onPickModel, onManageProviders) { setModelMenu(false) }
                 }
             }
             Spacer(Modifier.weight(0.001f).widthIn(min = Sp.sm))

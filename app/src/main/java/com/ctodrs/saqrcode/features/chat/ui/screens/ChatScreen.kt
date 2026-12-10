@@ -61,7 +61,9 @@ import com.ctodrs.saqrcode.features.chat.ui.components.WorkingRow
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
+import com.ctodrs.saqrcode.features.chat.ui.components.AgentSwitchTab
 import com.ctodrs.saqrcode.features.chat.ui.components.AssistantHeader
+import com.ctodrs.saqrcode.features.chat.ui.components.ChatSkyHeader
 import com.ctodrs.saqrcode.features.chat.ui.components.ChatWelcome
 import com.ctodrs.saqrcode.features.chat.ui.components.ScrollToBottomButton
 @Composable
@@ -159,6 +161,9 @@ fun ChatContent(
                 }
             }
             if (shown.isNotEmpty()) ChatSearchOverlay(shown, listState, stringResource(R.string.app_name), Modifier.align(Alignment.TopEnd).padding(top = topInset))
+            // sky design: mascot + model pill header while chatting, and the edge agent-switcher tab
+            if (shown.isNotEmpty()) ChatSkyHeader(state, onPickModel, onManageProviders, Modifier.align(Alignment.TopStart).padding(top = topInset))
+            AgentSwitchTab(state, onPickModel, onManageProviders, Modifier.align(Alignment.CenterEnd))
             // soft fade above the composer
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(16.dp)
                 .background(Brush.verticalGradient(listOf(Color.Transparent, c.bg))))
