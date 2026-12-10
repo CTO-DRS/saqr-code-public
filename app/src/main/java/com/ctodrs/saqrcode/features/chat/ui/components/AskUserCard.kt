@@ -248,7 +248,8 @@ fun ReplyChips(chips: List<Pair<String, String>>, onPick: (String) -> Unit) {
             Box(Modifier.minimumInteractiveComponentSize().pressable { onPick(text) }, contentAlignment = Alignment.Center) {
                 Text(
                     label, style = Saqr.type.label.copy(textDirection = TextDirection.Content), color = c.text1, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.clip(CircleShape).background(c.surface2)
+                    // sky design: floating glass pills
+                    modifier = Modifier.clip(CircleShape).background(c.glass)
                         .border(1.dp, c.accent.copy(alpha = 0.45f), CircleShape).padding(horizontal = Sp.md, vertical = 7.dp),
                 )
             }
