@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
@@ -78,8 +79,9 @@ internal fun Composer(
     var focused by remember { mutableStateOf(false) }
     val edge = if (focused) c.accent.copy(alpha = 0.55f) else c.borderStrong.copy(alpha = 0.7f)
     Column(
-        Modifier.fillMaxWidth().navigationBarsPadding().padding(start = Sp.md, end = Sp.md, bottom = Sp.md, top = Sp.xs)
-            .clip(shape).background(c.surface1).border(1.dp, edge, shape)
+        // sky design: the composer floats as a glassy pill with a soft shadow over the canvas
+        Modifier.fillMaxWidth().navigationBarsPadding().padding(start = Sp.md, end = Sp.md, bottom = Sp.lg, top = Sp.xs)
+            .shadow(18.dp, shape).clip(shape).background(c.glass).border(1.dp, edge, shape)
             .padding(start = Sp.md, end = Sp.md, top = Sp.md, bottom = Sp.sm),
     ) {
         if (state.pendingImages.isNotEmpty()) PendingImagesStrip(state.pendingImages, state.imageToCode, onRemoveImage)
