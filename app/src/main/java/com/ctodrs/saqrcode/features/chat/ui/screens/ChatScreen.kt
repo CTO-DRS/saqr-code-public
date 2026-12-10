@@ -113,7 +113,7 @@ fun ChatContent(
     Column(Modifier.widthIn(max = 780.dp).fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             // sky design: the first turn opens with a full-screen mascot while the agent starts
-            val firstTurnWorking = state.running && shown.size == 1 && shown.first() is ChatItem.User && state.sessionTokens == 0
+            val firstTurnWorking = state.running && shown.size == 1 && shown.first() is ChatItem.User && state.sessionTokens == 0L
             if (firstTurnWorking) {
                 SkyCanvas(Modifier.fillMaxSize())
                 SkyWorkingOverlay(stringResource(R.string.thinking), Modifier.padding(top = topInset))
