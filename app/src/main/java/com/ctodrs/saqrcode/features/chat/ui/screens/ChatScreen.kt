@@ -37,6 +37,7 @@ import com.ctodrs.saqrcode.core.agent.QuickReplies
 import com.ctodrs.saqrcode.core.agent.SlashCommand
 import com.ctodrs.saqrcode.core.agent.SlashCommands
 import com.ctodrs.saqrcode.designsystem.components.EmptyState
+import com.ctodrs.saqrcode.designsystem.components.SkyCanvas
 import com.ctodrs.saqrcode.designsystem.components.Status
 import com.ctodrs.saqrcode.designsystem.components.buttons.SaqrButton
 import com.ctodrs.saqrcode.designsystem.icons.Lucide
@@ -109,6 +110,8 @@ fun ChatContent(
     Column(Modifier.widthIn(max = 780.dp).fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (shown.isEmpty()) {
+                // sky design: the welcome floats over the animated sky canvas
+                SkyCanvas(Modifier.fillMaxSize())
                 Box(Modifier.fillMaxSize().padding(top = topInset), contentAlignment = Alignment.Center) {
                     if (state.ready) ChatWelcome(onPick = onInput)
                     else EmptyState(
